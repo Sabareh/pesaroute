@@ -31,6 +31,11 @@ const config: Config = {
         info: channel("info"),
         violet: channel("violet"),
         surfaceInk: channel("surfaceInk"),
+        surfaceMuted: channel("surfaceMuted"),
+        emeraldSoft: channel("emeraldSoft"),
+        amberSoft: channel("amberSoft"),
+        dangerSoft: channel("dangerSoft"),
+        navy: channel("navy"),
         border: "var(--c-border)",
         borderStrong: "var(--c-borderStrong)",
         // --- Legacy aliases (resolve to canonical tokens via CSS var()) ---

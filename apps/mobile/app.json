@@ -6,7 +6,7 @@
     "orientation": "portrait",
     "scheme": "pesaroute",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "automatic",
     "assetBundlePatterns": [
       "**/*"
     ],

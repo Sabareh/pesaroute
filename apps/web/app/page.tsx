@@ -13,13 +13,13 @@ import { SignInModal } from "./learn/ui";
 // "hybrid" decision: the app's brand tokens for colour, Manrope for type.
 const FONT =
   "'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif";
-const ACCENT = "#1A6B45"; // --c-primary
-const NAVY = "#10182B"; // --c-surfaceInk (the one dark, reused for band + footer)
-const INK = "#11110F"; // --c-ink
-const INK2 = "#5B5A55"; // --c-ink2
-const INK3 = "#85827A"; // --c-ink3
-const WARN = "#8D6A2E"; // --c-warning (clay)
-const INFO = "#247AC4"; // --c-info
+const ACCENT = "#2457FF"; // --c-primary (PesaRoute blue)
+const NAVY = "#0B1B33"; // --c-surfaceInk (the one dark, reused for band + footer)
+const INK = "#0B1220"; // --c-ink
+const INK2 = "#5B6472"; // --c-ink2
+const INK3 = "#7A8493"; // --c-ink3
+const WARN = "#8D6A2E"; // --c-warning (readable amber text)
+const INFO = "#0284C7"; // --c-info
 
 const NAV_LINKS: Array<[string, string, boolean]> = [
   ["Learn", "/learn", true],
@@ -116,8 +116,8 @@ export default function HomePage() {
     return () => io.disconnect();
   }, []);
 
-  const greenBtn =
-    "inline-flex items-center justify-center gap-2 rounded-[10px] bg-[#1A6B45] font-bold text-white transition-colors hover:bg-[#125436]";
+  const brandBtn =
+    "inline-flex items-center justify-center gap-2 rounded-[10px] bg-[#2457FF] font-bold text-white transition-colors hover:bg-[#1D46CC]";
 
   return (
     <div className="min-h-screen bg-white" style={{ fontFamily: FONT, color: INK }}>
@@ -142,7 +142,7 @@ export default function HomePage() {
               <Link
                 key={label}
                 href={href}
-                className="inline-flex items-center gap-1 text-[14.5px] font-semibold transition-colors hover:text-[#1A6B45]"
+                className="inline-flex items-center gap-1 text-[14.5px] font-semibold transition-colors hover:text-[#2457FF]"
                 style={{ color: "#3C4858" }}
               >
                 {label}
@@ -152,7 +152,7 @@ export default function HomePage() {
           </nav>
           <div className="ml-auto flex items-center gap-4">
             {ready && isAuthenticated ? (
-              <Link href="/learn" className={`${greenBtn} px-5 py-[11px] text-[14.5px]`}>
+              <Link href="/learn" className={`${brandBtn} px-5 py-[11px] text-[14.5px]`}>
                 Go to dashboard
               </Link>
             ) : (
@@ -160,12 +160,12 @@ export default function HomePage() {
                 <button
                   type="button"
                   onClick={() => setSignInOpen(true)}
-                  className="whitespace-nowrap text-[14.5px] font-bold transition-colors hover:text-[#1A6B45]"
+                  className="whitespace-nowrap text-[14.5px] font-bold transition-colors hover:text-[#2457FF]"
                   style={{ color: INK }}
                 >
                   Log in
                 </button>
-                <Link href="/learn" className={`${greenBtn} whitespace-nowrap px-5 py-[11px] text-[14.5px]`}>
+                <Link href="/learn" className={`${brandBtn} whitespace-nowrap px-5 py-[11px] text-[14.5px]`}>
                   Get Started
                 </Link>
               </>
@@ -194,7 +194,7 @@ export default function HomePage() {
               routes, and grow your confidence before your money is on the line.
             </p>
             <div className="pr-anim pr-anim-d3 mt-[30px] flex flex-wrap items-center gap-3.5">
-              <Link href="/learn" className={`${greenBtn} px-[26px] py-[15px] text-[16px]`}>
+              <Link href="/learn" className={`${brandBtn} px-[26px] py-[15px] text-[16px]`}>
                 Start Learning Free <ArrowRight className="h-[18px] w-[18px]" aria-hidden />
               </Link>
               <Link
@@ -324,7 +324,7 @@ export default function HomePage() {
             <p className="mt-4 max-w-[520px] text-[17px] leading-[1.6] text-white/70">
               Build your investment knowledge and confidence through real market simulation — risk-free.
             </p>
-            <Link href="/simulate" className={`${greenBtn} mt-7 px-7 py-[15px] text-[16px]`}>
+            <Link href="/simulate" className={`${brandBtn} mt-7 px-7 py-[15px] text-[16px]`}>
               Start Simulating <ArrowRight className="h-[18px] w-[18px]" aria-hidden />
             </Link>
           </div>
@@ -434,7 +434,7 @@ export default function HomePage() {
                   <path d={m.spark} />
                 </svg>
               </div>
-              <Link href="/simulate" className={`${greenBtn} mt-[18px] w-full px-3 py-[11px] text-[14px]`}>
+              <Link href="/simulate" className={`${brandBtn} mt-[18px] w-full px-3 py-[11px] text-[14px]`}>
                 Simulate
               </Link>
             </div>

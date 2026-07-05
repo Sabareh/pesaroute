@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import type { PesaRouteApiClient, ProductPassportQuery } from "../api/client";
-import { ProductPassportCard, maliPrime, maliPrimeText } from "../components/maliprime";
+import { ProductPassportCard, useMaliText } from "../components/maliprime";
+import { useTheme, type Theme } from "../theme/ThemeProvider";
 import type { CatalogState, ProductPassport } from "../types";
 
 const riskLevels = ["all", "low", "moderate", "high", "very_high"];
@@ -76,6 +77,9 @@ export function ProductPassportsScreen({
   apiClient: PesaRouteApiClient;
   catalog: CatalogState;
 }) {
+  const t = useTheme();
+  const styles = useMemo(() => makeStyles(t), [t]);
+  const mt = useMaliText();
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("all");
   const [riskLevel, setRiskLevel] = useState("all");
@@ -125,8 +129,8 @@ export function ProductPassportsScreen({
         <Pressable accessibilityRole="button" onPress={() => setSelected(null)} style={styles.backButton}>
           <Text style={styles.backText}>Back to passports</Text>
         </Pressable>
-        <Text style={maliPrimeText.title}>{selected.name}</Text>
-        <Text style={maliPrimeText.subtitle}>{selected.description || "Educational product passport for this route."}</Text>
+        <Text style={mt.title}>{selected.name}</Text>
+        <Text style={mt.subtitle}>{selected.description || "Educational product passport for this route."}</Text>
 
         <View style={styles.detailGrid}>
           <Fact label="Category" value={selected.category.name} />
@@ -179,8 +183,8 @@ export function ProductPassportsScreen({
 
   return (
     <View>
-      <Text style={maliPrimeText.title}>Product Passports</Text>
-      <Text style={maliPrimeText.subtitle}>
+      <Text style={mt.title}>Product Passports</Text>
+      <Text style={mt.subtitle}>
         Search Kenyan investment categories and generic product passports by risk, liquidity, provider, and source notes.
       </Text>
 
@@ -188,7 +192,7 @@ export function ProductPassportsScreen({
         <TextInput
           onChangeText={setQuery}
           placeholder="Search product, provider, mistakes, route"
-          placeholderTextColor={maliPrime.colors.textTertiary}
+          placeholderTextColor={t.colors.textTertiary}
           style={styles.input}
           value={query}
         />
@@ -254,6 +258,8 @@ export function ProductPassportsScreen({
 }
 
 function FilterChip({ active, labelText, onPress }: { active: boolean; labelText: string; onPress: () => void }) {
+  const t = useTheme();
+  const styles = useMemo(() => makeStyles(t), [t]);
   return (
     <Pressable accessibilityRole="button" onPress={onPress} style={[styles.pill, active && styles.pillActive]}>
       <Text style={[styles.pillText, active && styles.pillTextActive]}>{labelText}</Text>
@@ -262,6 +268,8 @@ function FilterChip({ active, labelText, onPress }: { active: boolean; labelText
 }
 
 function Fact({ label: labelText, value }: { label: string; value: string }) {
+  const t = useTheme();
+  const styles = useMemo(() => makeStyles(t), [t]);
   return (
     <View style={styles.fact}>
       <Text style={styles.factLabel}>{labelText}</Text>
@@ -271,6 +279,8 @@ function Fact({ label: labelText, value }: { label: string; value: string }) {
 }
 
 function Section({ fallback, items, title }: { fallback: string; items: string[]; title: string }) {
+  const t = useTheme();
+  const styles = useMemo(() => makeStyles(t), [t]);
   const visibleItems = items.length > 0 ? items : [fallback];
   return (
     <View style={styles.card}>
@@ -284,124 +294,128 @@ function Section({ fallback, items, title }: { fallback: string; items: string[]
   );
 }
 
-const styles = StyleSheet.create({
-  searchPanel: {
-    backgroundColor: maliPrime.colors.surface,
-    borderColor: maliPrime.colors.border,
-    borderRadius: maliPrime.radius.lg,
-    borderWidth: 1,
-    marginTop: 18,
-    padding: 14,
-    ...maliPrime.shadow
-  },
-  input: {
-    backgroundColor: maliPrime.colors.background,
-    borderColor: maliPrime.colors.border,
-    borderRadius: maliPrime.radius.md,
-    borderWidth: 1,
-    color: maliPrime.colors.textPrimary,
-    fontSize: 15,
-    minHeight: 50,
-    paddingHorizontal: 14
-  },
-  groupTitle: { color: maliPrime.colors.textPrimary, fontSize: 14, fontWeight: "900", marginTop: 14 },
-  pillRow: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 8 },
-  pill: {
-    backgroundColor: maliPrime.colors.surface,
-    borderColor: maliPrime.colors.border,
-    borderRadius: maliPrime.radius.pill,
-    borderWidth: 1,
-    paddingHorizontal: 11,
-    paddingVertical: 9
-  },
-  pillActive: { backgroundColor: maliPrime.colors.primary, borderColor: maliPrime.colors.primary },
-  pillText: { color: maliPrime.colors.textSecondary, fontSize: 12, fontWeight: "700", textTransform: "capitalize" },
-  pillTextActive: { color: maliPrime.colors.surface },
-  primaryButton: {
-    alignItems: "center",
-    backgroundColor: maliPrime.colors.primary,
-    borderRadius: maliPrime.radius.md,
-    justifyContent: "center",
-    marginTop: 16,
-    minHeight: 48
-  },
-  primaryText: { color: maliPrime.colors.surface, fontSize: 14, fontWeight: "700" },
-  disabled: { backgroundColor: maliPrime.colors.textTertiary },
-  errorBox: { backgroundColor: "#FFF7E8", borderRadius: maliPrime.radius.md, marginTop: 14, padding: 14 },
-  errorTitle: { color: "#A86500", fontSize: 14, fontWeight: "900" },
-  errorCopy: { color: "#7A5B22", fontSize: 13, lineHeight: 19, marginTop: 4 },
-  resultCount: { color: maliPrime.colors.textSecondary, fontSize: 13, fontWeight: "900", marginTop: 16 },
-  list: { gap: 12, marginTop: 12 },
-  card: {
-    backgroundColor: maliPrime.colors.surface,
-    borderColor: maliPrime.colors.border,
-    borderRadius: maliPrime.radius.lg,
-    borderWidth: 1,
-    marginTop: 12,
-    padding: 16
-  },
-  cardHeader: { alignItems: "center", flexDirection: "row", gap: 10, justifyContent: "space-between" },
-  cardTitle: { color: maliPrime.colors.textPrimary, flex: 1, fontSize: 16, fontWeight: "900" },
-  badge: {
-    backgroundColor: maliPrime.colors.surfaceAlt,
-    borderRadius: maliPrime.radius.pill,
-    color: maliPrime.colors.textSecondary,
-    fontSize: 10,
-    fontWeight: "900",
-    overflow: "hidden",
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    textTransform: "uppercase"
-  },
-  meta: { color: maliPrime.colors.textSecondary, fontSize: 12, fontWeight: "800", marginTop: 5 },
-  cardCopy: { color: maliPrime.colors.textSecondary, fontSize: 14, lineHeight: 21, marginTop: 8 },
-  metaRow: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 10 },
-  metaPill: {
-    backgroundColor: maliPrime.colors.surfaceAlt,
-    borderRadius: maliPrime.radius.pill,
-    color: maliPrime.colors.textSecondary,
-    fontSize: 11,
-    fontWeight: "900",
-    overflow: "hidden",
-    paddingHorizontal: 8,
-    paddingVertical: 5,
-    textTransform: "capitalize"
-  },
-  backButton: {
-    alignSelf: "flex-start",
-    backgroundColor: maliPrime.colors.surfaceAlt,
-    borderRadius: maliPrime.radius.md,
-    marginBottom: 14,
-    paddingHorizontal: 12,
-    paddingVertical: 9
-  },
-  backText: { color: maliPrime.colors.textPrimary, fontSize: 13, fontWeight: "700" },
-  detailGrid: { gap: 10, marginTop: 16 },
-  fact: {
-    backgroundColor: maliPrime.colors.surface,
-    borderColor: maliPrime.colors.border,
-    borderRadius: maliPrime.radius.lg,
-    borderWidth: 1,
-    padding: 14
-  },
-  factLabel: { color: maliPrime.colors.textSecondary, fontSize: 11, fontWeight: "900", textTransform: "uppercase" },
-  factValue: { color: maliPrime.colors.textPrimary, fontSize: 15, fontWeight: "900", marginTop: 4 },
-  bullet: { color: maliPrime.colors.textSecondary, fontSize: 14, lineHeight: 21, marginTop: 8 },
-  placeholderRow: { gap: 10, marginTop: 12 },
-  secondaryButton: {
-    alignItems: "center",
-    backgroundColor: maliPrime.colors.surfaceAlt,
-    borderRadius: maliPrime.radius.md,
-    justifyContent: "center",
-    minHeight: 46
-  },
-  secondaryText: { color: maliPrime.colors.textPrimary, fontSize: 13, fontWeight: "700" },
-  notice: { color: maliPrime.colors.textSecondary, fontSize: 13, fontWeight: "700", lineHeight: 19, marginTop: 10 },
-  routeHint: {
-    color: maliPrime.colors.textPrimary,
-    fontSize: 13,
-    fontWeight: "900",
-    lineHeight: 19,
-    marginTop: 12
-  }
-});
+function makeStyles(t: Theme) {
+  const c = t.colors;
+  const r = t.radius;
+  return StyleSheet.create({
+    searchPanel: {
+      backgroundColor: c.surface,
+      borderColor: c.border,
+      borderRadius: r.lg,
+      borderWidth: 1,
+      marginTop: 18,
+      padding: 14,
+      ...t.shadow("card")
+    },
+    input: {
+      backgroundColor: c.page,
+      borderColor: c.border,
+      borderRadius: r.md,
+      borderWidth: 1,
+      color: c.textPrimary,
+      fontSize: 15,
+      minHeight: 50,
+      paddingHorizontal: 14
+    },
+    groupTitle: { color: c.textPrimary, fontSize: 14, fontWeight: "900", marginTop: 14 },
+    pillRow: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 8 },
+    pill: {
+      backgroundColor: c.surface,
+      borderColor: c.border,
+      borderRadius: r.pill,
+      borderWidth: 1,
+      paddingHorizontal: 11,
+      paddingVertical: 9
+    },
+    pillActive: { backgroundColor: c.primary, borderColor: c.primary },
+    pillText: { color: c.textSecondary, fontSize: 12, fontWeight: "700", textTransform: "capitalize" },
+    pillTextActive: { color: c.onPrimary },
+    primaryButton: {
+      alignItems: "center",
+      backgroundColor: c.primary,
+      borderRadius: r.md,
+      justifyContent: "center",
+      marginTop: 16,
+      minHeight: 48
+    },
+    primaryText: { color: c.onPrimary, fontSize: 14, fontWeight: "700" },
+    disabled: { backgroundColor: c.textTertiary },
+    errorBox: { backgroundColor: c.amberSoft, borderRadius: r.md, marginTop: 14, padding: 14 },
+    errorTitle: { color: c.amber, fontSize: 14, fontWeight: "900" },
+    errorCopy: { color: c.amber, fontSize: 13, lineHeight: 19, marginTop: 4 },
+    resultCount: { color: c.textSecondary, fontSize: 13, fontWeight: "900", marginTop: 16 },
+    list: { gap: 12, marginTop: 12 },
+    card: {
+      backgroundColor: c.surface,
+      borderColor: c.border,
+      borderRadius: r.lg,
+      borderWidth: 1,
+      marginTop: 12,
+      padding: 16
+    },
+    cardHeader: { alignItems: "center", flexDirection: "row", gap: 10, justifyContent: "space-between" },
+    cardTitle: { color: c.textPrimary, flex: 1, fontSize: 16, fontWeight: "900" },
+    badge: {
+      backgroundColor: c.surfaceAlt,
+      borderRadius: r.pill,
+      color: c.textSecondary,
+      fontSize: 10,
+      fontWeight: "900",
+      overflow: "hidden",
+      paddingHorizontal: 8,
+      paddingVertical: 4,
+      textTransform: "uppercase"
+    },
+    meta: { color: c.textSecondary, fontSize: 12, fontWeight: "800", marginTop: 5 },
+    cardCopy: { color: c.textSecondary, fontSize: 14, lineHeight: 21, marginTop: 8 },
+    metaRow: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 10 },
+    metaPill: {
+      backgroundColor: c.surfaceAlt,
+      borderRadius: r.pill,
+      color: c.textSecondary,
+      fontSize: 11,
+      fontWeight: "900",
+      overflow: "hidden",
+      paddingHorizontal: 8,
+      paddingVertical: 5,
+      textTransform: "capitalize"
+    },
+    backButton: {
+      alignSelf: "flex-start",
+      backgroundColor: c.surfaceAlt,
+      borderRadius: r.md,
+      marginBottom: 14,
+      paddingHorizontal: 12,
+      paddingVertical: 9
+    },
+    backText: { color: c.textPrimary, fontSize: 13, fontWeight: "700" },
+    detailGrid: { gap: 10, marginTop: 16 },
+    fact: {
+      backgroundColor: c.surface,
+      borderColor: c.border,
+      borderRadius: r.lg,
+      borderWidth: 1,
+      padding: 14
+    },
+    factLabel: { color: c.textSecondary, fontSize: 11, fontWeight: "900", textTransform: "uppercase" },
+    factValue: { color: c.textPrimary, fontSize: 15, fontWeight: "900", marginTop: 4 },
+    bullet: { color: c.textSecondary, fontSize: 14, lineHeight: 21, marginTop: 8 },
+    placeholderRow: { gap: 10, marginTop: 12 },
+    secondaryButton: {
+      alignItems: "center",
+      backgroundColor: c.surfaceAlt,
+      borderRadius: r.md,
+      justifyContent: "center",
+      minHeight: 46
+    },
+    secondaryText: { color: c.textPrimary, fontSize: 13, fontWeight: "700" },
+    notice: { color: c.textSecondary, fontSize: 13, fontWeight: "700", lineHeight: 19, marginTop: 10 },
+    routeHint: {
+      color: c.textPrimary,
+      fontSize: 13,
+      fontWeight: "900",
+      lineHeight: 19,
+      marginTop: 12
+    }
+  });
+}

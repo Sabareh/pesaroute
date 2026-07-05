@@ -86,7 +86,7 @@ export function ProductActions({
           <h3 className="text-base font-semibold text-textPrimary">Net-after-tax estimate</h3>
           <p className="mt-1 text-xs text-textTertiary">Educational estimate over 12 months. 15% withholding tax applies to growth.</p>
           <div className="mt-2 flex items-center gap-2">
-            <input value={amount} inputMode="numeric" onChange={(e) => setAmount(e.target.value)} className="w-32 rounded-lg border border-border bg-surface px-3 py-1.5 text-sm focus:border-borderStrong focus:outline-none" />
+            <input value={amount} inputMode="numeric" aria-label="Estimated amount (KES)" placeholder="e.g. 50,000" onChange={(e) => setAmount(e.target.value)} className="w-32 rounded-lg border border-border bg-surface px-3 py-1.5 text-sm focus:border-borderStrong focus:outline-none" />
             <button type="button" onClick={runCalc} className="rounded-full bg-primary px-4 py-1.5 text-xs font-semibold text-white">Estimate</button>
           </div>
           {calcErr ? <p className="mt-2 text-xs text-danger">{calcErr}</p> : null}

@@ -95,6 +95,7 @@ export function CompareBuilder({ initialSlugs }: { initialSlugs: string[] }) {
       ) : (
         <PremiumCard className="overflow-x-auto">
           <p className="mb-3 text-sm font-semibold text-amber">{note}</p>
+          <div className="overflow-x-auto">
           <table className="w-full min-w-[640px] border-collapse text-sm">
             <thead>
               <tr>
@@ -131,6 +132,7 @@ export function CompareBuilder({ initialSlugs }: { initialSlugs: string[] }) {
               </tr>
             </tbody>
           </table>
+          </div>
         </PremiumCard>
       )}
 

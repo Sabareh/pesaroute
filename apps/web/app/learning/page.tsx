@@ -149,7 +149,7 @@ export default function LearningPage() {
     <AppShell>
       <AppleLikeNav />
 
-      <section className="border-b border-border bg-[#11110f] px-5 py-16 text-white sm:px-8 sm:py-24">
+      <section className="border-b border-border bg-surfaceInk px-5 py-16 text-white sm:px-8 sm:py-24">
         <div className="mx-auto grid max-w-7xl gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:items-end">
           <div>
             <TrustBadge className="border-white/20 bg-white/10 text-white">Phase 2.6 learning loop</TrustBadge>

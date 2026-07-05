@@ -7,7 +7,7 @@ import { PesaRouteApiClient } from "./src/api/client";
 import type { BillingEntitlementSnapshot } from "./src/api/client";
 import { AssessmentsScreen } from "./src/screens/AssessmentsScreen";
 import { AuthProvider, useAuth } from "./src/auth/AuthContext";
-import { maliPrime } from "./src/components/maliprime";
+import { ThemeProvider, useTheme, type Scheme, type Theme } from "./src/theme/ThemeProvider";
 import { mockProductCategories, mockProductPassports } from "./src/data/mockData";
 import { AuthScreen } from "./src/screens/AuthScreen";
 import { BetaSupportScreen } from "./src/screens/BetaSupportScreen";
@@ -225,6 +225,7 @@ function Screen({
   sync: ReturnType<typeof useCloudSync>;
 }) {
   const { auth, isAnonymous, isAuthenticated, loading, logout, user } = useAuth();
+  const styles = useShellStyles();
 
   switch (active) {
     case "auth":
@@ -409,6 +410,8 @@ function Screen({
 }
 
 function MoreScreen({ onNavigate }: { onNavigate: (screen: ScreenKey) => void }) {
+  const t = useTheme();
+  const styles = useShellStyles();
   return (
     <View style={styles.moreScreen}>
       <Text style={styles.moreTitle}>More</Text>
@@ -421,7 +424,7 @@ function MoreScreen({ onNavigate }: { onNavigate: (screen: ScreenKey) => void })
             onPress={() => onNavigate(item.key)}
             style={({ pressed }) => [styles.moreItem, pressed && styles.pressed]}
           >
-            <Ionicons name={item.icon} size={20} color={maliPrime.colors.textTertiary} />
+            <Ionicons name={item.icon} size={20} color={t.colors.textTertiary} />
             <View style={styles.moreItemText}>
               <Text style={styles.moreItemTitle}>{screenLabels[item.key]}</Text>
               <Text style={styles.moreItemMeta}>{moreDescriptions[item.key]}</Text>
@@ -450,6 +453,7 @@ function NavDrawer({
 }) {
   const name = user?.first_name || user?.username || "Guest";
   const initials = name.slice(0, 2).toUpperCase();
+  const styles = useShellStyles();
   return (
     <View style={styles.drawerInner}>
       <View style={styles.drawerUser}>
@@ -484,7 +488,7 @@ function NavDrawer({
                   onPress={() => onNavigate(item.key)}
                   style={({ pressed }) => [styles.drawerItem, selected && styles.drawerItemActive, pressed && styles.pressed]}
                 >
-                  <Ionicons name={item.icon} size={20} color={selected ? "#38C772" : "rgba(237,241,248,0.66)"} />
+                  <Ionicons name={item.icon} size={20} color={selected ? NAV_ACCENT : "rgba(237,241,248,0.66)"} />
                   <Text style={[styles.drawerItemText, selected && styles.drawerItemTextActive]}>{item.label}</Text>
                 </Pressable>
               );
@@ -503,6 +507,8 @@ function NavDrawer({
 
 function AppShell() {
   const { auth, initializing, isAnonymous, isAuthenticated, logout, needsPrivacyOnboarding, user } = useAuth();
+  const t = useTheme();
+  const styles = useShellStyles();
   const [active, setActive] = useState<ScreenKey>("home");
   const [drawerOpen, setDrawerOpen] = useState(false);
   const drawerX = useRef(new Animated.Value(-DRAWER_WIDTH)).current;
@@ -666,12 +672,12 @@ function AppShell() {
 
   return (
     <SafeAreaView edges={["top", "left", "right"]} style={styles.safe}>
-      <StatusBar style="dark" />
+      <StatusBar style={t.isDark ? "light" : "dark"} />
       <View style={styles.header}>
         <View style={styles.headerLeft}>
           {showTabs ? (
             <Pressable accessibilityRole="button" accessibilityLabel="Open menu" onPress={openDrawer} style={({ pressed }) => [styles.iconBtn, pressed && styles.pressed]}>
-              <Ionicons name="menu" size={24} color={maliPrime.colors.textPrimary} />
+              <Ionicons name="menu" size={24} color={t.colors.textPrimary} />
             </Pressable>
           ) : null}
           <Image source={require("./assets/pesaroute-mark.png")} style={styles.brandMark} resizeMode="contain" accessibilityIgnoresInvertColors />
@@ -683,7 +689,7 @@ function AppShell() {
         <View style={styles.headerRight}>
           {showTabs ? (
             <Pressable accessibilityRole="button" accessibilityLabel="Inbox" onPress={() => navigateScreen("notifications")} style={({ pressed }) => [styles.iconBtn, pressed && styles.pressed]}>
-              <Ionicons name="notifications-outline" size={20} color={maliPrime.colors.textSecondary} />
+              <Ionicons name="notifications-outline" size={20} color={t.colors.textSecondary} />
             </Pressable>
           ) : null}
           <Text style={styles.mode}>{catalog.source.toUpperCase()}</Text>
@@ -723,137 +729,157 @@ function AppShell() {
 
 export default function App() {
   return (
-    <AuthProvider apiClient={apiClient}>
-      <AppShell />
-    </AuthProvider>
+    <ThemeProvider>
+      <AuthProvider apiClient={apiClient}>
+        <AppShell />
+      </AuthProvider>
+    </ThemeProvider>
   );
 }
 
-const styles = StyleSheet.create({
-  safe: { backgroundColor: maliPrime.colors.background, flex: 1, minHeight: "100%" },
-  header: {
-    alignItems: "center",
-    backgroundColor: maliPrime.colors.surface,
-    borderBottomColor: maliPrime.colors.border,
-    borderBottomWidth: 1,
-    flexDirection: "row",
-    justifyContent: "space-between",
-    paddingHorizontal: 18,
-    paddingVertical: 14
-  },
-  brand: { color: maliPrime.colors.textPrimary, fontSize: 22, fontWeight: "900" },
-  brandMark: { height: 30, width: 30 },
-  loadingMark: { height: 72, marginBottom: 16, width: 72 },
-  headerRight: { alignItems: "flex-end", gap: 2 },
-  mode: { color: maliPrime.colors.primary, fontSize: 10, fontWeight: "900" },
-  headerScreen: { color: maliPrime.colors.textSecondary, fontSize: 12, fontWeight: "700", marginTop: 2 },
-  content: { padding: 18, paddingBottom: 118 },
-  contentEdgeToEdge: { paddingHorizontal: 0 },
-  contentNoTabs: { paddingBottom: 32 },
-  keyboardWrap: { flex: 1 },
-  centerState: {
-    alignItems: "center",
-    backgroundColor: maliPrime.colors.surface,
-    borderColor: maliPrime.colors.border,
-    borderRadius: maliPrime.radius.lg,
-    borderWidth: 1,
-    marginTop: 28,
-    padding: 20,
-    ...maliPrime.shadow
-  },
-  centerTitle: { color: maliPrime.colors.textPrimary, fontSize: 18, fontWeight: "900", textAlign: "center" },
-  centerCopy: { color: maliPrime.colors.textSecondary, fontSize: 14, lineHeight: 20, marginTop: 8, textAlign: "center" },
-  tabBar: {
-    backgroundColor: maliPrime.colors.surface,
-    borderTopColor: maliPrime.colors.border,
-    borderTopWidth: 1,
-    bottom: 0,
-    left: 0,
-    paddingBottom: Platform.OS === "ios" ? 16 : 8,
-    paddingTop: 6,
-    position: "absolute",
-    right: 0
-  },
-  tabContent: { flexDirection: "row", gap: 2, paddingHorizontal: 6 },
-  tab: {
-    alignItems: "center",
-    borderTopColor: "transparent",
-    borderTopWidth: 2,
-    flex: 1,
-    gap: 3,
-    justifyContent: "center",
-    minHeight: 54,
-    paddingTop: 5
-  },
-  tabActive: { borderTopColor: maliPrime.colors.textPrimary },
-  tabLabel: { color: maliPrime.colors.textTertiary, fontSize: 10, fontWeight: "700" },
-  tabLabelActive: { color: maliPrime.colors.textPrimary },
-  pressed: { opacity: 0.72 },
-  profileTab: { gap: maliPrime.spacing.xl },
-  moreScreen: { gap: maliPrime.spacing.lg },
-  moreTitle: { color: maliPrime.colors.textPrimary, fontSize: 30, fontWeight: "700", lineHeight: 36 },
-  moreCopy: { color: maliPrime.colors.textSecondary, fontSize: 15, lineHeight: 22 },
-  moreGrid: { gap: 10 },
-  moreItem: {
-    alignItems: "center",
-    backgroundColor: maliPrime.colors.surface,
-    borderColor: maliPrime.colors.border,
-    borderRadius: maliPrime.radius.lg,
-    borderWidth: 1,
-    flexDirection: "row",
-    gap: 12,
-    padding: 14
-  },
-  moreItemText: { flex: 1 },
-  moreItemTitle: { color: maliPrime.colors.textPrimary, fontSize: 15, fontWeight: "700" },
-  moreItemMeta: { color: maliPrime.colors.textSecondary, fontSize: 13, lineHeight: 18, marginTop: 3 },
-  headerLeft: { alignItems: "center", flexDirection: "row", gap: 10 },
-  iconBtn: { alignItems: "center", borderRadius: 999, height: 40, justifyContent: "center", width: 40 },
-  scrim: { backgroundColor: "rgba(17,17,15,0.45)", bottom: 0, left: 0, position: "absolute", right: 0, top: 0, zIndex: 40 },
-  scrimFill: { flex: 1 },
-  drawer: { backgroundColor: "#10182B", bottom: 0, left: 0, position: "absolute", top: 0, width: DRAWER_WIDTH, zIndex: 50 },
-  drawerInner: { flex: 1 },
-  drawerUser: {
-    alignItems: "center",
-    borderBottomColor: "rgba(255,255,255,0.08)",
-    borderBottomWidth: 1,
-    flexDirection: "row",
-    gap: 12,
-    paddingBottom: 16,
-    paddingHorizontal: 16,
-    paddingTop: 18
-  },
-  drawerAvatar: { alignItems: "center", backgroundColor: "rgba(56,199,114,0.18)", borderRadius: 999, height: 44, justifyContent: "center", width: 44 },
-  drawerAvatarText: { color: "#38C772", fontSize: 16, fontWeight: "800" },
-  drawerName: { color: "#EDF1F8", fontSize: 16, fontWeight: "700" },
-  drawerBadge: { alignSelf: "flex-start", backgroundColor: "rgba(56,199,114,0.18)", borderRadius: 999, marginTop: 4, paddingHorizontal: 8, paddingVertical: 2 },
-  drawerBadgeText: { color: "#38C772", fontSize: 10, fontWeight: "800", textTransform: "uppercase" },
-  drawerGuest: { color: "rgba(237,241,248,0.5)", fontSize: 12, marginTop: 3 },
-  drawerScrollView: { flex: 1 },
-  drawerScroll: { paddingBottom: 12, paddingHorizontal: 12 },
-  drawerGroup: { marginTop: 10 },
-  drawerGroupLabel: { color: "rgba(237,241,248,0.42)", fontSize: 11, fontWeight: "700", letterSpacing: 1, paddingHorizontal: 12, paddingVertical: 6 },
-  drawerItem: {
-    alignItems: "center",
-    borderLeftColor: "transparent",
-    borderLeftWidth: 3,
-    borderRadius: 10,
-    flexDirection: "row",
-    gap: 14,
-    paddingHorizontal: 12,
-    paddingVertical: 12
-  },
-  drawerItemActive: { backgroundColor: "rgba(26,107,69,0.22)", borderLeftColor: "#38C772" },
-  drawerItemText: { color: "rgba(237,241,248,0.66)", fontSize: 14, fontWeight: "500" },
-  drawerItemTextActive: { color: "#38C772", fontWeight: "700" },
-  drawerSignOut: {
-    alignItems: "center",
-    borderTopColor: "rgba(255,255,255,0.08)",
-    borderTopWidth: 1,
-    flexDirection: "row",
-    gap: 10,
-    paddingHorizontal: 18,
-    paddingVertical: 16
-  },
-  drawerSignOutText: { color: "#E2685E", fontSize: 14, fontWeight: "700" }
-});
+// Bright blue accent used on the always-navy drawer (reads well in both themes).
+const NAV_ACCENT = "#5B8CFF";
+
+// The shell styles depend on the active palette; cache one StyleSheet per scheme
+// so switching screens does not rebuild them.
+const shellCache: Record<Scheme, ReturnType<typeof makeStyles> | undefined> = { light: undefined, dark: undefined };
+
+function useShellStyles() {
+  const t = useTheme();
+  return shellCache[t.scheme] ?? (shellCache[t.scheme] = makeStyles(t));
+}
+
+function makeStyles(t: Theme) {
+  const c = t.colors;
+  const r = t.radius;
+  const sp = t.spacing;
+  const shadow = t.shadow("card");
+  return StyleSheet.create({
+    safe: { backgroundColor: c.page, flex: 1, minHeight: "100%" },
+    header: {
+      alignItems: "center",
+      backgroundColor: c.surface,
+      borderBottomColor: c.border,
+      borderBottomWidth: 1,
+      flexDirection: "row",
+      justifyContent: "space-between",
+      paddingHorizontal: 18,
+      paddingVertical: 14
+    },
+    brand: { color: c.textPrimary, fontSize: 22, fontWeight: "900" },
+    brandMark: { height: 30, width: 30 },
+    loadingMark: { height: 72, marginBottom: 16, width: 72 },
+    headerRight: { alignItems: "flex-end", gap: 2 },
+    mode: { color: c.primary, fontSize: 10, fontWeight: "900" },
+    headerScreen: { color: c.textSecondary, fontSize: 12, fontWeight: "700", marginTop: 2 },
+    content: { padding: 18, paddingBottom: 118 },
+    contentEdgeToEdge: { paddingHorizontal: 0 },
+    contentNoTabs: { paddingBottom: 32 },
+    keyboardWrap: { flex: 1 },
+    centerState: {
+      alignItems: "center",
+      backgroundColor: c.surface,
+      borderColor: c.border,
+      borderRadius: r.lg,
+      borderWidth: 1,
+      marginTop: 28,
+      padding: 20,
+      ...shadow
+    },
+    centerTitle: { color: c.textPrimary, fontSize: 18, fontWeight: "900", textAlign: "center" },
+    centerCopy: { color: c.textSecondary, fontSize: 14, lineHeight: 20, marginTop: 8, textAlign: "center" },
+    tabBar: {
+      backgroundColor: c.surface,
+      borderTopColor: c.border,
+      borderTopWidth: 1,
+      bottom: 0,
+      left: 0,
+      paddingBottom: Platform.OS === "ios" ? 16 : 8,
+      paddingTop: 6,
+      position: "absolute",
+      right: 0
+    },
+    tabContent: { flexDirection: "row", gap: 2, paddingHorizontal: 6 },
+    tab: {
+      alignItems: "center",
+      borderTopColor: "transparent",
+      borderTopWidth: 2,
+      flex: 1,
+      gap: 3,
+      justifyContent: "center",
+      minHeight: 54,
+      paddingTop: 5
+    },
+    tabActive: { borderTopColor: c.textPrimary },
+    tabLabel: { color: c.textTertiary, fontSize: 10, fontWeight: "700" },
+    tabLabelActive: { color: c.textPrimary },
+    pressed: { opacity: 0.72 },
+    profileTab: { gap: sp.xl },
+    moreScreen: { gap: sp.lg },
+    moreTitle: { color: c.textPrimary, fontSize: 30, fontWeight: "700", lineHeight: 36 },
+    moreCopy: { color: c.textSecondary, fontSize: 15, lineHeight: 22 },
+    moreGrid: { gap: 10 },
+    moreItem: {
+      alignItems: "center",
+      backgroundColor: c.surface,
+      borderColor: c.border,
+      borderRadius: r.lg,
+      borderWidth: 1,
+      flexDirection: "row",
+      gap: 12,
+      padding: 14
+    },
+    moreItemText: { flex: 1 },
+    moreItemTitle: { color: c.textPrimary, fontSize: 15, fontWeight: "700" },
+    moreItemMeta: { color: c.textSecondary, fontSize: 13, lineHeight: 18, marginTop: 3 },
+    headerLeft: { alignItems: "center", flexDirection: "row", gap: 10 },
+    iconBtn: { alignItems: "center", borderRadius: 999, height: 40, justifyContent: "center", width: 40 },
+    scrim: { backgroundColor: c.overlay, bottom: 0, left: 0, position: "absolute", right: 0, top: 0, zIndex: 40 },
+    scrimFill: { flex: 1 },
+    drawer: { backgroundColor: c.navy, bottom: 0, left: 0, position: "absolute", top: 0, width: DRAWER_WIDTH, zIndex: 50 },
+    drawerInner: { flex: 1 },
+    drawerUser: {
+      alignItems: "center",
+      borderBottomColor: "rgba(255,255,255,0.08)",
+      borderBottomWidth: 1,
+      flexDirection: "row",
+      gap: 12,
+      paddingBottom: 16,
+      paddingHorizontal: 16,
+      paddingTop: 18
+    },
+    drawerAvatar: { alignItems: "center", backgroundColor: "rgba(79,124,255,0.20)", borderRadius: 999, height: 44, justifyContent: "center", width: 44 },
+    drawerAvatarText: { color: NAV_ACCENT, fontSize: 16, fontWeight: "800" },
+    drawerName: { color: "#EDF1F8", fontSize: 16, fontWeight: "700" },
+    drawerBadge: { alignSelf: "flex-start", backgroundColor: "rgba(79,124,255,0.20)", borderRadius: 999, marginTop: 4, paddingHorizontal: 8, paddingVertical: 2 },
+    drawerBadgeText: { color: NAV_ACCENT, fontSize: 10, fontWeight: "800", textTransform: "uppercase" },
+    drawerGuest: { color: "rgba(237,241,248,0.5)", fontSize: 12, marginTop: 3 },
+    drawerScrollView: { flex: 1 },
+    drawerScroll: { paddingBottom: 12, paddingHorizontal: 12 },
+    drawerGroup: { marginTop: 10 },
+    drawerGroupLabel: { color: "rgba(237,241,248,0.42)", fontSize: 11, fontWeight: "700", letterSpacing: 1, paddingHorizontal: 12, paddingVertical: 6 },
+    drawerItem: {
+      alignItems: "center",
+      borderLeftColor: "transparent",
+      borderLeftWidth: 3,
+      borderRadius: 10,
+      flexDirection: "row",
+      gap: 14,
+      paddingHorizontal: 12,
+      paddingVertical: 12
+    },
+    drawerItemActive: { backgroundColor: "rgba(79,124,255,0.18)", borderLeftColor: NAV_ACCENT },
+    drawerItemText: { color: "rgba(237,241,248,0.66)", fontSize: 14, fontWeight: "500" },
+    drawerItemTextActive: { color: NAV_ACCENT, fontWeight: "700" },
+    drawerSignOut: {
+      alignItems: "center",
+      borderTopColor: "rgba(255,255,255,0.08)",
+      borderTopWidth: 1,
+      flexDirection: "row",
+      gap: 10,
+      paddingHorizontal: 18,
+      paddingVertical: 16
+    },
+    drawerSignOutText: { color: "#E2685E", fontSize: 14, fontWeight: "700" }
+  });
+}

@@ -1,5 +1,7 @@
+import { useMemo } from "react";
 import { StyleSheet, Text, View } from "react-native";
-import { PremiumCard, maliPrime, maliPrimeText } from "../components/maliprime";
+import { PremiumCard, useMaliText } from "../components/maliprime";
+import { useTheme, type Theme } from "../theme/ThemeProvider";
 
 const notices = [
   "PesaRoute provides educational information and decision-support tools only.",
@@ -10,11 +12,14 @@ const notices = [
 ];
 
 export function TermsScreen() {
+  const t = useTheme();
+  const styles = useMemo(() => makeStyles(t), [t]);
+  const mt = useMaliText();
   return (
     <View style={styles.screen}>
-      <Text style={maliPrimeText.eyebrow}>Terms & Conditions</Text>
-      <Text style={maliPrimeText.title}>Service boundaries and privacy notices</Text>
-      <Text style={maliPrimeText.subtitle}>
+      <Text style={mt.eyebrow}>Terms & Conditions</Text>
+      <Text style={mt.title}>Service boundaries and privacy notices</Text>
+      <Text style={mt.subtitle}>
         These notices live here so learning, simulation, and passport screens can stay focused on the task.
       </Text>
 
@@ -42,11 +47,14 @@ export function TermsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  screen: { gap: 14 },
-  cardTitle: { color: maliPrime.colors.textPrimary, fontSize: 16, fontWeight: "900" },
-  noticeList: { gap: 12, marginTop: 12 },
-  noticeRow: { flexDirection: "row", gap: 10 },
-  dot: { backgroundColor: maliPrime.colors.textPrimary, borderRadius: 99, height: 6, marginTop: 7, width: 6 },
-  noticeText: { color: maliPrime.colors.textSecondary, flex: 1, fontSize: 14, lineHeight: 21 }
-});
+function makeStyles(t: Theme) {
+  const c = t.colors;
+  return StyleSheet.create({
+    screen: { gap: 14 },
+    cardTitle: { color: c.textPrimary, fontSize: 16, fontWeight: "900" },
+    noticeList: { gap: 12, marginTop: 12 },
+    noticeRow: { flexDirection: "row", gap: 10 },
+    dot: { backgroundColor: c.textPrimary, borderRadius: 99, height: 6, marginTop: 7, width: 6 },
+    noticeText: { color: c.textSecondary, flex: 1, fontSize: 14, lineHeight: 21 }
+  });
+}

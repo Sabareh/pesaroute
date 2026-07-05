@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Animated, Dimensions, PanResponder, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import Svg, { Path as SvgPath, Text as SvgText } from "react-native-svg";
@@ -17,8 +17,9 @@ import {
   SecondaryButton,
   TrustBadge,
   maliPrime,
-  maliPrimeText
+  useMaliText
 } from "../components/maliprime";
+import { useTheme, type Theme } from "../theme/ThemeProvider";
 import type {
   AuthCredentials,
   LandComparisonResult,
@@ -27,22 +28,6 @@ import type {
   LandOpportunity,
   LandRiskScoreResult
 } from "../types";
-
-// Land module accent (matches the web "MaliPrime Liquid" primary green and the
-// Land Mobile.dc.html design). The shared mobile theme uses ink-black as its
-// primary, so the Land surfaces define their own green accent locally.
-const ACCENT = "#1A6B45";
-const ACCENT_SOFT = "#E6F2EA";
-const MAP_BG = "#E7EEE7";
-const TRACK = "#ECEAE2";
-const INK = "#11110F";
-const INK2 = "#5B5A55";
-const INK3 = "#85827A";
-const AMBER = "#8D6A2E";
-const AMBER_SOFT = "rgba(141,106,46,0.14)";
-const DANGER = "#A33B32";
-const DANGER_SOFT = "rgba(163,59,50,0.1)";
-const SURFACE_INK = "#10182B";
 
 const SCREEN = Dimensions.get("window");
 const MAP_W = SCREEN.width;
@@ -55,8 +40,6 @@ const BREAKOUT_X = maliPrime.spacing.lg;
 const BREAKOUT_TOP = OUTER_TOP_PAD + maliPrime.spacing.lg;
 const PEEK_H = 250;
 const EXPANDED_H = Math.max(360, MAP_H - 96);
-
-const SCALE = ["#D6E7DC", "#9FCBB0", "#5FAE81", "#2E8659", "#1A6B45"];
 
 // Real Kenya county boundaries (geoBoundaries ADM1, slimmed) projected once with a
 // plain cos-lat equirectangular fit so the mobile map matches the web choropleth.
@@ -299,6 +282,30 @@ type Props = {
 };
 
 export function LandDecisionSafetyScreen({ apiClient, auth, onRequestAuth }: Props) {
+  const t = useTheme();
+  const c = t.colors;
+  const s = useMemo(() => makeStyles(t), [t]);
+  const mt = useMaliText();
+
+  // Named colour locals sourced from the theme (kept so the SVG/JSX inline colour
+  // references below read the same as before, now light/dark-correct). ACCENT is
+  // the brand accent (blue); the others map to semantic tokens.
+  const ACCENT = c.primary;
+  const INK = c.textPrimary;
+  const INK2 = c.textSecondary;
+  const INK3 = c.textTertiary;
+  const AMBER = c.amber;
+  const AMBER_SOFT = c.amberSoft;
+  const DANGER = c.danger;
+  const DANGER_SOFT = c.dangerSoft;
+
+  // County choropleth ramp (data-viz). Kept a green gradient for legibility in
+  // both themes; the dark ramp is brightened so low→high stays readable on the
+  // dark map background.
+  const SCALE = t.isDark
+    ? ["#123024", "#1C5B41", "#2E8659", "#3FA76E", "#5FD199"]
+    : ["#D6E7DC", "#9FCBB0", "#5FAE81", "#2E8659", "#1A6B45"];
+
   const [view, setView] = useState<LandView>("map");
   const [opportunities, setOpportunities] = useState<LandOpportunity[]>([]);
   const [selected, setSelected] = useState<LandOpportunity | null>(null);
@@ -324,9 +331,9 @@ export function LandDecisionSafetyScreen({ apiClient, auth, onRequestAuth }: Pro
   const metricHi = metricVals.length ? Math.max(...metricVals) : 1;
   const colorForCounty = (name: string) => {
     const api = marketByName.get(name);
-    if (!api) return "#DDE6DD";
-    const t = metricHi === metricLo ? 1 : (metricNum(api) - metricLo) / (metricHi - metricLo);
-    return SCALE[Math.min(SCALE.length - 1, Math.floor(t * SCALE.length))];
+    if (!api) return c.surfaceMuted;
+    const frac = metricHi === metricLo ? 1 : (metricNum(api) - metricLo) / (metricHi - metricLo);
+    return SCALE[Math.min(SCALE.length - 1, Math.floor(frac * SCALE.length))];
   };
   const selPath = MAP_PROJ.paths.find((p) => p.name === selectedName);
 
@@ -653,14 +660,14 @@ export function LandDecisionSafetyScreen({ apiClient, auth, onRequestAuth }: Pro
                     key={p.name}
                     d={p.d}
                     fill={colorForCounty(p.name)}
-                    stroke={active ? "#11110F" : "#ffffff"}
+                    stroke={active ? INK : c.border}
                     strokeWidth={active ? 1.6 : 0.4}
                     onPress={() => selectCounty(p.name)}
                   />
                 );
               })}
               {selPath ? (
-                <SvgText x={selPath.cx} y={selPath.cy} fontSize={11} fontWeight="700" fill="#11110F" textAnchor="middle">
+                <SvgText x={selPath.cx} y={selPath.cy} fontSize={11} fontWeight="700" fill={INK} textAnchor="middle">
                   {selectedName}
                 </SvgText>
               ) : null}
@@ -735,8 +742,8 @@ export function LandDecisionSafetyScreen({ apiClient, auth, onRequestAuth }: Pro
                 <Text style={s.sheetSection}>Total return vs alternatives</Text>
                 <View style={{ gap: 10, marginTop: 11 }}>
                   <ReturnBar name={`${county.name} land`} value={`~${county.totalReturn.land}%`} pct={Math.min(100, county.totalReturn.land * 3.6)} tone={ACCENT} strong />
-                  <ReturnBar name="MMF" value={`${county.totalReturn.mmf}%`} pct={Math.min(100, county.totalReturn.mmf * 3.6)} tone="#9FCBB0" />
-                  <ReturnBar name="T-bill" value={`${county.totalReturn.tbill}%`} pct={Math.min(100, county.totalReturn.tbill * 3.6)} tone="#9FCBB0" />
+                  <ReturnBar name="MMF" value={`${county.totalReturn.mmf}%`} pct={Math.min(100, county.totalReturn.mmf * 3.6)} tone={SCALE[3]} />
+                  <ReturnBar name="T-bill" value={`${county.totalReturn.tbill}%`} pct={Math.min(100, county.totalReturn.tbill * 3.6)} tone={SCALE[3]} />
                 </View>
 
                 <View style={s.sheetCtaRow}>
@@ -761,7 +768,7 @@ export function LandDecisionSafetyScreen({ apiClient, auth, onRequestAuth }: Pro
                     <Text style={[s.sheetSection, { marginTop: 18 }]}>Sponsored in {county.name}</Text>
                     <View style={s.sponsorCard}>
                       <View style={s.sponsorThumb}>
-                        <Ionicons name="home-outline" size={30} color="rgba(255,255,255,0.85)" />
+                        <Ionicons name="home-outline" size={30} color={c.onNavy} />
                         <View style={s.sponsorTag}>
                           <Text style={s.sponsorTagText}>Sponsored</Text>
                         </View>
@@ -869,7 +876,7 @@ export function LandDecisionSafetyScreen({ apiClient, auth, onRequestAuth }: Pro
                 style={({ pressed }) => [s.checkItem, checked && s.checkItemDone, pressed && s.pressed]}
               >
                 <View style={[s.checkBox, checked && s.checkBoxOn, failed && s.checkBoxFail]}>
-                  {checked ? <Ionicons name="checkmark" size={13} color="#FFFFFF" /> : null}
+                  {checked ? <Ionicons name="checkmark" size={13} color={c.onPrimary} /> : null}
                 </View>
                 <View style={{ flex: 1 }}>
                   <View style={s.checkTitleRow}>
@@ -897,8 +904,8 @@ export function LandDecisionSafetyScreen({ apiClient, auth, onRequestAuth }: Pro
         <SecondaryButton onPress={saveToJournal}>Save reasoning to journal</SecondaryButton>
         <Text style={s.fieldLabel}>Request a verified professional</Text>
         <View style={s.chips}>
-          {REVIEW_TYPES.map((t) => (
-            <GoalChip key={t} label={label(t)} onPress={() => requestReview(t)} />
+          {REVIEW_TYPES.map((rt) => (
+            <GoalChip key={rt} label={label(rt)} onPress={() => requestReview(rt)} />
           ))}
         </View>
         {notice ? (
@@ -924,7 +931,7 @@ export function LandDecisionSafetyScreen({ apiClient, auth, onRequestAuth }: Pro
           <TextInput
             style={s.input}
             value={compareForm.land_price}
-            onChangeText={(t) => setCompareForm((f) => ({ ...f, land_price: t }))}
+            onChangeText={(v) => setCompareForm((f) => ({ ...f, land_price: v }))}
             keyboardType="numeric"
             placeholderTextColor={INK3}
           />
@@ -934,7 +941,7 @@ export function LandDecisionSafetyScreen({ apiClient, auth, onRequestAuth }: Pro
               <TextInput
                 style={s.input}
                 value={compareForm.holding_period_years}
-                onChangeText={(t) => setCompareForm((f) => ({ ...f, holding_period_years: t }))}
+                onChangeText={(v) => setCompareForm((f) => ({ ...f, holding_period_years: v }))}
                 keyboardType="numeric"
                 placeholderTextColor={INK3}
               />
@@ -975,7 +982,7 @@ export function LandDecisionSafetyScreen({ apiClient, auth, onRequestAuth }: Pro
             <View style={s.resultCard}>
               <View style={s.resultHead}>
                 <Text style={s.resultName}>Land</Text>
-                <Pill text="liquidity: low" color={INK2} bg="#F6F5F0" border />
+                <Pill text="liquidity: low" color={INK2} bg={c.page} border />
               </View>
               <Text style={s.resultMeta}>
                 After {compareForm.holding_period_years} yr: <Text style={s.resultStrong}>KES {landValue}</Text>
@@ -1058,7 +1065,7 @@ export function LandDecisionSafetyScreen({ apiClient, auth, onRequestAuth }: Pro
         ) : null}
         {opportunities.map((opp) => (
           <PremiumCard key={opp.id}>
-            <Text style={maliPrimeText.sectionTitle}>{opp.title}</Text>
+            <Text style={mt.sectionTitle}>{opp.title}</Text>
             <Text style={s.muted}>{opp.location_text}</Text>
             <View style={s.row}>
               <RiskBadge level={opp.risk_level} />
@@ -1091,7 +1098,7 @@ export function LandDecisionSafetyScreen({ apiClient, auth, onRequestAuth }: Pro
         <TextInput
           style={s.input}
           value={form[key]}
-          onChangeText={(t) => setField(key, t)}
+          onChangeText={(v) => setField(key, v)}
           placeholder={placeholder}
           placeholderTextColor={INK3}
           keyboardType={numeric ? "numeric" : "default"}
@@ -1130,7 +1137,7 @@ export function LandDecisionSafetyScreen({ apiClient, auth, onRequestAuth }: Pro
         <Text style={s.muted}>{selected.location_text}</Text>
 
         <PremiumCard tone={risk && (risk.risk_level === "high" || risk.risk_level === "very_high") ? "danger" : "alt"}>
-          <Text style={maliPrimeText.sectionTitle}>Visible risk</Text>
+          <Text style={mt.sectionTitle}>Visible risk</Text>
           {risk ? (
             <>
               <View style={s.row}>
@@ -1156,7 +1163,7 @@ export function LandDecisionSafetyScreen({ apiClient, auth, onRequestAuth }: Pro
           </PrimaryButton>
         </PremiumCard>
 
-        <Text style={maliPrimeText.sectionTitle}>Due-diligence checklist</Text>
+        <Text style={mt.sectionTitle}>Due-diligence checklist</Text>
         {items.map((item) => (
           <PremiumCard key={item.id}>
             <Text style={s.body}>{item.title}</Text>
@@ -1193,21 +1200,54 @@ export function LandDecisionSafetyScreen({ apiClient, auth, onRequestAuth }: Pro
     ];
     return (
       <View style={s.landNav}>
-        {tabs.map((t) => {
-          const active = view === t.key || (t.key === "checklist" && (view === "create" || view === "detail" || view === "list"));
+        {tabs.map((tab) => {
+          const active = view === tab.key || (tab.key === "checklist" && (view === "create" || view === "detail" || view === "list"));
           return (
             <Pressable
-              key={t.key}
+              key={tab.key}
               accessibilityRole="button"
               accessibilityState={{ selected: active }}
-              onPress={() => setView(t.key)}
+              onPress={() => setView(tab.key)}
               style={({ pressed }) => [s.landNavItem, active && s.landNavItemActive, pressed && s.pressed]}
             >
-              <Ionicons name={t.icon} size={16} color={active ? "#FFFFFF" : INK2} />
-              <Text style={[s.landNavText, active && s.landNavTextActive]}>{t.label}</Text>
+              <Ionicons name={tab.icon} size={16} color={active ? c.onPrimary : INK2} />
+              <Text style={[s.landNavText, active && s.landNavTextActive]}>{tab.label}</Text>
             </Pressable>
           );
         })}
+      </View>
+    );
+  }
+
+  // --- small presentational helpers (theme-aware; close over `s` + colours) ---
+
+  function Stat({ label: l, value, tone }: { label: string; value: string; tone?: string }) {
+    return (
+      <View style={s.statTile}>
+        <Text style={s.statLabel}>{l}</Text>
+        <Text style={[s.statValue, tone ? { color: tone } : null]}>{value}</Text>
+      </View>
+    );
+  }
+
+  function ReturnBar({ name, value, pct, tone, strong }: { name: string; value: string; pct: number; tone: string; strong?: boolean }) {
+    return (
+      <View>
+        <View style={s.returnRow}>
+          <Text style={[s.returnName, strong && { color: INK }]}>{name}</Text>
+          <Text style={[s.returnValue, strong && { color: ACCENT }]}>{value}</Text>
+        </View>
+        <View style={s.returnTrack}>
+          <View style={[s.returnFill, { width: `${pct}%`, backgroundColor: tone }]} />
+        </View>
+      </View>
+    );
+  }
+
+  function Pill({ text, color, bg, border }: { text: string; color: string; bg: string; border?: boolean }) {
+    return (
+      <View style={[s.pill, { backgroundColor: bg }, border ? s.pillBorder : null]}>
+        <Text style={[s.pillText, { color }]}>{text}</Text>
       </View>
     );
   }
@@ -1228,335 +1268,320 @@ export function LandDecisionSafetyScreen({ apiClient, auth, onRequestAuth }: Pro
   );
 }
 
-// --- small presentational helpers --------------------------------------------
+// --- styles (built from the active theme so light + dark both render) --------
 
-function Stat({ label: l, value, tone }: { label: string; value: string; tone?: string }) {
-  return (
-    <View style={s.statTile}>
-      <Text style={s.statLabel}>{l}</Text>
-      <Text style={[s.statValue, tone ? { color: tone } : null]}>{value}</Text>
-    </View>
-  );
+function makeStyles(t: Theme) {
+  const c = t.colors;
+  const ACCENT = c.primary;
+  const ACCENT_SOFT = c.emeraldSoft;
+  const MAP_BG = c.surfaceAlt;
+  const TRACK = c.surfaceMuted;
+  const INK = c.textPrimary;
+  const INK2 = c.textSecondary;
+  const INK3 = c.textTertiary;
+  const AMBER = c.amber;
+  const AMBER_SOFT = c.amberSoft;
+  const DANGER = c.danger;
+  const SURFACE_INK = c.navy;
+  return StyleSheet.create({
+    container: { padding: maliPrime.spacing.lg, gap: maliPrime.spacing.lg, paddingBottom: 64 },
+    stack: { gap: maliPrime.spacing.md },
+    row: { flexDirection: "row", gap: 8, flexWrap: "wrap", marginVertical: 6 },
+    chips: { flexDirection: "row", gap: 8, flexWrap: "wrap" },
+    pressed: { opacity: 0.82 },
+
+    // sub-view header
+    subHeader: { flexDirection: "row", alignItems: "center", gap: 12 },
+    backBtn: {
+      width: 36,
+      height: 36,
+      borderRadius: 999,
+      alignItems: "center",
+      justifyContent: "center",
+      backgroundColor: c.surface,
+      borderWidth: 1,
+      borderColor: c.border
+    },
+    subTitle: { fontSize: 18, fontWeight: "700", color: INK },
+
+    // Land sub-nav
+    landNav: { flexDirection: "row", gap: 6, flexWrap: "wrap" },
+    landNavItem: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 6,
+      paddingHorizontal: 12,
+      paddingVertical: 9,
+      borderRadius: 999,
+      backgroundColor: c.surface,
+      borderWidth: 1,
+      borderColor: c.border
+    },
+    landNavItemActive: { backgroundColor: ACCENT, borderColor: ACCENT },
+    landNavText: { fontSize: 12.5, fontWeight: "700", color: INK2 },
+    landNavTextActive: { color: c.onPrimary },
+
+    // --- MAP ---
+    mapBreakout: { alignSelf: "flex-start", marginLeft: -BREAKOUT_X, marginRight: -BREAKOUT_X, marginTop: -BREAKOUT_TOP, width: MAP_W },
+    mapArea: { backgroundColor: MAP_BG, overflow: "hidden", position: "relative", width: "100%" },
+    mapSvg: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0 },
+    zoomControls: { position: "absolute", right: 14, top: 110, gap: 8, zIndex: 4 },
+    zoomBtn: {
+      width: 44,
+      height: 44,
+      borderRadius: 22,
+      backgroundColor: c.surface,
+      alignItems: "center",
+      justifyContent: "center",
+      borderWidth: 1,
+      borderColor: c.border,
+      shadowColor: c.shadow,
+      shadowOpacity: 0.12,
+      shadowRadius: 6,
+      shadowOffset: { width: 0, height: 2 },
+      elevation: 3
+    },
+    // Legacy CSS-circle map bits — unused since the SVG choropleth replaced them,
+    // kept (theme-mapped) so no off-brand literals linger.
+    landmass: {
+      position: "absolute",
+      left: "14%",
+      right: "12%",
+      top: "16%",
+      bottom: "12%",
+      backgroundColor: c.surfaceAlt,
+      borderColor: c.border,
+      borderWidth: 1.5,
+      borderRadius: 140,
+      transform: [{ rotate: "-8deg" }]
+    },
+    marker: { position: "absolute", alignItems: "center", justifyContent: "center" },
+    markerLabel: { color: c.onNavy, fontSize: 11, fontWeight: "800" },
+
+    mapTopBar: { position: "absolute", top: 12, left: 16, right: 16, zIndex: 3 },
+    searchPill: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 8,
+      backgroundColor: c.surface,
+      borderRadius: 999,
+      paddingHorizontal: 14,
+      paddingVertical: 12,
+      shadowColor: c.shadow,
+      shadowOffset: { width: 0, height: 2 },
+      shadowOpacity: 0.12,
+      shadowRadius: 8,
+      elevation: 3
+    },
+    searchText: { color: INK3, fontSize: 13 },
+
+    metricRow: { position: "absolute", top: 64, left: 16, flexDirection: "row", gap: 6, zIndex: 3 },
+    metricChip: {
+      backgroundColor: c.surface,
+      borderRadius: 999,
+      paddingHorizontal: 11,
+      paddingVertical: 6,
+      shadowColor: c.shadow,
+      shadowOffset: { width: 0, height: 2 },
+      shadowOpacity: 0.1,
+      shadowRadius: 6,
+      elevation: 2
+    },
+    metricChipActive: { backgroundColor: ACCENT },
+    metricChipText: { fontSize: 11.5, fontWeight: "700", color: INK2 },
+    metricChipTextActive: { color: c.onPrimary },
+
+    // bottom sheet
+    sheet: {
+      position: "absolute",
+      left: 0,
+      right: 0,
+      bottom: 0,
+      backgroundColor: c.surface,
+      borderTopLeftRadius: 22,
+      borderTopRightRadius: 22,
+      paddingHorizontal: 20,
+      paddingTop: 10,
+      paddingBottom: 20,
+      shadowColor: c.shadow,
+      shadowOffset: { width: 0, height: -8 },
+      shadowOpacity: t.isDark ? 0.5 : 0.12,
+      shadowRadius: 30,
+      elevation: 12
+    },
+    handleHit: { alignItems: "center", paddingTop: 8, paddingBottom: 6 },
+    handle: { width: 38, height: 4, borderRadius: 999, backgroundColor: c.borderStrong, marginBottom: 10 },
+    sheetHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
+    sheetEyebrow: { fontSize: 11, fontWeight: "700", letterSpacing: 0.5, textTransform: "uppercase", color: INK3 },
+    sheetTitle: { fontSize: 19, fontWeight: "700", color: INK, marginTop: 3 },
+    hotspotBadge: { backgroundColor: AMBER_SOFT, borderRadius: 999, paddingHorizontal: 11, paddingVertical: 4 },
+    hotspotText: { fontSize: 11, fontWeight: "700", color: AMBER },
+    sheetScroll: { paddingBottom: 24 },
+    sheetSection: { fontSize: 12, fontWeight: "700", letterSpacing: 0.4, textTransform: "uppercase", color: INK3, marginTop: 18 },
+
+    statRow: { flexDirection: "row", gap: 9, marginTop: 14 },
+    statTile: { flex: 1, backgroundColor: c.page, borderRadius: 12, padding: 11 },
+    statLabel: { fontSize: 10, fontWeight: "700", color: INK3 },
+    statValue: { fontSize: 15, fontWeight: "800", color: INK, marginTop: 4 },
+
+    returnRow: { flexDirection: "row", justifyContent: "space-between" },
+    returnName: { fontSize: 12.5, fontWeight: "700", color: INK2 },
+    returnValue: { fontSize: 12.5, fontWeight: "800", color: INK },
+    returnTrack: { height: 8, borderRadius: 999, backgroundColor: TRACK, marginTop: 6, overflow: "hidden" },
+    returnFill: { height: "100%", borderRadius: 999 },
+
+    sheetCtaRow: { flexDirection: "row", gap: 8, marginTop: 16 },
+    sheetPrimary: { flex: 1, alignItems: "center", backgroundColor: ACCENT, borderRadius: 999, paddingVertical: 12 },
+    sheetPrimaryFull: { alignItems: "center", backgroundColor: ACCENT, borderRadius: 999, paddingVertical: 14, marginTop: 14 },
+    sheetPrimaryText: { color: c.onPrimary, fontSize: 14, fontWeight: "700" },
+    sheetGhost: {
+      flex: 1,
+      alignItems: "center",
+      backgroundColor: c.surface,
+      borderWidth: 1,
+      borderColor: c.border,
+      borderRadius: 999,
+      paddingVertical: 12
+    },
+    sheetGhostText: { color: INK, fontSize: 14, fontWeight: "700" },
+
+    // sponsored
+    sponsorCard: { borderWidth: 1, borderColor: c.border, borderRadius: 14, overflow: "hidden", marginTop: 10 },
+    sponsorThumb: { height: 90, backgroundColor: c.navy, alignItems: "center", justifyContent: "center" },
+    sponsorTag: { position: "absolute", top: 8, left: 8, backgroundColor: c.overlay, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2 },
+    sponsorTagText: { fontSize: 9, fontWeight: "800", textTransform: "uppercase", color: c.onNavy },
+    sponsorBody: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", padding: 12, gap: 10 },
+    sponsorName: { fontSize: 14, fontWeight: "700", color: INK },
+    sponsorMeta: { fontSize: 11, color: INK2, marginTop: 2 },
+    sponsorPrice: { fontSize: 13, fontWeight: "800", color: INK },
+
+    // --- CHECKLIST ---
+    progressRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
+    progressCaption: { fontSize: 13, color: INK2 },
+    progressCount: { fontSize: 22, fontWeight: "800", color: ACCENT },
+    progressTrack: { height: 8, borderRadius: 999, backgroundColor: TRACK, overflow: "hidden" },
+    progressFill: { height: "100%", backgroundColor: ACCENT, borderRadius: 999 },
+    checkItem: {
+      flexDirection: "row",
+      gap: 11,
+      backgroundColor: c.surface,
+      borderWidth: 1,
+      borderColor: c.border,
+      borderRadius: 13,
+      padding: 13
+    },
+    checkItemDone: { borderColor: c.emerald },
+    checkBox: {
+      width: 21,
+      height: 21,
+      borderRadius: 6,
+      borderWidth: 2,
+      borderColor: c.borderStrong,
+      alignItems: "center",
+      justifyContent: "center"
+    },
+    checkBoxOn: { backgroundColor: ACCENT, borderColor: ACCENT },
+    checkBoxFail: { borderColor: DANGER },
+    checkTitleRow: { flexDirection: "row", gap: 7, alignItems: "center", flexWrap: "wrap" },
+    checkTitle: { fontSize: 13.5, fontWeight: "600", color: INK },
+    checkTitleDone: { color: INK3, textDecorationLine: "line-through" },
+    checkNote: { fontSize: 12, color: INK2, marginTop: 6, lineHeight: 17 },
+
+    dangerCard: { backgroundColor: AMBER_SOFT, borderWidth: 1, borderColor: c.border, borderRadius: 12, padding: 13 },
+    dangerCardText: { fontSize: 12, color: INK2, lineHeight: 18 },
+
+    pickRow: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 10,
+      backgroundColor: c.surface,
+      borderWidth: 1,
+      borderColor: c.border,
+      borderRadius: 13,
+      padding: 14
+    },
+    pickTitle: { fontSize: 14, fontWeight: "700", color: INK },
+
+    // --- COMPARE ---
+    compareCard: { backgroundColor: c.surface, borderWidth: 1, borderColor: c.border, borderRadius: 16, padding: 16 },
+    compareInputRow: { flexDirection: "row", gap: 10, marginTop: 12 },
+    inputLabel: { fontSize: 11, fontWeight: "700", letterSpacing: 0.4, textTransform: "uppercase", color: INK3 },
+    input: {
+      backgroundColor: c.surface,
+      borderColor: c.borderStrong,
+      borderRadius: 10,
+      borderWidth: 1,
+      color: INK,
+      paddingHorizontal: 13,
+      paddingVertical: 11,
+      fontSize: 14,
+      fontWeight: "600",
+      marginTop: 7
+    },
+    scenarioRow: { flexDirection: "row", gap: 6, marginTop: 7, flexWrap: "wrap" },
+    scenarioChip: {
+      paddingHorizontal: 12,
+      paddingVertical: 11,
+      borderRadius: 10,
+      borderWidth: 1,
+      borderColor: c.border,
+      backgroundColor: c.surface
+    },
+    scenarioChipActive: { backgroundColor: ACCENT, borderColor: ACCENT },
+    scenarioText: { fontSize: 13, fontWeight: "700", color: INK2, textTransform: "capitalize" },
+    scenarioTextActive: { color: c.onPrimary },
+
+    warnRow: {
+      flexDirection: "row",
+      gap: 8,
+      alignItems: "flex-start",
+      backgroundColor: AMBER_SOFT,
+      borderWidth: 1,
+      borderColor: c.border,
+      borderRadius: 12,
+      padding: 12
+    },
+    warnText: { flex: 1, fontSize: 11.5, lineHeight: 17, color: INK2 },
+
+    resultCard: { backgroundColor: c.surface, borderWidth: 1, borderColor: c.border, borderRadius: 16, padding: 15 },
+    resultHead: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
+    resultName: { fontSize: 14, fontWeight: "700", color: INK },
+    resultMeta: { fontSize: 12.5, color: INK2, marginTop: 9 },
+    resultStrong: { color: INK, fontWeight: "800", fontSize: 15 },
+    altRow: { flexDirection: "row", gap: 10 },
+    altCard: { flex: 1, backgroundColor: c.surface, borderWidth: 1, borderColor: c.border, borderRadius: 14, padding: 13 },
+    altName: { fontSize: 12, fontWeight: "700", color: INK },
+    altMeta: { fontSize: 13, color: INK2, marginTop: 6 },
+
+    // --- GUIDE ---
+    guideHero: { backgroundColor: SURFACE_INK, borderRadius: 18, padding: 16 },
+    guideEyebrow: { fontSize: 10.5, fontWeight: "700", letterSpacing: 0.6, textTransform: "uppercase", color: "rgba(237,241,248,0.55)" },
+    guideHeadline: { fontSize: 16, fontWeight: "700", color: c.onNavy, marginTop: 7, lineHeight: 21 },
+    stepCard: {
+      flexDirection: "row",
+      gap: 12,
+      alignItems: "flex-start",
+      backgroundColor: c.surface,
+      borderWidth: 1,
+      borderColor: c.border,
+      borderRadius: 14,
+      padding: 14
+    },
+    stepNum: { width: 26, height: 26, borderRadius: 999, backgroundColor: ACCENT_SOFT, alignItems: "center", justifyContent: "center" },
+    stepNumText: { fontSize: 12, fontWeight: "800", color: ACCENT },
+    stepTitle: { fontSize: 13.5, fontWeight: "700", color: INK },
+    stepBody: { fontSize: 12, color: INK2, marginTop: 4, lineHeight: 17 },
+
+    // shared text
+    body: { color: INK, fontSize: 14, lineHeight: 21 },
+    muted: { color: INK2, fontSize: 13, lineHeight: 19 },
+    field: { gap: 6 },
+    fieldLabel: { color: INK3, fontSize: 12, fontWeight: "700", textTransform: "uppercase" },
+    flag: { borderTopColor: c.border, borderTopWidth: 1, paddingVertical: 8, gap: 2 },
+    flagTitle: { color: INK, fontSize: 13, fontWeight: "700", textTransform: "capitalize" },
+
+    pill: { borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2 },
+    pillBorder: { borderWidth: 1, borderColor: c.border },
+    pillText: { fontSize: 9.5, fontWeight: "800", textTransform: "uppercase" }
+  });
 }
-
-function ReturnBar({ name, value, pct, tone, strong }: { name: string; value: string; pct: number; tone: string; strong?: boolean }) {
-  return (
-    <View>
-      <View style={s.returnRow}>
-        <Text style={[s.returnName, strong && { color: INK }]}>{name}</Text>
-        <Text style={[s.returnValue, strong && { color: ACCENT }]}>{value}</Text>
-      </View>
-      <View style={s.returnTrack}>
-        <View style={[s.returnFill, { width: `${pct}%`, backgroundColor: tone }]} />
-      </View>
-    </View>
-  );
-}
-
-function Pill({ text, color, bg, border }: { text: string; color: string; bg: string; border?: boolean }) {
-  return (
-    <View style={[s.pill, { backgroundColor: bg }, border ? s.pillBorder : null]}>
-      <Text style={[s.pillText, { color }]}>{text}</Text>
-    </View>
-  );
-}
-
-const s = StyleSheet.create({
-  container: { padding: maliPrime.spacing.lg, gap: maliPrime.spacing.lg, paddingBottom: 64 },
-  stack: { gap: maliPrime.spacing.md },
-  row: { flexDirection: "row", gap: 8, flexWrap: "wrap", marginVertical: 6 },
-  chips: { flexDirection: "row", gap: 8, flexWrap: "wrap" },
-  pressed: { opacity: 0.82 },
-
-  // sub-view header
-  subHeader: { flexDirection: "row", alignItems: "center", gap: 12 },
-  backBtn: {
-    width: 36,
-    height: 36,
-    borderRadius: 999,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: maliPrime.colors.surface,
-    borderWidth: 1,
-    borderColor: maliPrime.colors.border
-  },
-  subTitle: { fontSize: 18, fontWeight: "700", color: INK },
-
-  // Land sub-nav
-  landNav: { flexDirection: "row", gap: 6, flexWrap: "wrap" },
-  landNavItem: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 6,
-    paddingHorizontal: 12,
-    paddingVertical: 9,
-    borderRadius: 999,
-    backgroundColor: maliPrime.colors.surface,
-    borderWidth: 1,
-    borderColor: maliPrime.colors.border
-  },
-  landNavItemActive: { backgroundColor: ACCENT, borderColor: ACCENT },
-  landNavText: { fontSize: 12.5, fontWeight: "700", color: INK2 },
-  landNavTextActive: { color: "#FFFFFF" },
-
-  // --- MAP ---
-  mapBreakout: { alignSelf: "flex-start", marginLeft: -BREAKOUT_X, marginRight: -BREAKOUT_X, marginTop: -BREAKOUT_TOP, width: MAP_W },
-  mapArea: { backgroundColor: MAP_BG, overflow: "hidden", position: "relative", width: "100%" },
-  mapSvg: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0 },
-  zoomControls: { position: "absolute", right: 14, top: 110, gap: 8, zIndex: 4 },
-  zoomBtn: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    backgroundColor: "#FFFFFF",
-    alignItems: "center",
-    justifyContent: "center",
-    borderWidth: 1,
-    borderColor: "rgba(17,17,15,0.08)",
-    shadowColor: "#000",
-    shadowOpacity: 0.12,
-    shadowRadius: 6,
-    shadowOffset: { width: 0, height: 2 },
-    elevation: 3
-  },
-  landmass: {
-    position: "absolute",
-    left: "14%",
-    right: "12%",
-    top: "16%",
-    bottom: "12%",
-    backgroundColor: "rgba(255,255,255,0.55)",
-    borderColor: "rgba(17,17,15,0.12)",
-    borderWidth: 1.5,
-    borderRadius: 140,
-    transform: [{ rotate: "-8deg" }]
-  },
-  marker: { position: "absolute", alignItems: "center", justifyContent: "center" },
-  markerLabel: { color: "#FFFFFF", fontSize: 11, fontWeight: "800" },
-
-  mapTopBar: { position: "absolute", top: 12, left: 16, right: 16, zIndex: 3 },
-  searchPill: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-    backgroundColor: "#FFFFFF",
-    borderRadius: 999,
-    paddingHorizontal: 14,
-    paddingVertical: 12,
-    shadowColor: "#11110F",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.12,
-    shadowRadius: 8,
-    elevation: 3
-  },
-  searchText: { color: INK3, fontSize: 13 },
-
-  metricRow: { position: "absolute", top: 64, left: 16, flexDirection: "row", gap: 6, zIndex: 3 },
-  metricChip: {
-    backgroundColor: "#FFFFFF",
-    borderRadius: 999,
-    paddingHorizontal: 11,
-    paddingVertical: 6,
-    shadowColor: "#11110F",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 6,
-    elevation: 2
-  },
-  metricChipActive: { backgroundColor: ACCENT },
-  metricChipText: { fontSize: 11.5, fontWeight: "700", color: INK2 },
-  metricChipTextActive: { color: "#FFFFFF" },
-
-  // bottom sheet
-  sheet: {
-    position: "absolute",
-    left: 0,
-    right: 0,
-    bottom: 0,
-    backgroundColor: "#FFFFFF",
-    borderTopLeftRadius: 22,
-    borderTopRightRadius: 22,
-    paddingHorizontal: 20,
-    paddingTop: 10,
-    paddingBottom: 20,
-    shadowColor: "#11110F",
-    shadowOffset: { width: 0, height: -8 },
-    shadowOpacity: 0.12,
-    shadowRadius: 30,
-    elevation: 12
-  },
-  handleHit: { alignItems: "center", paddingTop: 8, paddingBottom: 6 },
-  handle: { width: 38, height: 4, borderRadius: 999, backgroundColor: "#D9D5CC", marginBottom: 10 },
-  sheetHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-  sheetEyebrow: { fontSize: 11, fontWeight: "700", letterSpacing: 0.5, textTransform: "uppercase", color: INK3 },
-  sheetTitle: { fontSize: 19, fontWeight: "700", color: INK, marginTop: 3 },
-  hotspotBadge: { backgroundColor: AMBER_SOFT, borderRadius: 999, paddingHorizontal: 11, paddingVertical: 4 },
-  hotspotText: { fontSize: 11, fontWeight: "700", color: AMBER },
-  sheetScroll: { paddingBottom: 24 },
-  sheetSection: { fontSize: 12, fontWeight: "700", letterSpacing: 0.4, textTransform: "uppercase", color: INK3, marginTop: 18 },
-
-  statRow: { flexDirection: "row", gap: 9, marginTop: 14 },
-  statTile: { flex: 1, backgroundColor: "#F6F5F0", borderRadius: 12, padding: 11 },
-  statLabel: { fontSize: 10, fontWeight: "700", color: INK3 },
-  statValue: { fontSize: 15, fontWeight: "800", color: INK, marginTop: 4 },
-
-  returnRow: { flexDirection: "row", justifyContent: "space-between" },
-  returnName: { fontSize: 12.5, fontWeight: "700", color: INK2 },
-  returnValue: { fontSize: 12.5, fontWeight: "800", color: INK },
-  returnTrack: { height: 8, borderRadius: 999, backgroundColor: TRACK, marginTop: 6, overflow: "hidden" },
-  returnFill: { height: "100%", borderRadius: 999 },
-
-  sheetCtaRow: { flexDirection: "row", gap: 8, marginTop: 16 },
-  sheetPrimary: { flex: 1, alignItems: "center", backgroundColor: ACCENT, borderRadius: 999, paddingVertical: 12 },
-  sheetPrimaryFull: { alignItems: "center", backgroundColor: ACCENT, borderRadius: 999, paddingVertical: 14, marginTop: 14 },
-  sheetPrimaryText: { color: "#FFFFFF", fontSize: 14, fontWeight: "700" },
-  sheetGhost: {
-    flex: 1,
-    alignItems: "center",
-    backgroundColor: "#FFFFFF",
-    borderWidth: 1,
-    borderColor: maliPrime.colors.border,
-    borderRadius: 999,
-    paddingVertical: 12
-  },
-  sheetGhostText: { color: INK, fontSize: 14, fontWeight: "700" },
-
-  // sponsored
-  sponsorCard: { borderWidth: 1, borderColor: maliPrime.colors.border, borderRadius: 14, overflow: "hidden", marginTop: 10 },
-  sponsorThumb: { height: 90, backgroundColor: "#3E5A47", alignItems: "center", justifyContent: "center" },
-  sponsorTag: { position: "absolute", top: 8, left: 8, backgroundColor: "rgba(17,17,15,0.55)", borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2 },
-  sponsorTagText: { fontSize: 9, fontWeight: "800", textTransform: "uppercase", color: "#FFFFFF" },
-  sponsorBody: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", padding: 12, gap: 10 },
-  sponsorName: { fontSize: 14, fontWeight: "700", color: INK },
-  sponsorMeta: { fontSize: 11, color: INK2, marginTop: 2 },
-  sponsorPrice: { fontSize: 13, fontWeight: "800", color: INK },
-
-  // --- CHECKLIST ---
-  progressRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-  progressCaption: { fontSize: 13, color: INK2 },
-  progressCount: { fontSize: 22, fontWeight: "800", color: ACCENT },
-  progressTrack: { height: 8, borderRadius: 999, backgroundColor: TRACK, overflow: "hidden" },
-  progressFill: { height: "100%", backgroundColor: ACCENT, borderRadius: 999 },
-  checkItem: {
-    flexDirection: "row",
-    gap: 11,
-    backgroundColor: "#FFFFFF",
-    borderWidth: 1,
-    borderColor: maliPrime.colors.border,
-    borderRadius: 13,
-    padding: 13
-  },
-  checkItemDone: { borderColor: "rgba(31,158,99,0.35)" },
-  checkBox: {
-    width: 21,
-    height: 21,
-    borderRadius: 6,
-    borderWidth: 2,
-    borderColor: "rgba(17,17,15,0.25)",
-    alignItems: "center",
-    justifyContent: "center"
-  },
-  checkBoxOn: { backgroundColor: ACCENT, borderColor: ACCENT },
-  checkBoxFail: { borderColor: DANGER },
-  checkTitleRow: { flexDirection: "row", gap: 7, alignItems: "center", flexWrap: "wrap" },
-  checkTitle: { fontSize: 13.5, fontWeight: "600", color: INK },
-  checkTitleDone: { color: INK3, textDecorationLine: "line-through" },
-  checkNote: { fontSize: 12, color: INK2, marginTop: 6, lineHeight: 17 },
-
-  dangerCard: { backgroundColor: "#FBF7EF", borderWidth: 1, borderColor: "rgba(141,106,46,0.2)", borderRadius: 12, padding: 13 },
-  dangerCardText: { fontSize: 12, color: INK2, lineHeight: 18 },
-
-  pickRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 10,
-    backgroundColor: "#FFFFFF",
-    borderWidth: 1,
-    borderColor: maliPrime.colors.border,
-    borderRadius: 13,
-    padding: 14
-  },
-  pickTitle: { fontSize: 14, fontWeight: "700", color: INK },
-
-  // --- COMPARE ---
-  compareCard: { backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: maliPrime.colors.border, borderRadius: 16, padding: 16 },
-  compareInputRow: { flexDirection: "row", gap: 10, marginTop: 12 },
-  inputLabel: { fontSize: 11, fontWeight: "700", letterSpacing: 0.4, textTransform: "uppercase", color: INK3 },
-  input: {
-    backgroundColor: maliPrime.colors.surface,
-    borderColor: maliPrime.colors.borderStrong,
-    borderRadius: 10,
-    borderWidth: 1,
-    color: INK,
-    paddingHorizontal: 13,
-    paddingVertical: 11,
-    fontSize: 14,
-    fontWeight: "600",
-    marginTop: 7
-  },
-  scenarioRow: { flexDirection: "row", gap: 6, marginTop: 7, flexWrap: "wrap" },
-  scenarioChip: {
-    paddingHorizontal: 12,
-    paddingVertical: 11,
-    borderRadius: 10,
-    borderWidth: 1,
-    borderColor: maliPrime.colors.border,
-    backgroundColor: "#FFFFFF"
-  },
-  scenarioChipActive: { backgroundColor: ACCENT, borderColor: ACCENT },
-  scenarioText: { fontSize: 13, fontWeight: "700", color: INK2, textTransform: "capitalize" },
-  scenarioTextActive: { color: "#FFFFFF" },
-
-  warnRow: {
-    flexDirection: "row",
-    gap: 8,
-    alignItems: "flex-start",
-    backgroundColor: "#FBF7EF",
-    borderWidth: 1,
-    borderColor: "rgba(141,106,46,0.2)",
-    borderRadius: 12,
-    padding: 12
-  },
-  warnText: { flex: 1, fontSize: 11.5, lineHeight: 17, color: INK2 },
-
-  resultCard: { backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: maliPrime.colors.border, borderRadius: 16, padding: 15 },
-  resultHead: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-  resultName: { fontSize: 14, fontWeight: "700", color: INK },
-  resultMeta: { fontSize: 12.5, color: INK2, marginTop: 9 },
-  resultStrong: { color: INK, fontWeight: "800", fontSize: 15 },
-  altRow: { flexDirection: "row", gap: 10 },
-  altCard: { flex: 1, backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: maliPrime.colors.border, borderRadius: 14, padding: 13 },
-  altName: { fontSize: 12, fontWeight: "700", color: INK },
-  altMeta: { fontSize: 13, color: INK2, marginTop: 6 },
-
-  // --- GUIDE ---
-  guideHero: { backgroundColor: SURFACE_INK, borderRadius: 18, padding: 16 },
-  guideEyebrow: { fontSize: 10.5, fontWeight: "700", letterSpacing: 0.6, textTransform: "uppercase", color: "rgba(237,241,248,0.55)" },
-  guideHeadline: { fontSize: 16, fontWeight: "700", color: "#EDF1F8", marginTop: 7, lineHeight: 21 },
-  stepCard: {
-    flexDirection: "row",
-    gap: 12,
-    alignItems: "flex-start",
-    backgroundColor: "#FFFFFF",
-    borderWidth: 1,
-    borderColor: maliPrime.colors.border,
-    borderRadius: 14,
-    padding: 14
-  },
-  stepNum: { width: 26, height: 26, borderRadius: 999, backgroundColor: ACCENT_SOFT, alignItems: "center", justifyContent: "center" },
-  stepNumText: { fontSize: 12, fontWeight: "800", color: ACCENT },
-  stepTitle: { fontSize: 13.5, fontWeight: "700", color: INK },
-  stepBody: { fontSize: 12, color: INK2, marginTop: 4, lineHeight: 17 },
-
-  // shared text
-  body: { color: INK, fontSize: 14, lineHeight: 21 },
-  muted: { color: INK2, fontSize: 13, lineHeight: 19 },
-  field: { gap: 6 },
-  fieldLabel: { color: INK3, fontSize: 12, fontWeight: "700", textTransform: "uppercase" },
-  flag: { borderTopColor: maliPrime.colors.border, borderTopWidth: 1, paddingVertical: 8, gap: 2 },
-  flagTitle: { color: INK, fontSize: 13, fontWeight: "700", textTransform: "capitalize" },
-
-  pill: { borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2 },
-  pillBorder: { borderWidth: 1, borderColor: "rgba(17,17,15,0.08)" },
-  pillText: { fontSize: 9.5, fontWeight: "800", textTransform: "uppercase" }
-});

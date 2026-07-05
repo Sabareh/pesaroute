@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import type {
   AssessmentApiResponse,
@@ -15,9 +15,9 @@ import {
   PrimaryButton,
   SecondaryButton,
   TrustBadge,
-  maliPrime,
-  maliPrimeText
+  useMaliText
 } from "../components/maliprime";
+import { useTheme, type Theme } from "../theme/ThemeProvider";
 import type { AuthCredentials } from "../types";
 import { allAnswered, formatScore, setAnswer, xpAwardNote } from "../utils/practice";
 
@@ -43,6 +43,9 @@ export function AssessmentsScreen({
   onOpenPricing: () => void;
   onRequestAuth: () => void;
 }) {
+  const t = useTheme();
+  const styles = useMemo(() => makeStyles(t), [t]);
+  const mt = useMaliText();
   const [view, setView] = useState<AssessView>("list");
   const [assessments, setAssessments] = useState<AssessmentApiResponse[]>([]);
   const [loading, setLoading] = useState(true);
@@ -108,8 +111,8 @@ export function AssessmentsScreen({
   if (view === "list") {
     return (
       <View style={styles.screen}>
-        <Text style={maliPrimeText.title}>Assess</Text>
-        <Text style={maliPrimeText.subtitle}>
+        <Text style={mt.title}>Assess</Text>
+        <Text style={mt.subtitle}>
           Private self-checks for money habits, risk comfort, scam awareness, and liquidity needs. These do not
           recommend any product.
         </Text>
@@ -277,63 +280,68 @@ export function AssessmentsScreen({
   return <LoadingState label="Loading assessments…" />;
 }
 
-const styles = StyleSheet.create({
-  screen: { gap: 14 },
-  pressed: { opacity: 0.8 },
-  spacer: { height: 12 },
-  backRow: { paddingVertical: 4 },
-  backText: { color: maliPrime.colors.textSecondary, fontSize: 14, fontWeight: "700" },
-  lockTitle: { color: maliPrime.colors.amber, fontSize: 14, fontWeight: "900" },
-  lockCopy: { color: maliPrime.colors.textSecondary, fontSize: 13, lineHeight: 19, marginTop: 5 },
-  list: { gap: 12 },
-  card: {
-    backgroundColor: maliPrime.colors.surface,
-    borderColor: maliPrime.colors.border,
-    borderRadius: maliPrime.radius.lg,
-    borderWidth: 1,
-    padding: maliPrime.spacing.lg,
-    ...maliPrime.shadow
-  },
-  cardHeaderRow: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 8 },
-  cardTitle: { color: maliPrime.colors.textPrimary, fontSize: 16, fontWeight: "900", marginTop: 10 },
-  cardBlurb: { color: maliPrime.colors.textSecondary, fontSize: 13, lineHeight: 19, marginTop: 6 },
-  cardMeta: { color: maliPrime.colors.textTertiary, fontSize: 12, fontWeight: "700", marginTop: 10 },
-  introEyebrow: { color: maliPrime.colors.textTertiary, fontSize: 11, fontWeight: "900", textTransform: "uppercase" },
-  introTitle: { color: maliPrime.colors.textPrimary, fontSize: 20, fontWeight: "900", lineHeight: 26, marginTop: 6 },
-  introList: { gap: 4, marginTop: 12 },
-  introItem: { color: maliPrime.colors.textSecondary, fontSize: 14, lineHeight: 20 },
-  signInNote: { color: maliPrime.colors.amber, fontSize: 13, fontWeight: "700", lineHeight: 19, marginTop: 12 },
-  progressLabel: { color: maliPrime.colors.textSecondary, fontSize: 12, fontWeight: "900", textTransform: "uppercase" },
-  progressTrack: { backgroundColor: maliPrime.colors.surfaceSubtle, borderRadius: 999, height: 8, overflow: "hidden" },
-  progressFill: { backgroundColor: maliPrime.colors.emerald, borderRadius: 999, height: 8 },
-  questionPrompt: { color: maliPrime.colors.textPrimary, fontSize: 17, fontWeight: "800", lineHeight: 24 },
-  options: { gap: 10, marginTop: 14 },
-  option: {
-    alignItems: "center",
-    backgroundColor: maliPrime.colors.surface,
-    borderColor: maliPrime.colors.border,
-    borderRadius: maliPrime.radius.md,
-    borderWidth: 1,
-    flexDirection: "row",
-    gap: 12,
-    padding: 14
-  },
-  optionActive: { backgroundColor: maliPrime.colors.surfaceAlt, borderColor: maliPrime.colors.primary },
-  optionIndex: {
-    alignItems: "center",
-    borderColor: maliPrime.colors.border,
-    borderRadius: 8,
-    borderWidth: 1,
-    height: 26,
-    justifyContent: "center",
-    width: 26
-  },
-  optionIndexActive: { backgroundColor: maliPrime.colors.primary, borderColor: maliPrime.colors.primary },
-  optionIndexText: { color: maliPrime.colors.textTertiary, fontSize: 12, fontWeight: "900" },
-  optionIndexTextActive: { color: maliPrime.colors.surface },
-  optionText: { color: maliPrime.colors.textSecondary, flex: 1, fontSize: 14, fontWeight: "700" },
-  optionTextActive: { color: maliPrime.colors.textPrimary },
-  playerActions: { flexDirection: "row", gap: 10 },
-  playerActionItem: { flex: 1 },
-  resultLabel: { color: maliPrime.colors.emerald, fontSize: 22, fontWeight: "900", marginTop: 6 }
-});
+function makeStyles(t: Theme) {
+  const c = t.colors;
+  const r = t.radius;
+  const sp = t.spacing;
+  return StyleSheet.create({
+    screen: { gap: 14 },
+    pressed: { opacity: 0.8 },
+    spacer: { height: 12 },
+    backRow: { paddingVertical: 4 },
+    backText: { color: c.textSecondary, fontSize: 14, fontWeight: "700" },
+    lockTitle: { color: c.amber, fontSize: 14, fontWeight: "900" },
+    lockCopy: { color: c.textSecondary, fontSize: 13, lineHeight: 19, marginTop: 5 },
+    list: { gap: 12 },
+    card: {
+      backgroundColor: c.surface,
+      borderColor: c.border,
+      borderRadius: r.lg,
+      borderWidth: 1,
+      padding: sp.lg,
+      ...t.shadow("card")
+    },
+    cardHeaderRow: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 8 },
+    cardTitle: { color: c.textPrimary, fontSize: 16, fontWeight: "900", marginTop: 10 },
+    cardBlurb: { color: c.textSecondary, fontSize: 13, lineHeight: 19, marginTop: 6 },
+    cardMeta: { color: c.textTertiary, fontSize: 12, fontWeight: "700", marginTop: 10 },
+    introEyebrow: { color: c.textTertiary, fontSize: 11, fontWeight: "900", textTransform: "uppercase" },
+    introTitle: { color: c.textPrimary, fontSize: 20, fontWeight: "900", lineHeight: 26, marginTop: 6 },
+    introList: { gap: 4, marginTop: 12 },
+    introItem: { color: c.textSecondary, fontSize: 14, lineHeight: 20 },
+    signInNote: { color: c.amber, fontSize: 13, fontWeight: "700", lineHeight: 19, marginTop: 12 },
+    progressLabel: { color: c.textSecondary, fontSize: 12, fontWeight: "900", textTransform: "uppercase" },
+    progressTrack: { backgroundColor: c.surfaceMuted, borderRadius: 999, height: 8, overflow: "hidden" },
+    progressFill: { backgroundColor: c.emerald, borderRadius: 999, height: 8 },
+    questionPrompt: { color: c.textPrimary, fontSize: 17, fontWeight: "800", lineHeight: 24 },
+    options: { gap: 10, marginTop: 14 },
+    option: {
+      alignItems: "center",
+      backgroundColor: c.surface,
+      borderColor: c.border,
+      borderRadius: r.md,
+      borderWidth: 1,
+      flexDirection: "row",
+      gap: 12,
+      padding: 14
+    },
+    optionActive: { backgroundColor: c.surfaceAlt, borderColor: c.primary },
+    optionIndex: {
+      alignItems: "center",
+      borderColor: c.border,
+      borderRadius: 8,
+      borderWidth: 1,
+      height: 26,
+      justifyContent: "center",
+      width: 26
+    },
+    optionIndexActive: { backgroundColor: c.primary, borderColor: c.primary },
+    optionIndexText: { color: c.textTertiary, fontSize: 12, fontWeight: "900" },
+    optionIndexTextActive: { color: c.onPrimary },
+    optionText: { color: c.textSecondary, flex: 1, fontSize: 14, fontWeight: "700" },
+    optionTextActive: { color: c.textPrimary },
+    playerActions: { flexDirection: "row", gap: 10 },
+    playerActionItem: { flex: 1 },
+    resultLabel: { color: c.emerald, fontSize: 22, fontWeight: "900", marginTop: 6 }
+  });
+}

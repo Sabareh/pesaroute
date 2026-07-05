@@ -1,11 +1,15 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { useAuth } from "../auth/AuthContext";
-import { maliPrime, maliPrimeText } from "../components/maliprime";
+import { useMaliText } from "../components/maliprime";
+import { useTheme, type Theme } from "../theme/ThemeProvider";
 
 type AuthMode = "welcome" | "register" | "login";
 
 export function AuthScreen({ onDone }: { onDone?: () => void }) {
+  const t = useTheme();
+  const styles = useMemo(() => makeStyles(t), [t]);
+  const mt = useMaliText();
   const { continueAnonymously, error, loading, login, register } = useAuth();
   const [mode, setMode] = useState<AuthMode>("welcome");
   const [username, setUsername] = useState("");
@@ -62,9 +66,9 @@ export function AuthScreen({ onDone }: { onDone?: () => void }) {
   if (mode === "welcome") {
     return (
       <View>
-        <Text style={maliPrimeText.eyebrow}>Privacy-first investing education</Text>
-        <Text style={[maliPrimeText.title, styles.titleSpacing]}>Jifunze first. Move money elsewhere.</Text>
-        <Text style={[maliPrimeText.subtitle, styles.copySpacing]}>
+        <Text style={mt.eyebrow}>Privacy-first investing education</Text>
+        <Text style={[mt.title, styles.titleSpacing]}>Jifunze first. Move money elsewhere.</Text>
+        <Text style={[mt.subtitle, styles.copySpacing]}>
           Use PesaRoute anonymously for learning, routes, simulators, and scam checks. Create an account only when you
           want to sync private journal or portfolio mirror data.
         </Text>
@@ -88,16 +92,16 @@ export function AuthScreen({ onDone }: { onDone?: () => void }) {
 
   return (
     <View>
-      <Text style={maliPrimeText.eyebrow}>{isRegister ? "Create account" : "Welcome back"}</Text>
-      <Text style={[maliPrimeText.title, styles.titleSpacing]}>{isRegister ? "Save privately when ready" : "Log in to sync private notes"}</Text>
-      <Text style={[maliPrimeText.subtitle, styles.copySpacing]}>Enter your PesaRoute account details to sync private notes.</Text>
+      <Text style={mt.eyebrow}>{isRegister ? "Create account" : "Welcome back"}</Text>
+      <Text style={[mt.title, styles.titleSpacing]}>{isRegister ? "Save privately when ready" : "Log in to sync private notes"}</Text>
+      <Text style={[mt.subtitle, styles.copySpacing]}>Enter your PesaRoute account details to sync private notes.</Text>
 
       <View style={styles.form}>
         <TextInput
           autoCapitalize="none"
           onChangeText={setUsername}
           placeholder="Username"
-          placeholderTextColor={maliPrime.colors.textTertiary}
+          placeholderTextColor={t.colors.textTertiary}
           style={styles.input}
           value={username}
         />
@@ -108,7 +112,7 @@ export function AuthScreen({ onDone }: { onDone?: () => void }) {
               keyboardType="email-address"
               onChangeText={setEmail}
               placeholder="Email optional"
-              placeholderTextColor={maliPrime.colors.textTertiary}
+              placeholderTextColor={t.colors.textTertiary}
               style={styles.input}
               value={email}
             />
@@ -116,7 +120,7 @@ export function AuthScreen({ onDone }: { onDone?: () => void }) {
               autoCapitalize="characters"
               onChangeText={setInviteCode}
               placeholder="Beta invite code if required"
-              placeholderTextColor={maliPrime.colors.textTertiary}
+              placeholderTextColor={t.colors.textTertiary}
               style={styles.input}
               value={inviteCode}
             />
@@ -125,7 +129,7 @@ export function AuthScreen({ onDone }: { onDone?: () => void }) {
         <TextInput
           onChangeText={setPassword}
           placeholder="PesaRoute password"
-          placeholderTextColor={maliPrime.colors.textTertiary}
+          placeholderTextColor={t.colors.textTertiary}
           secureTextEntry
           style={styles.input}
           value={password}
@@ -158,41 +162,45 @@ export function AuthScreen({ onDone }: { onDone?: () => void }) {
   );
 }
 
-const styles = StyleSheet.create({
-  titleSpacing: { marginTop: 10 },
-  copySpacing: { marginTop: 12 },
-  form: { gap: 10, marginTop: 20 },
-  input: {
-    backgroundColor: maliPrime.colors.surface,
-    borderColor: maliPrime.colors.border,
-    borderRadius: maliPrime.radius.md,
-    borderWidth: 1,
-    color: maliPrime.colors.textPrimary,
-    fontSize: 15,
-    minHeight: 50,
-    paddingHorizontal: 14
-  },
-  error: { color: maliPrime.colors.danger, fontSize: 13, lineHeight: 19, marginTop: 10 },
-  buttonRow: { flexDirection: "row", gap: 10, marginTop: 10 },
-  primaryButton: {
-    alignItems: "center",
-    backgroundColor: maliPrime.colors.primary,
-    borderRadius: maliPrime.radius.md,
-    justifyContent: "center",
-    marginTop: 18,
-    minHeight: 52,
-    paddingHorizontal: 14
-  },
-  primaryText: { color: maliPrime.colors.surface, fontSize: 15, fontWeight: "700" },
-  secondaryButton: {
-    alignItems: "center",
-    backgroundColor: maliPrime.colors.surfaceAlt,
-    borderRadius: maliPrime.radius.md,
-    flex: 1,
-    justifyContent: "center",
-    minHeight: 48,
-    paddingHorizontal: 12
-  },
-  secondaryText: { color: maliPrime.colors.textPrimary, fontSize: 13, fontWeight: "700", textAlign: "center" },
-  disabled: { backgroundColor: maliPrime.colors.textTertiary }
-});
+function makeStyles(t: Theme) {
+  const c = t.colors;
+  const r = t.radius;
+  return StyleSheet.create({
+    titleSpacing: { marginTop: 10 },
+    copySpacing: { marginTop: 12 },
+    form: { gap: 10, marginTop: 20 },
+    input: {
+      backgroundColor: c.surface,
+      borderColor: c.border,
+      borderRadius: r.md,
+      borderWidth: 1,
+      color: c.textPrimary,
+      fontSize: 15,
+      minHeight: 50,
+      paddingHorizontal: 14
+    },
+    error: { color: c.danger, fontSize: 13, lineHeight: 19, marginTop: 10 },
+    buttonRow: { flexDirection: "row", gap: 10, marginTop: 10 },
+    primaryButton: {
+      alignItems: "center",
+      backgroundColor: c.primary,
+      borderRadius: r.md,
+      justifyContent: "center",
+      marginTop: 18,
+      minHeight: 52,
+      paddingHorizontal: 14
+    },
+    primaryText: { color: c.onPrimary, fontSize: 15, fontWeight: "700" },
+    secondaryButton: {
+      alignItems: "center",
+      backgroundColor: c.surfaceAlt,
+      borderRadius: r.md,
+      flex: 1,
+      justifyContent: "center",
+      minHeight: 48,
+      paddingHorizontal: 12
+    },
+    secondaryText: { color: c.textPrimary, fontSize: 13, fontWeight: "700", textAlign: "center" },
+    disabled: { backgroundColor: c.textTertiary }
+  });
+}

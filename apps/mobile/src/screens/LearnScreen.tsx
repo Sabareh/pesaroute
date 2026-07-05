@@ -22,10 +22,10 @@ import {
   PrimaryButton,
   SecondaryButton,
   TrustBadge,
-  maliPrime,
-  maliPrimeText
+  useMaliText
 } from "../components/maliprime";
 import { mockLearningProgress, mockLearningResources, mockLearningTracks } from "../data/learningMockData";
+import { useTheme, type Theme } from "../theme/ThemeProvider";
 import type { AuthCredentials } from "../types";
 import type { JournalEntryDraft } from "../types";
 
@@ -208,6 +208,9 @@ export function LearnScreen({
   onRequestAuth,
   onSaveJournal
 }: Props) {
+  const t = useTheme();
+  const styles = useMemo(() => makeStyles(t), [t]);
+  const mt = useMaliText();
   const [tracks, setTracks] = useState<LearningTrackApiResponse[]>(mockLearningTracks);
   const [resources, setResources] = useState<LearningResourceApiResponse[]>(mockLearningResources);
   const [progress, setProgress] = useState<LearningProgressApiResponse>(mockLearningProgress);
@@ -442,8 +445,8 @@ export function LearnScreen({
           <TrustBadge tone={source === "api" ? "emerald" : "muted"}>{source === "api" ? "Live learning" : `${source} learning`}</TrustBadge>
           <TrustBadge tone="muted">No execution</TrustBadge>
         </View>
-        <Text style={[maliPrimeText.title, styles.heroTitle]}>Learn the route before money moves.</Text>
-        <Text style={[maliPrimeText.subtitle, styles.heroCopy]}>
+        <Text style={[mt.title, styles.heroTitle]}>Learn the route before money moves.</Text>
+        <Text style={[mt.subtitle, styles.heroCopy]}>
           Short lessons, practice, flashcards, and private reflections for Kenya-first investment decisions.
         </Text>
         <View style={styles.statGrid}>
@@ -535,7 +538,7 @@ export function LearnScreen({
         <TextInput
           onChangeText={setQuery}
           placeholder="Search tracks, topics, or user type"
-          placeholderTextColor={maliPrime.colors.textTertiary}
+          placeholderTextColor={t.colors.textTertiary}
           style={styles.searchInput}
           value={query}
         />
@@ -568,7 +571,7 @@ export function LearnScreen({
     return (
       <View style={styles.stack}>
         <Pressable accessibilityRole="button" onPress={() => setSelectedTrack(null)} style={styles.backButton}>
-          <Ionicons name="chevron-back" size={18} color={maliPrime.colors.textPrimary} />
+          <Ionicons name="chevron-back" size={18} color={t.colors.textPrimary} />
           <Text style={styles.backText}>All tracks</Text>
         </Pressable>
         <PremiumCard>
@@ -603,7 +606,7 @@ export function LearnScreen({
                         <Ionicons
                           name={done ? "checkmark" : locked ? "lock-closed" : lessonIcon(lesson.lesson_type)}
                           size={16}
-                          color={done ? maliPrime.colors.surface : maliPrime.colors.textPrimary}
+                          color={done ? t.colors.surface : t.colors.textPrimary}
                         />
                       </View>
                       <View style={styles.lessonText}>
@@ -785,7 +788,7 @@ export function LearnScreen({
             </Text>
           </View>
           <Ionicons
-            color={maliPrime.colors.textSecondary}
+            color={t.colors.textSecondary}
             name={sourcesExpanded ? "chevron-up" : "chevron-down"}
             size={18}
           />
@@ -860,7 +863,7 @@ export function LearnScreen({
     return (
       <View style={styles.stack}>
         <Pressable accessibilityRole="button" onPress={backToTrack} style={styles.backButton}>
-          <Ionicons name="chevron-back" size={18} color={maliPrime.colors.textPrimary} />
+          <Ionicons name="chevron-back" size={18} color={t.colors.textPrimary} />
           <Text style={styles.backText}>{selectedCourse.title}</Text>
         </Pressable>
         <PremiumCard>
@@ -1030,7 +1033,7 @@ export function LearnScreen({
             <View style={styles.rowBetween}>
               <TrustBadge tone="muted">{resourceTypeLabels[selectedResource.resource_type]}</TrustBadge>
               <Pressable accessibilityRole="button" onPress={() => setSelectedResource(null)}>
-                <Ionicons name="close" size={22} color={maliPrime.colors.textPrimary} />
+                <Ionicons name="close" size={22} color={t.colors.textPrimary} />
               </Pressable>
             </View>
             <Text style={styles.sheetTitle}>{selectedResource.title}</Text>
@@ -1169,6 +1172,8 @@ function lessonIcon(type: LearningLessonApiResponse["lesson_type"]): keyof typeo
 }
 
 function Metric({ label, value }: { label: string; value: string }) {
+  const t = useTheme();
+  const styles = useMemo(() => makeStyles(t), [t]);
   return (
     <View style={styles.metric}>
       <Text style={styles.metricValue}>{value}</Text>
@@ -1178,6 +1183,8 @@ function Metric({ label, value }: { label: string; value: string }) {
 }
 
 function ProgressLine({ value }: { value: number }) {
+  const t = useTheme();
+  const styles = useMemo(() => makeStyles(t), [t]);
   const clamped = Math.max(0, Math.min(100, value));
   return (
     <View style={styles.progressWrap}>
@@ -1198,9 +1205,11 @@ function QuickAction({
   label: string;
   onPress: () => void;
 }) {
+  const t = useTheme();
+  const styles = useMemo(() => makeStyles(t), [t]);
   return (
     <Pressable accessibilityRole="button" onPress={onPress} style={({ pressed }) => [styles.quickAction, pressed && styles.pressed]}>
-      <Ionicons name={icon} size={18} color={maliPrime.colors.textPrimary} />
+      <Ionicons name={icon} size={18} color={t.colors.textPrimary} />
       <Text style={styles.quickText}>{label}</Text>
     </Pressable>
   );
@@ -1215,6 +1224,8 @@ function TrackCard({
   progress: number;
   track: LearningTrackApiResponse;
 }) {
+  const t = useTheme();
+  const styles = useMemo(() => makeStyles(t), [t]);
   return (
     <Pressable accessibilityRole="button" onPress={onPress} style={({ pressed }) => [styles.trackCard, pressed && styles.pressed]}>
       <View style={styles.rowBetween}>
@@ -1232,265 +1243,269 @@ function TrackCard({
   );
 }
 
-const styles = StyleSheet.create({
-  screen: { gap: 16 },
-  stack: { gap: 14 },
-  heroTopRow: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  heroTitle: { marginTop: 14 },
-  heroCopy: { marginTop: 10 },
-  statGrid: { flexDirection: "row", gap: 10, marginTop: 16 },
-  metric: {
-    backgroundColor: maliPrime.colors.surfaceAlt,
-    borderRadius: maliPrime.radius.md,
-    flex: 1,
-    paddingHorizontal: 10,
-    paddingVertical: 12
-  },
-  metricValue: { color: maliPrime.colors.textPrimary, fontSize: 18, fontWeight: "900" },
-  metricLabel: { color: maliPrime.colors.textSecondary, fontSize: 11, fontWeight: "800", marginTop: 4, textTransform: "uppercase" },
-  panelTabs: {
-    backgroundColor: maliPrime.colors.surface,
-    borderColor: maliPrime.colors.border,
-    borderRadius: maliPrime.radius.md,
-    borderWidth: 1,
-    flexDirection: "row",
-    padding: 3
-  },
-  panelTab: { alignItems: "center", borderRadius: maliPrime.radius.sm, flex: 1, paddingVertical: 10 },
-  panelTabActive: { backgroundColor: maliPrime.colors.textPrimary },
-  panelTabText: { color: maliPrime.colors.textSecondary, fontSize: 12, fontWeight: "800" },
-  panelTabTextActive: { color: maliPrime.colors.surface },
-  eyebrow: {
-    color: maliPrime.colors.textTertiary,
-    fontSize: 11,
-    fontWeight: "900",
-    letterSpacing: 0,
-    textTransform: "uppercase"
-  },
-  cardTitle: { color: maliPrime.colors.textPrimary, fontSize: 18, fontWeight: "900", lineHeight: 24, marginTop: 8 },
-  cardBody: { color: maliPrime.colors.textSecondary, fontSize: 14, lineHeight: 21, marginTop: 8 },
-  sectionTitle: { color: maliPrime.colors.textPrimary, fontSize: 17, fontWeight: "900", marginBottom: 4 },
-  sectionCopy: { color: maliPrime.colors.textSecondary, fontSize: 14, lineHeight: 20, marginBottom: 4 },
-  quickGrid: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
-  quickAction: {
-    alignItems: "center",
-    backgroundColor: maliPrime.colors.surface,
-    borderColor: maliPrime.colors.border,
-    borderRadius: maliPrime.radius.md,
-    borderWidth: 1,
-    flexBasis: "47%",
-    flexDirection: "row",
-    gap: 9,
-    minHeight: 50,
-    paddingHorizontal: 12
-  },
-  quickText: { color: maliPrime.colors.textPrimary, fontSize: 13, fontWeight: "800" },
-  searchInput: {
-    backgroundColor: maliPrime.colors.surface,
-    borderColor: maliPrime.colors.border,
-    borderRadius: maliPrime.radius.md,
-    borderWidth: 1,
-    color: maliPrime.colors.textPrimary,
-    fontSize: 15,
-    minHeight: 50,
-    paddingHorizontal: 14
-  },
-  filterWrap: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  filterChip: {
-    backgroundColor: maliPrime.colors.surface,
-    borderColor: maliPrime.colors.border,
-    borderRadius: maliPrime.radius.pill,
-    borderWidth: 1,
-    paddingHorizontal: 12,
-    paddingVertical: 9
-  },
-  filterChipActive: { backgroundColor: maliPrime.colors.textPrimary, borderColor: maliPrime.colors.textPrimary },
-  filterText: { color: maliPrime.colors.textSecondary, fontSize: 12, fontWeight: "800" },
-  filterTextActive: { color: maliPrime.colors.surface },
-  trackCard: {
-    backgroundColor: maliPrime.colors.surface,
-    borderColor: maliPrime.colors.border,
-    borderRadius: maliPrime.radius.lg,
-    borderWidth: 1,
-    gap: 8,
-    marginTop: 10,
-    padding: 16,
-    ...maliPrime.shadow
-  },
-  rowBetween: { alignItems: "center", flexDirection: "row", gap: 12, justifyContent: "space-between" },
-  metaText: { color: maliPrime.colors.textSecondary, fontSize: 12, fontWeight: "800", textTransform: "capitalize" },
-  trackTitle: { color: maliPrime.colors.textPrimary, fontSize: 21, fontWeight: "900", lineHeight: 27, marginTop: 10 },
-  progressWrap: { gap: 6, marginTop: 12 },
-  progressTrack: { backgroundColor: maliPrime.colors.surfaceAlt, borderRadius: maliPrime.radius.pill, height: 8, overflow: "hidden" },
-  progressFill: { backgroundColor: maliPrime.colors.textPrimary, borderRadius: maliPrime.radius.pill, height: "100%" },
-  progressText: { color: maliPrime.colors.textSecondary, fontSize: 11, fontWeight: "800" },
-  backButton: { alignItems: "center", flexDirection: "row", gap: 6, paddingVertical: 4 },
-  backText: { color: maliPrime.colors.textPrimary, fontSize: 14, fontWeight: "900" },
-  courseBlock: { gap: 8 },
-  lessonList: { gap: 9 },
-  lessonRow: {
-    alignItems: "center",
-    backgroundColor: maliPrime.colors.surface,
-    borderColor: maliPrime.colors.border,
-    borderRadius: maliPrime.radius.md,
-    borderWidth: 1,
-    flexDirection: "row",
-    gap: 12,
-    minHeight: 66,
-    padding: 12
-  },
-  lessonLocked: { opacity: 0.7 },
-  lessonIcon: {
-    alignItems: "center",
-    backgroundColor: maliPrime.colors.surfaceAlt,
-    borderRadius: maliPrime.radius.md,
-    height: 36,
-    justifyContent: "center",
-    width: 36
-  },
-  lessonIconDone: { backgroundColor: maliPrime.colors.textPrimary },
-  lessonText: { flex: 1 },
-  lessonTitle: { color: maliPrime.colors.textPrimary, fontSize: 14, fontWeight: "900", lineHeight: 19 },
-  lessonMeta: { color: maliPrime.colors.textSecondary, fontSize: 12, fontWeight: "700", marginTop: 4, textTransform: "capitalize" },
-  lessonScreenTitle: { color: maliPrime.colors.textPrimary, fontSize: 25, fontWeight: "900", lineHeight: 31, marginTop: 10 },
-  lessonBody: { color: maliPrime.colors.textPrimary, fontSize: 16, lineHeight: 25 },
-  structuredStack: { gap: 10 },
-  structuredHeading: { color: maliPrime.colors.textPrimary, fontSize: 22, fontWeight: "900", lineHeight: 28, marginTop: 2 },
-  contentPanel: {
-    backgroundColor: maliPrime.colors.surface,
-    borderColor: maliPrime.colors.border,
-    borderRadius: maliPrime.radius.md,
-    borderWidth: 1,
-    gap: 9,
-    padding: 15
-  },
-  contentPanelTitle: { color: maliPrime.colors.textPrimary, fontSize: 15, fontWeight: "900", lineHeight: 20 },
-  contentPanelText: { color: maliPrime.colors.textSecondary, fontSize: 14, lineHeight: 21 },
-  definitionPanel: {
-    backgroundColor: maliPrime.colors.surfaceAlt,
-    borderColor: maliPrime.colors.border,
-    borderRadius: maliPrime.radius.md,
-    borderWidth: 1,
-    gap: 8,
-    padding: 15
-  },
-  cautionPanel: { borderColor: "rgba(141,106,46,0.24)" },
-  takeawayPanel: {
-    backgroundColor: maliPrime.colors.textPrimary,
-    borderRadius: maliPrime.radius.md,
-    gap: 8,
-    padding: 15
-  },
-  takeawayText: { color: maliPrime.colors.surface, fontSize: 15, fontWeight: "800", lineHeight: 22 },
-  checkList: { gap: 9 },
-  checkItem: { alignItems: "flex-start", flexDirection: "row", gap: 10 },
-  checkDot: {
-    backgroundColor: maliPrime.colors.textPrimary,
-    borderRadius: maliPrime.radius.pill,
-    height: 6,
-    marginTop: 7,
-    width: 6
-  },
-  checkText: { color: maliPrime.colors.textSecondary, flex: 1, fontSize: 14, lineHeight: 21 },
-  tableRow: {
-    borderTopColor: maliPrime.colors.border,
-    borderTopWidth: 1,
-    flexDirection: "row",
-    gap: 8,
-    paddingVertical: 9
-  },
-  tableCell: { color: maliPrime.colors.textSecondary, flex: 1, fontSize: 12, fontWeight: "700", lineHeight: 18 },
-  disclaimerPanel: {
-    backgroundColor: maliPrime.colors.surfaceAlt,
-    borderColor: maliPrime.colors.border,
-    borderRadius: maliPrime.radius.md,
-    borderWidth: 1,
-    gap: 7,
-    padding: 14
-  },
-  disclaimerText: { color: maliPrime.colors.textSecondary, fontSize: 12, lineHeight: 18 },
-  sourcesPanel: {
-    backgroundColor: maliPrime.colors.surface,
-    borderColor: maliPrime.colors.border,
-    borderRadius: maliPrime.radius.md,
-    borderWidth: 1,
-    gap: 10,
-    padding: 15
-  },
-  sourcesHeader: { alignItems: "center", flexDirection: "row", gap: 12, justifyContent: "space-between" },
-  metaRow: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  sourceNote: { color: maliPrime.colors.textTertiary, fontSize: 12, fontWeight: "700", lineHeight: 18 },
-  sourceList: { gap: 8 },
-  sourceItem: {
-    backgroundColor: maliPrime.colors.surfaceAlt,
-    borderRadius: maliPrime.radius.sm,
-    paddingHorizontal: 11,
-    paddingVertical: 10
-  },
-  sourceTitle: { color: maliPrime.colors.textPrimary, fontSize: 13, fontWeight: "900", lineHeight: 18 },
-  sourceOrg: { color: maliPrime.colors.textSecondary, fontSize: 12, lineHeight: 18, marginTop: 2 },
-  answerList: { gap: 9, marginTop: 14 },
-  answerButton: {
-    backgroundColor: maliPrime.colors.surfaceAlt,
-    borderColor: maliPrime.colors.border,
-    borderRadius: maliPrime.radius.md,
-    borderWidth: 1,
-    padding: 13
-  },
-  answerSelected: { borderColor: maliPrime.colors.borderStrong },
-  answerCorrect: { backgroundColor: maliPrime.colors.textPrimary, borderColor: maliPrime.colors.textPrimary },
-  answerText: { color: maliPrime.colors.textPrimary, fontSize: 14, fontWeight: "800", lineHeight: 20 },
-  answerCorrectText: { color: maliPrime.colors.surface },
-  feedbackText: { color: maliPrime.colors.textSecondary, fontSize: 14, fontWeight: "700", lineHeight: 21, marginTop: 12 },
-  flashcard: {
-    backgroundColor: maliPrime.colors.surfaceAlt,
-    borderColor: maliPrime.colors.border,
-    borderRadius: maliPrime.radius.md,
-    borderWidth: 1,
-    minHeight: 160,
-    padding: 16
-  },
-  flashcardText: { color: maliPrime.colors.textPrimary, fontSize: 22, fontWeight: "900", lineHeight: 29, marginTop: 16 },
-  twoButtons: { gap: 10, marginTop: 14 },
-  statusText: { color: maliPrime.colors.textSecondary, fontSize: 13, fontWeight: "700", lineHeight: 20 },
-  resourceRow: {
-    alignItems: "center",
-    backgroundColor: maliPrime.colors.surface,
-    borderColor: maliPrime.colors.border,
-    borderRadius: maliPrime.radius.md,
-    borderWidth: 1,
-    flexDirection: "row",
-    gap: 12,
-    padding: 14
-  },
-  resourceText: { flex: 1 },
-  resourceTitle: { color: maliPrime.colors.textPrimary, fontSize: 15, fontWeight: "900" },
-  resourceMeta: { color: maliPrime.colors.textSecondary, fontSize: 12, fontWeight: "800", marginTop: 4 },
-  sheet: {
-    backgroundColor: maliPrime.colors.surface,
-    borderColor: maliPrime.colors.borderStrong,
-    borderRadius: maliPrime.radius.lg,
-    borderWidth: 1,
-    padding: 16,
-    ...maliPrime.shadow
-  },
-  sheetTitle: { color: maliPrime.colors.textPrimary, fontSize: 22, fontWeight: "900", lineHeight: 28, marginBottom: 12, marginTop: 10 },
-  libraryRow: {
-    alignItems: "center",
-    backgroundColor: maliPrime.colors.surface,
-    borderColor: maliPrime.colors.border,
-    borderRadius: maliPrime.radius.md,
-    borderWidth: 1,
-    flexDirection: "row",
-    gap: 10,
-    justifyContent: "space-between",
-    marginTop: 8,
-    padding: 14
-  },
-  libraryText: { flex: 1 },
-  libraryTitle: { color: maliPrime.colors.textPrimary, fontSize: 14, fontWeight: "900" },
-  libraryMeta: { color: maliPrime.colors.textSecondary, fontSize: 12, lineHeight: 18, marginTop: 4 },
-  libraryPercent: { color: maliPrime.colors.textPrimary, fontSize: 15, fontWeight: "900" },
-  smallMuted: { color: maliPrime.colors.textSecondary, fontSize: 13, lineHeight: 19, marginTop: 6 },
-  pressed: { opacity: 0.76 }
-});
+function makeStyles(t: Theme) {
+  const c = t.colors;
+  const r = t.radius;
+  return StyleSheet.create({
+    screen: { gap: 16 },
+    stack: { gap: 14 },
+    heroTopRow: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+    heroTitle: { marginTop: 14 },
+    heroCopy: { marginTop: 10 },
+    statGrid: { flexDirection: "row", gap: 10, marginTop: 16 },
+    metric: {
+      backgroundColor: c.surfaceAlt,
+      borderRadius: r.md,
+      flex: 1,
+      paddingHorizontal: 10,
+      paddingVertical: 12
+    },
+    metricValue: { color: c.textPrimary, fontSize: 18, fontWeight: "900" },
+    metricLabel: { color: c.textSecondary, fontSize: 11, fontWeight: "800", marginTop: 4, textTransform: "uppercase" },
+    panelTabs: {
+      backgroundColor: c.surface,
+      borderColor: c.border,
+      borderRadius: r.md,
+      borderWidth: 1,
+      flexDirection: "row",
+      padding: 3
+    },
+    panelTab: { alignItems: "center", borderRadius: r.sm, flex: 1, paddingVertical: 10 },
+    panelTabActive: { backgroundColor: c.textPrimary },
+    panelTabText: { color: c.textSecondary, fontSize: 12, fontWeight: "800" },
+    panelTabTextActive: { color: c.surface },
+    eyebrow: {
+      color: c.textTertiary,
+      fontSize: 11,
+      fontWeight: "900",
+      letterSpacing: 0,
+      textTransform: "uppercase"
+    },
+    cardTitle: { color: c.textPrimary, fontSize: 18, fontWeight: "900", lineHeight: 24, marginTop: 8 },
+    cardBody: { color: c.textSecondary, fontSize: 14, lineHeight: 21, marginTop: 8 },
+    sectionTitle: { color: c.textPrimary, fontSize: 17, fontWeight: "900", marginBottom: 4 },
+    sectionCopy: { color: c.textSecondary, fontSize: 14, lineHeight: 20, marginBottom: 4 },
+    quickGrid: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
+    quickAction: {
+      alignItems: "center",
+      backgroundColor: c.surface,
+      borderColor: c.border,
+      borderRadius: r.md,
+      borderWidth: 1,
+      flexBasis: "47%",
+      flexDirection: "row",
+      gap: 9,
+      minHeight: 50,
+      paddingHorizontal: 12
+    },
+    quickText: { color: c.textPrimary, fontSize: 13, fontWeight: "800" },
+    searchInput: {
+      backgroundColor: c.surface,
+      borderColor: c.border,
+      borderRadius: r.md,
+      borderWidth: 1,
+      color: c.textPrimary,
+      fontSize: 15,
+      minHeight: 50,
+      paddingHorizontal: 14
+    },
+    filterWrap: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+    filterChip: {
+      backgroundColor: c.surface,
+      borderColor: c.border,
+      borderRadius: r.pill,
+      borderWidth: 1,
+      paddingHorizontal: 12,
+      paddingVertical: 9
+    },
+    filterChipActive: { backgroundColor: c.textPrimary, borderColor: c.textPrimary },
+    filterText: { color: c.textSecondary, fontSize: 12, fontWeight: "800" },
+    filterTextActive: { color: c.surface },
+    trackCard: {
+      backgroundColor: c.surface,
+      borderColor: c.border,
+      borderRadius: r.lg,
+      borderWidth: 1,
+      gap: 8,
+      marginTop: 10,
+      padding: 16,
+      ...t.shadow("card")
+    },
+    rowBetween: { alignItems: "center", flexDirection: "row", gap: 12, justifyContent: "space-between" },
+    metaText: { color: c.textSecondary, fontSize: 12, fontWeight: "800", textTransform: "capitalize" },
+    trackTitle: { color: c.textPrimary, fontSize: 21, fontWeight: "900", lineHeight: 27, marginTop: 10 },
+    progressWrap: { gap: 6, marginTop: 12 },
+    progressTrack: { backgroundColor: c.surfaceAlt, borderRadius: r.pill, height: 8, overflow: "hidden" },
+    progressFill: { backgroundColor: c.textPrimary, borderRadius: r.pill, height: "100%" },
+    progressText: { color: c.textSecondary, fontSize: 11, fontWeight: "800" },
+    backButton: { alignItems: "center", flexDirection: "row", gap: 6, paddingVertical: 4 },
+    backText: { color: c.textPrimary, fontSize: 14, fontWeight: "900" },
+    courseBlock: { gap: 8 },
+    lessonList: { gap: 9 },
+    lessonRow: {
+      alignItems: "center",
+      backgroundColor: c.surface,
+      borderColor: c.border,
+      borderRadius: r.md,
+      borderWidth: 1,
+      flexDirection: "row",
+      gap: 12,
+      minHeight: 66,
+      padding: 12
+    },
+    lessonLocked: { opacity: 0.7 },
+    lessonIcon: {
+      alignItems: "center",
+      backgroundColor: c.surfaceAlt,
+      borderRadius: r.md,
+      height: 36,
+      justifyContent: "center",
+      width: 36
+    },
+    lessonIconDone: { backgroundColor: c.textPrimary },
+    lessonText: { flex: 1 },
+    lessonTitle: { color: c.textPrimary, fontSize: 14, fontWeight: "900", lineHeight: 19 },
+    lessonMeta: { color: c.textSecondary, fontSize: 12, fontWeight: "700", marginTop: 4, textTransform: "capitalize" },
+    lessonScreenTitle: { color: c.textPrimary, fontSize: 25, fontWeight: "900", lineHeight: 31, marginTop: 10 },
+    lessonBody: { color: c.textPrimary, fontSize: 16, lineHeight: 25 },
+    structuredStack: { gap: 10 },
+    structuredHeading: { color: c.textPrimary, fontSize: 22, fontWeight: "900", lineHeight: 28, marginTop: 2 },
+    contentPanel: {
+      backgroundColor: c.surface,
+      borderColor: c.border,
+      borderRadius: r.md,
+      borderWidth: 1,
+      gap: 9,
+      padding: 15
+    },
+    contentPanelTitle: { color: c.textPrimary, fontSize: 15, fontWeight: "900", lineHeight: 20 },
+    contentPanelText: { color: c.textSecondary, fontSize: 14, lineHeight: 21 },
+    definitionPanel: {
+      backgroundColor: c.surfaceAlt,
+      borderColor: c.border,
+      borderRadius: r.md,
+      borderWidth: 1,
+      gap: 8,
+      padding: 15
+    },
+    cautionPanel: { borderColor: c.amber },
+    takeawayPanel: {
+      backgroundColor: c.textPrimary,
+      borderRadius: r.md,
+      gap: 8,
+      padding: 15
+    },
+    takeawayText: { color: c.surface, fontSize: 15, fontWeight: "800", lineHeight: 22 },
+    checkList: { gap: 9 },
+    checkItem: { alignItems: "flex-start", flexDirection: "row", gap: 10 },
+    checkDot: {
+      backgroundColor: c.textPrimary,
+      borderRadius: r.pill,
+      height: 6,
+      marginTop: 7,
+      width: 6
+    },
+    checkText: { color: c.textSecondary, flex: 1, fontSize: 14, lineHeight: 21 },
+    tableRow: {
+      borderTopColor: c.border,
+      borderTopWidth: 1,
+      flexDirection: "row",
+      gap: 8,
+      paddingVertical: 9
+    },
+    tableCell: { color: c.textSecondary, flex: 1, fontSize: 12, fontWeight: "700", lineHeight: 18 },
+    disclaimerPanel: {
+      backgroundColor: c.surfaceAlt,
+      borderColor: c.border,
+      borderRadius: r.md,
+      borderWidth: 1,
+      gap: 7,
+      padding: 14
+    },
+    disclaimerText: { color: c.textSecondary, fontSize: 12, lineHeight: 18 },
+    sourcesPanel: {
+      backgroundColor: c.surface,
+      borderColor: c.border,
+      borderRadius: r.md,
+      borderWidth: 1,
+      gap: 10,
+      padding: 15
+    },
+    sourcesHeader: { alignItems: "center", flexDirection: "row", gap: 12, justifyContent: "space-between" },
+    metaRow: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+    sourceNote: { color: c.textTertiary, fontSize: 12, fontWeight: "700", lineHeight: 18 },
+    sourceList: { gap: 8 },
+    sourceItem: {
+      backgroundColor: c.surfaceAlt,
+      borderRadius: r.sm,
+      paddingHorizontal: 11,
+      paddingVertical: 10
+    },
+    sourceTitle: { color: c.textPrimary, fontSize: 13, fontWeight: "900", lineHeight: 18 },
+    sourceOrg: { color: c.textSecondary, fontSize: 12, lineHeight: 18, marginTop: 2 },
+    answerList: { gap: 9, marginTop: 14 },
+    answerButton: {
+      backgroundColor: c.surfaceAlt,
+      borderColor: c.border,
+      borderRadius: r.md,
+      borderWidth: 1,
+      padding: 13
+    },
+    answerSelected: { borderColor: c.borderStrong },
+    answerCorrect: { backgroundColor: c.textPrimary, borderColor: c.textPrimary },
+    answerText: { color: c.textPrimary, fontSize: 14, fontWeight: "800", lineHeight: 20 },
+    answerCorrectText: { color: c.surface },
+    feedbackText: { color: c.textSecondary, fontSize: 14, fontWeight: "700", lineHeight: 21, marginTop: 12 },
+    flashcard: {
+      backgroundColor: c.surfaceAlt,
+      borderColor: c.border,
+      borderRadius: r.md,
+      borderWidth: 1,
+      minHeight: 160,
+      padding: 16
+    },
+    flashcardText: { color: c.textPrimary, fontSize: 22, fontWeight: "900", lineHeight: 29, marginTop: 16 },
+    twoButtons: { gap: 10, marginTop: 14 },
+    statusText: { color: c.textSecondary, fontSize: 13, fontWeight: "700", lineHeight: 20 },
+    resourceRow: {
+      alignItems: "center",
+      backgroundColor: c.surface,
+      borderColor: c.border,
+      borderRadius: r.md,
+      borderWidth: 1,
+      flexDirection: "row",
+      gap: 12,
+      padding: 14
+    },
+    resourceText: { flex: 1 },
+    resourceTitle: { color: c.textPrimary, fontSize: 15, fontWeight: "900" },
+    resourceMeta: { color: c.textSecondary, fontSize: 12, fontWeight: "800", marginTop: 4 },
+    sheet: {
+      backgroundColor: c.surface,
+      borderColor: c.borderStrong,
+      borderRadius: r.lg,
+      borderWidth: 1,
+      padding: 16,
+      ...t.shadow("card")
+    },
+    sheetTitle: { color: c.textPrimary, fontSize: 22, fontWeight: "900", lineHeight: 28, marginBottom: 12, marginTop: 10 },
+    libraryRow: {
+      alignItems: "center",
+      backgroundColor: c.surface,
+      borderColor: c.border,
+      borderRadius: r.md,
+      borderWidth: 1,
+      flexDirection: "row",
+      gap: 10,
+      justifyContent: "space-between",
+      marginTop: 8,
+      padding: 14
+    },
+    libraryText: { flex: 1 },
+    libraryTitle: { color: c.textPrimary, fontSize: 14, fontWeight: "900" },
+    libraryMeta: { color: c.textSecondary, fontSize: 12, lineHeight: 18, marginTop: 4 },
+    libraryPercent: { color: c.textPrimary, fontSize: 15, fontWeight: "900" },
+    smallMuted: { color: c.textSecondary, fontSize: 13, lineHeight: 19, marginTop: 6 },
+    pressed: { opacity: 0.76 }
+  });
+}

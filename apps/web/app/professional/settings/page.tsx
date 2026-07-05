@@ -65,7 +65,7 @@ export default function ProfessionalSettingsPage() {
                 aria-checked={isOn}
                 aria-label={t.title}
                 onClick={() => setOn((s) => ({ ...s, [t.key]: !s[t.key] }))}
-                className={`flex h-[27px] w-[46px] flex-none items-center rounded-full p-[3px] transition ${isOn ? "bg-primary" : "bg-[#D9D5CC]"}`}
+                className={`flex h-[27px] w-[46px] flex-none items-center rounded-full p-[3px] transition focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-accent/30 ${isOn ? "bg-primary" : "bg-borderStrong"}`}
               >
                 <span className={`block h-[21px] w-[21px] rounded-full bg-white shadow transition-transform ${isOn ? "translate-x-[19px]" : "translate-x-0"}`} />
               </button>
