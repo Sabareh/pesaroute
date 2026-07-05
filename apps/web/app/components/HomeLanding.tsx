@@ -139,9 +139,9 @@ const PLEDGES = [
 ];
 
 const FOOTER_COLS: Array<{ title: string; links: Array<[string, string]> }> = [
-  { title: "Product", links: [["Learn", "/learn"], ["Simulate", "/simulate"], ["Marketplace", "/marketplace"], ["Land safety", "/land-decision-safety"], ["Pricing", "/pricing"]] },
-  { title: "Company", links: [["Advertise", "/advertise"], ["For professionals", "/professional"], ["Trust & safety", "/land/before-you-pay"], ["Contact", "/professional/dashboard"]] },
-  { title: "Legal", links: [["Terms", "/terms"], ["Privacy", "/terms"], ["Disclosures", "/terms"]] }
+  { title: "Product", links: [["Learn", "/learn"], ["Simulate", "/simulate"], ["Marketplace", "/marketplace"], ["Land safety", "/land"], ["Pricing", "/pricing"]] },
+  { title: "Company", links: [["About", "/about"], ["Advertise", "/advertise"], ["For professionals", "/professional"], ["Methodology", "/methodology"], ["Sources", "/sources"], ["Contact", "/contact"]] },
+  { title: "Legal", links: [["Terms", "/terms"], ["Privacy", "/privacy"], ["Disclaimers", "/disclaimers"], ["Data freshness", "/data-freshness"]] }
 ];
 
 function BrandMark({ routeColor, dotFill }: { routeColor: string; dotFill: string }) {

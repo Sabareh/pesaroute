@@ -247,12 +247,17 @@ export function AppFrame({ children }: { children: ReactNode }) {
   // Standalone shells that ship their own chrome and must NOT use the app frame:
   //  - "/"            the marketing landing page
   //  - "/advertise"   the advertiser / partner marketing page
+  //  - "/start" "/mmf" and the EXACT "/land" acquisition landers (MarketingShell)
+  //    — note /land/* subpages (explore, checklist, …) stay inside the app frame
   //  - "/professional" the verified-professional portal (its own pro top-nav + sidebar)
   // (Hooks above run unconditionally before this early return.)
   if (
     pathname === "/" ||
     pathname === "/advertise" ||
     pathname.startsWith("/advertise/") ||
+    pathname === "/start" ||
+    pathname === "/mmf" ||
+    pathname === "/land" ||
     pathname === "/professional" ||
     pathname.startsWith("/professional/")
   ) {
