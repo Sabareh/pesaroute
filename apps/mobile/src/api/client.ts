@@ -344,6 +344,12 @@ export type LearningStructuredContentBlock = {
     | "heading"
     | "paragraph"
     | "example"
+    | "hero_image"
+    | "hook"
+    | "key_concept"
+    | "worked_example"
+    | "decision_check"
+    | "callout"
     | "scenario"
     | "key_takeaway"
     | "caution"
@@ -354,11 +360,30 @@ export type LearningStructuredContentBlock = {
     | "simulator_cta"
     | "journal_prompt"
     | "professional_review_cta"
+    | "premium_extension"
     | "source_note"
     | "disclaimer";
   title?: string;
   text?: string;
   term?: string;
+  src?: string;
+  alt?: string;
+  caption?: string;
+  credit?: string;
+  license?: string;
+  source_url?: string;
+  amount?: string;
+  currency?: string;
+  result?: string;
+  assumptions?: string[];
+  steps?: string[];
+  question?: string;
+  options?: string[];
+  correct_answer?: string;
+  cta_label?: string;
+  href?: string;
+  entitlement_key?: string;
+  tone?: "info" | "warning" | "success" | "premium";
   items?: string[];
   columns?: string[];
   rows?: string[][];

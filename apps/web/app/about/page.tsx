@@ -40,7 +40,7 @@ export default function AboutPage() {
         <h2 className="text-heading font-bold text-textPrimary">What we are</h2>
         <ul className="mt-2 flex list-disc flex-col gap-2 pl-5 text-body leading-relaxed text-textSecondary">
           <li>A guided decision loop: Learn → Practice → Simulate → Journal → Professional review.</li>
-          <li>A source-linked Kenyan product catalog with freshness labels on every rate.</li>
+          <li>A Kenyan product catalog with reviewable rates, references, and clear status labels.</li>
           <li>A land due-diligence workflow built for Kenyan land reality.</li>
           <li>A privacy-first tool: ranges welcome, no PINs, scoped sharing, nothing exposed by default.</li>
         </ul>

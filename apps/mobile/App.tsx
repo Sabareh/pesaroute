@@ -83,7 +83,7 @@ const secondaryTabs: Array<{ key: MoreScreenKey; label: string; icon: keyof type
   { key: "notifications", label: "Inbox", icon: "notifications" },
   { key: "support", label: "Help", icon: "help-circle" },
   { key: "terms", label: "Terms", icon: "document" },
-  { key: "debug", label: "API", icon: "pulse" }
+  { key: "debug", label: "Status", icon: "pulse" }
 ];
 
 const screenLabels: Record<ScreenKey, string> = {
@@ -106,7 +106,7 @@ const screenLabels: Record<ScreenKey, string> = {
   terms: "Terms",
   privacy: "Profile",
   more: "More",
-  debug: "API",
+  debug: "Status",
   auth: "Account"
 };
 
@@ -120,11 +120,11 @@ const moreDescriptions: Record<MoreScreenKey, string> = {
   marketplace: "Search, compare, and simulate products.",
   passports: "Search public product passports.",
   professionals: "Request scoped professional review.",
-  pricing: "Premium and paid pack test flows.",
+  pricing: "Premium plans and learning packs.",
   notifications: "Payment and review updates.",
   support: "Private beta feedback and support.",
   terms: "Service boundaries and privacy notices.",
-  debug: "Backend health and catalog checks."
+  debug: "Connection and catalog checks."
 };
 
 const DRAWER_WIDTH = Math.min(312, Math.round(Dimensions.get("window").width * 0.84));
@@ -167,7 +167,7 @@ const drawerGroups: Array<{ group: string; items: Array<{ key: ScreenKey; label:
       { key: "notifications", label: "Inbox", icon: "notifications-outline" },
       { key: "support", label: "Help", icon: "help-circle-outline" },
       { key: "terms", label: "Terms", icon: "document-outline" },
-      { key: "debug", label: "API", icon: "pulse-outline" }
+      { key: "debug", label: "Status", icon: "pulse-outline" }
     ]
   }
 ];
@@ -540,13 +540,13 @@ function AppShell() {
         source: "api",
         lastUpdated: new Date().toLocaleTimeString("en-KE", { hour: "2-digit", minute: "2-digit" })
       });
-    } catch (error) {
+    } catch {
       const hasCache = catalogCacheRef.current.categories.length > 0 || catalogCacheRef.current.passports.length > 0;
       setCatalog({
         categories: catalogCacheRef.current.categories,
         passports: catalogCacheRef.current.passports,
         loading: false,
-        error: error instanceof Error ? error.message : "API unavailable",
+        error: "Connection unavailable",
         source: hasCache ? "cache" : "mock",
         lastUpdated: null
       });
@@ -693,7 +693,6 @@ function AppShell() {
               <Ionicons name="notifications-outline" size={20} color={t.colors.textSecondary} />
             </Pressable>
           ) : null}
-          <Text style={styles.mode}>{catalog.source.toUpperCase()}</Text>
         </View>
       </View>
       <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={styles.keyboardWrap}>
@@ -792,7 +791,6 @@ function makeStyles(t: Theme) {
     brandMark: { height: 30, width: 30 },
     loadingMark: { height: 72, marginBottom: 16, width: 72 },
     headerRight: { alignItems: "flex-end", gap: 2 },
-    mode: { color: c.primary, fontSize: 10, fontWeight: "900" },
     headerScreen: { color: c.textSecondary, fontSize: 12, fontWeight: "700", marginTop: 2 },
     content: { padding: 18, paddingBottom: 188 },
     contentEdgeToEdge: { paddingHorizontal: 0 },

@@ -492,6 +492,7 @@ export type MarketplaceListResponse = {
   count: number;
   results: MarketplaceProduct[];
   land_notice?: { headline: string; steps: string[]; url: string };
+  ok?: boolean;
 };
 
 function mpBase(): string {
@@ -499,10 +500,15 @@ function mpBase(): string {
 }
 
 export async function getMarketplaceProducts(params: Record<string, string> = {}): Promise<MarketplaceListResponse> {
-  const qs = new URLSearchParams({ ...params, page_size: "60" }).toString();
-  const res = await fetch(`${mpBase()}/products/?${qs}`, { headers: { Accept: "application/json" }, cache: "no-store" });
-  if (!res.ok) return { count: 0, results: [] };
-  return (await res.json()) as MarketplaceListResponse;
+  try {
+    const qs = new URLSearchParams({ ...params, page_size: "60" }).toString();
+    const res = await fetch(`${mpBase()}/products/?${qs}`, { headers: { Accept: "application/json" }, cache: "no-store" });
+    if (!res.ok) return { count: 0, results: [], ok: false };
+    const data = (await res.json()) as MarketplaceListResponse;
+    return { ...data, ok: true };
+  } catch {
+    return { count: 0, results: [], ok: false };
+  }
 }
 
 export async function getMarketplaceProduct(slug: string): Promise<Record<string, unknown> | null> {
@@ -528,10 +534,15 @@ export async function postNetAfterTax(payload: Record<string, unknown>): Promise
 }
 
 export async function getMarketplaceCompare(slugs: string[], amount?: string): Promise<Record<string, unknown>> {
-  const qs = new URLSearchParams({ slugs: slugs.join(",") });
-  if (amount) qs.set("amount", amount);
-  const res = await fetch(`${mpBase()}/products/compare/?${qs.toString()}`, { headers: { Accept: "application/json" }, cache: "no-store" });
-  return (await res.json()) as Record<string, unknown>;
+  try {
+    const qs = new URLSearchParams({ slugs: slugs.join(",") });
+    if (amount) qs.set("amount", amount);
+    const res = await fetch(`${mpBase()}/products/compare/?${qs.toString()}`, { headers: { Accept: "application/json" }, cache: "no-store" });
+    if (!res.ok) return { rows: [], comparison_note: "" };
+    return (await res.json()) as Record<string, unknown>;
+  } catch {
+    return { rows: [], comparison_note: "" };
+  }
 }
 
 export async function getQuickScenarios(): Promise<Record<string, unknown>> {

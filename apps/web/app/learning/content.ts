@@ -24,11 +24,36 @@ export type LessonPack = {
     xp_reward: number;
     difficulty: string;
     sources: string[];
+    hero_image?: {
+      src: string;
+      alt: string;
+      caption?: string;
+      credit?: string;
+      license?: string;
+      source_url?: string;
+    };
+    hook?: string;
     introduction: string;
-    sections: string[];
+    sections: Array<string | { type?: string; title?: string; text: string }>;
+    key_concepts?: Array<{ title: string; text: string }>;
+    worked_examples?: Array<{
+      title: string;
+      text?: string;
+      amount?: string;
+      currency?: string;
+      steps?: string[];
+      result?: string;
+      assumptions?: string[];
+    }>;
     scenario: { title: string; text: string };
     mistake: string;
     action: string;
+    decision_checks?: Array<{ title: string; items: string[] }>;
+    quiz_prompt?: { question: string; options: string[]; correct_answer?: string; explanation?: string };
+    simulator_cta?: { title: string; text: string; cta_label?: string; href?: string };
+    journal_prompt?: { title: string; text: string; cta_label?: string };
+    professional_review_cta?: { title: string; text: string; cta_label?: string };
+    premium_extension?: { title: string; text?: string; items?: string[]; entitlement_key?: string };
     takeaway: string;
     source_note: string;
   }>;

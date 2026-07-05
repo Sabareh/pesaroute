@@ -45,9 +45,9 @@ export function ScamCheckerScreen({
       const response = await apiClient.scamCheck(text);
       setApiResult(fromApiResponse(response));
       setSource("api");
-    } catch (requestError) {
+    } catch {
       setSource("local");
-      setError(requestError instanceof Error ? requestError.message : "API unavailable; using local red-flag checker");
+      setError("Connection unavailable; checking on this device");
     } finally {
       setLoading(false);
     }
@@ -84,7 +84,7 @@ export function ScamCheckerScreen({
       <PrimaryButton onPress={runCheck}>{loading ? "Checking..." : "Run check"}</PrimaryButton>
       {hasRun ? (
         <Text style={[styles.source, source === "api" && styles.sourceApi]}>
-          Result from {source === "api" ? "backend API" : "local fallback"}.
+          {source === "api" ? "Checked with PesaRoute safety rules." : "Checked on this device."}
         </Text>
       ) : null}
       {error ? <Text style={styles.error}>{error}</Text> : null}

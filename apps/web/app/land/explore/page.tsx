@@ -235,7 +235,7 @@ export default function LandExplorePage() {
               </div>
               <p className="mt-5 text-xs font-semibold uppercase tracking-[0.04em] text-textTertiary">Indicative total return vs alternatives</p>
               <div className="mt-3 flex flex-col gap-3">
-                <Bar name={`${selectedName} land`} value={`~${landTotal}%`} width={barW(landTotal)} strong note="Appreciation + rental, before costs & illiquidity" />
+                <Bar name={`${selectedName} land`} value={`About ${landTotal}%`} width={barW(landTotal)} strong note="Appreciation + rental, before costs & illiquidity" />
                 <Bar name="Money Market Fund" value="11.8%" width={barW(11.8)} tone="#9FCBB0" />
                 <Bar name="91-day T-bill" value="16.0%" width={barW(16)} tone="#9FCBB0" />
               </div>

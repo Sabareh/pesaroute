@@ -9,7 +9,7 @@ const SEEN_KEY = "pesaroute_sim_intro_seen";
 const STEPS = [
   "Practise before using real money - every figure here is an educational estimate.",
   "Choose real Kenyan products or generic categories to explore.",
-  "Rates always show their source and freshness; missing rates use a custom educational rate.",
+  "Rates show their reference and review status; missing rates use a custom educational rate.",
   "Save your reasoning to your private journal.",
   "Ask a verified professional when you need to."
 ];

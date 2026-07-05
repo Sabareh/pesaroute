@@ -46,7 +46,7 @@ export default function DisclaimersPage() {
       <section className="mt-7">
         <h2 className="text-heading font-bold text-textPrimary">No rankings, labelled sponsorship</h2>
         <p className="mt-2 text-body leading-relaxed text-textSecondary">
-          We do not rank a “best” product or provider. Comparisons show the same source-linked facts for every product.
+          We do not rank a “best” product or provider. Comparisons show the same reviewable facts for every product.
           Any paid placement is clearly labelled “Sponsored” and never alters data, rates, risk labels, or comparison
           results (see <Link href="/methodology" className="font-semibold text-primary hover:underline">Methodology</Link>).
         </p>

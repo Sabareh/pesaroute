@@ -62,7 +62,7 @@ export function HomeScreen({
       <View style={styles.greetingBlock}>
         <Text style={styles.greeting}>Karibu{greetingName}. Where is your money today?</Text>
         <Text numberOfLines={1} style={styles.trustStrip}>
-          No M-Pesa PIN · No passwords · Ranges welcome
+          No M-Pesa PIN | No passwords | Ranges welcome
         </Text>
       </View>
 
@@ -89,9 +89,9 @@ export function HomeScreen({
 
       {catalog.error ? (
         <View style={styles.errorWrap}>
-          <ErrorState message={`Using offline fallback: ${catalog.error}`} />
+          <ErrorState message="Connection issue. Showing saved learning data." />
           <Pressable accessibilityRole="button" onPress={onRefreshCatalog} style={styles.retryButton}>
-            <Text style={styles.retryText}>Retry API</Text>
+            <Text style={styles.retryText}>Try again</Text>
           </Pressable>
         </View>
       ) : null}

@@ -46,7 +46,7 @@ const FAQ_ITEMS: Array<[string, string]> = [
   ["Do I need to deposit money to use PesaRoute?", "No. PesaRoute never holds or moves money. You learn, compare and simulate first; when you decide to invest, you do it directly with the provider."],
   ["Do you need my M-Pesa PIN or bank login?", "Never. We don't ask for M-Pesa PINs, bank passwords, or broker credentials — and you can use amount ranges instead of exact figures."],
   ["Is KES 5,000 too small to start?", "No. Several Kenyan MMFs accept minimums at or below KES 5,000, and the habits matter more than the amount. Simulate it and see the honest numbers."],
-  ["Will you tell me the best investment?", "No — nobody honestly can. We show you the same source-linked facts for every product and help you reason it through. For personal advice, we connect you to verified professionals."]
+  ["Will you tell me the best investment?", "No — nobody honestly can. We show you the same reviewable facts for every product and help you reason it through. For personal advice, we connect you to verified professionals."]
 ];
 
 export default function StartPage() {

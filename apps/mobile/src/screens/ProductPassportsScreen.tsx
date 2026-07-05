@@ -109,9 +109,9 @@ export function ProductPassportsScreen({
     try {
       const apiResults = await apiClient.productPassports(filterQuery);
       setResults(apiResults);
-    } catch (filterError) {
+    } catch {
       setResults(filterLocal(catalog.passports, filterQuery));
-      setError(filterError instanceof Error ? filterError.message : "API unavailable. Showing offline catalog.");
+      setError("Connection unavailable. Showing saved catalog.");
     } finally {
       setLoading(false);
     }
@@ -235,7 +235,7 @@ export function ProductPassportsScreen({
 
       {error ? (
         <View style={styles.errorBox}>
-          <Text style={styles.errorTitle}>Offline fallback</Text>
+          <Text style={styles.errorTitle}>Saved catalog</Text>
           <Text style={styles.errorCopy}>{error}</Text>
         </View>
       ) : null}

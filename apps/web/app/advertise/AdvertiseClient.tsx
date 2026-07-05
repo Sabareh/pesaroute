@@ -61,7 +61,7 @@ const WHO: Array<{ Icon: typeof Landmark; title: string; body: string }> = [
 ];
 
 const FAQ: Array<[string, string]> = [
-  ["What does “Sponsored” mean?", "It is clearly-labelled paid placement. Being Sponsored never changes a product’s data, rate, risk score, or where it appears in a factual comparison — users always see the same source-linked facts."],
+  ["What does “Sponsored” mean?", "It is clearly-labelled paid placement. Being Sponsored never changes a product’s data, rate, risk score, or where it appears in a factual comparison — users always see the same reviewable facts."],
   ["What do I need to get verified?", "Your KRA PIN, business registration, and title proof for any land you list. This keeps the marketplace trustworthy for buyers."],
   ["How does county targeting work?", "You choose the counties you want to appear in. People researching land or property in those counties see your Sponsored listing alongside the educational content."],
   ["Can I pause or stop?", "Yes — placement is month-to-month per county. Pause anytime; you are only billed for active placements."],
@@ -226,7 +226,7 @@ export function AdvertiseClient() {
                 <span className="inline-flex items-center gap-1.5 text-[12.5px] font-semibold" style={{ color: ACCENT }}>
                   <BadgeCheck className="h-4 w-4" aria-hidden /> Verified business
                 </span>
-                <span className="text-[12px]" style={{ color: INK3 }}>Indicative yield ~7% · not advice</span>
+                <span className="text-[12px]" style={{ color: INK3 }}>Indicative yield about 7% · not advice</span>
               </div>
             </div>
           </div>
@@ -341,7 +341,7 @@ export function AdvertiseClient() {
             <p className="mt-4 max-w-[600px] text-[16.5px] leading-[1.6] text-white/70">
               PesaRoute is trusted because the numbers are honest. Advertising is clearly labelled Sponsored, and it never
               changes a product’s data, rate, risk score, or its position in a factual comparison. We never rank a
-              “best” listing — buyers always see the same source-linked truth. That integrity is exactly why your
+              “best” listing — buyers always see the same reviewable truth. That integrity is exactly why your
               placement is worth more here.
             </p>
             <div className="mt-6 flex flex-wrap gap-x-6 gap-y-3">

@@ -10,10 +10,10 @@ type Tone = "primary" | "emerald" | "amber" | "danger" | "muted";
 
 const FRESHNESS_TONE: Record<string, Tone> = { fresh: "emerald", acceptable: "amber", stale: "danger", unknown: "muted" };
 const FRESHNESS_LABEL: Record<string, string> = {
-  fresh: "Fresh",
+  fresh: "Recently checked",
   acceptable: "Acceptable",
   stale: "Data may be stale",
-  unknown: "Freshness unknown"
+  unknown: "Review status unknown"
 };
 
 export function FreshnessBadge({ status }: { status: string }) {

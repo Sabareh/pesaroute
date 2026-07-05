@@ -19,6 +19,27 @@ export type StructuredBlock = {
   items?: string[];
   columns?: string[];
   rows?: string[][];
+  // Rich lesson fields (see docs/learning-rich-content-schema.md). All optional;
+  // the backend importer emits these keys for hero_image / worked_example /
+  // quiz_prompt / decision_check / *_cta / premium_extension blocks.
+  src?: string;
+  alt?: string;
+  caption?: string;
+  credit?: string;
+  license?: string;
+  source_url?: string;
+  amount?: string;
+  currency?: string;
+  steps?: string[];
+  result?: string;
+  assumptions?: string[];
+  question?: string;
+  options?: string[];
+  correct_answer?: string;
+  explanation?: string;
+  cta_label?: string;
+  href?: string;
+  entitlement_key?: string;
 };
 
 export type LessonSummary = {

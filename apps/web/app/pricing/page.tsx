@@ -59,7 +59,7 @@ const FAQ: Array<[string, string]> = [
   ["How do I pay?", "Via M-Pesa inside the app — an STK prompt to your own phone. We never ask for your M-Pesa PIN; you approve the payment on your handset like any other till payment."],
   ["Where do I see exact KES prices?", "Current prices for Premium and packs are always shown at checkout in the app before you approve anything."],
   ["Can I cancel?", "Yes — Premium is billed per period with no lock-in. Cancel anytime and keep access until the period ends."],
-  ["Does paying change the numbers I see?", "Never. Free and Premium users see the same source-linked rates and the same honest comparisons. Premium adds tools, not different truths."]
+  ["Does paying change the numbers I see?", "Never. Free and Premium users see the same reviewable rates and the same honest comparisons. Premium adds tools, not different truths."]
 ];
 
 export default function PricingPage() {

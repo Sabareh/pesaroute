@@ -198,12 +198,27 @@ def flatten_structured_content(blocks: list[dict[str, Any]] | None) -> str:
         return ""
     parts: list[str] = []
     for block in blocks:
-        for key in ("text", "title", "term"):
+        for key in (
+            "text",
+            "title",
+            "term",
+            "alt",
+            "caption",
+            "credit",
+            "amount",
+            "result",
+            "question",
+            "cta_label",
+        ):
             value = block.get(key)
             if value:
                 parts.append(str(value))
         for item in block.get("items", []) or []:
             parts.append(str(item))
+        for step in block.get("steps", []) or []:
+            parts.append(str(step))
+        for assumption in block.get("assumptions", []) or []:
+            parts.append(str(assumption))
         for row in block.get("rows", []) or []:
             parts.extend(str(cell) for cell in row)
     return " ".join(parts)
@@ -227,17 +242,52 @@ def _body_from_blocks(blocks: list[dict[str, Any]]) -> str:
     paragraphs: list[str] = []
     for block in blocks:
         block_type = block.get("type")
-        if block_type in {"heading", "paragraph", "key_takeaway", "caution", "source_note", "disclaimer"}:
+        if block_type in {
+            "heading",
+            "paragraph",
+            "hook",
+            "key_concept",
+            "key_takeaway",
+            "caution",
+            "source_note",
+            "disclaimer",
+            "callout",
+            "premium_extension",
+        }:
             text = block.get("text")
             if text:
                 paragraphs.append(str(text))
+        elif block_type == "hero_image":
+            alt = block.get("alt")
+            caption = block.get("caption")
+            if alt or caption:
+                paragraphs.append(f"Image: {caption or alt}")
         elif block_type == "scenario":
             paragraphs.append(f"{block.get('title')}: {block.get('text')}")
         elif block_type == "definition":
             paragraphs.append(f"{block.get('term')}: {block.get('text')}")
+        elif block_type == "worked_example":
+            steps = "; ".join(str(step) for step in block.get("steps", []))
+            assumptions = "; ".join(str(item) for item in block.get("assumptions", []))
+            pieces = [
+                str(block.get("title", "Worked example")),
+                str(block.get("text", "")),
+                f"Amount: {block.get('amount')}" if block.get("amount") else "",
+                f"Steps: {steps}" if steps else "",
+                f"Result: {block.get('result')}" if block.get("result") else "",
+                f"Assumptions: {assumptions}" if assumptions else "",
+            ]
+            paragraphs.append(" ".join(piece for piece in pieces if piece))
         elif block_type == "checklist":
             items = "; ".join(str(item) for item in block.get("items", []))
             paragraphs.append(f"{block.get('title', 'Checklist')}: {items}")
+        elif block_type == "decision_check":
+            items = "; ".join(str(item) for item in block.get("items", []))
+            paragraphs.append(f"{block.get('title', 'Decision check')}: {items}")
+        elif block_type == "quiz_prompt":
+            paragraphs.append(f"{block.get('question', 'Practice question')}: {block.get('text', '')}")
+        elif block_type in {"simulator_cta", "journal_prompt", "professional_review_cta"}:
+            paragraphs.append(f"{block.get('title', block_type.replace('_', ' '))}: {block.get('text', '')}")
         elif block_type == "comparison_table":
             rows = [" | ".join(str(cell) for cell in row) for row in block.get("rows", [])]
             if rows:

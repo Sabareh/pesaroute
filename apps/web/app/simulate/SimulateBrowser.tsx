@@ -195,7 +195,7 @@ function CompareTable({ products }: { products: InvestmentProduct[] }) {
     { label: "Provider", render: (p) => p.provider?.name ?? "Not set" },
     { label: "Rate used", render: (p) => (p.current_rate ? `${p.current_rate.rate_value}%` : "Unavailable") },
     { label: "Rate source", render: (p) => (p.current_rate ? `${confidenceLabel(p.source_confidence)} · ${p.current_rate.snapshot_date}` : "No latest rate") },
-    { label: "Freshness", render: (p) => freshnessLabel(p.freshness_status) },
+    { label: "Review status", render: (p) => freshnessLabel(p.freshness_status) },
     { label: "Risk", render: (p) => p.risk_level.replace(/_/g, " ") },
     { label: "Liquidity", render: (p) => p.liquidity_level },
     { label: "Minimum", render: (p) => (p.minimum_amount ? formatKes(p.currency, p.minimum_amount) : "Varies") }

@@ -7,11 +7,11 @@ import { JsonLd, faqJsonLd } from "../lib/seo";
 export const metadata: Metadata = {
   title: "Money Market Funds in Kenya — compare rates & simulate net returns",
   description:
-    "Compare Kenyan MMFs on net-after-tax returns, fees and minimums. Source-linked rates with freshness labels. Simulate your amount free — no PIN, no sign-up wall.",
+    "Compare Kenyan MMFs on net-after-tax returns, fees and minimums. Reviewable rates and clear assumptions. Simulate your amount free — no PIN, no sign-up wall.",
   alternates: { canonical: "/mmf" },
   openGraph: {
     title: "Compare and simulate Kenyan Money Market Funds",
-    description: "Gross yield isn't take-home. See net-after-fees-and-tax for the MMFs Kenyans use — sourced and freshness-labelled.",
+    description: "Gross yield isn't take-home. See net-after-fees-and-tax for the MMFs Kenyans use, with clear assumptions.",
     url: "/mmf",
     images: ["/og/og-mmf.png"]
   }
@@ -28,8 +28,8 @@ const SAMPLE: Array<{ name: string; gross: string; net: string; min: string }> =
 const FAQ_ITEMS: Array<[string, string]> = [
   ["What is a Money Market Fund?", "A collective fund that pools savers' money into short-term, lower-risk instruments like bank deposits and Treasury bills. In Kenya, MMFs are regulated collective investment schemes and typically allow withdrawals within 2–4 working days."],
   ["Why is my take-home lower than the advertised yield?", "Advertised (gross) yield comes before the fund's management fee and the 15% withholding tax on interest. PesaRoute's simulations show the net figure — what actually lands in your pocket."],
-  ["Which MMF is best?", "We don't rank a “best” — rates, fees, minimums and service differ, and yesterday's top yield often isn't tomorrow's. We show the same source-linked facts for every fund so you can decide for your situation."],
-  ["How fresh are the rates?", "Every rate carries a freshness label and its source (provider fact sheets, CBK publications). When data ages, we say so instead of pretending."],
+  ["Which MMF is best?", "We don't rank a best. Rates, fees, minimums and service differ, and yesterday's top yield often is not tomorrow's. We show the same reviewable facts for every fund so you can decide for your situation."],
+  ["How current are the rates?", "Every rate shows when it was reviewed and what reference was used. When data needs checking, we say so instead of pretending."],
   ["What's the minimum to start?", "It varies by fund — some accept KES 100, many sit between KES 1,000 and 5,000. The comparison table shows each fund's minimum."]
 ];
 
@@ -47,8 +47,8 @@ export default function MmfPage() {
               Compare and simulate Kenyan <span style={{ color: M.ACCENT }}>Money Market Funds.</span>
             </h1>
             <p className="mt-4 max-w-[500px] text-[16px] leading-[1.6]" style={{ color: M.INK2 }}>
-              Gross yield isn&rsquo;t take-home. See net-after-fees-and-tax for the MMFs Kenyans actually use — with the
-              source and a freshness label on every number.
+              Gross yield isn&rsquo;t take-home. See net-after-fees-and-tax for the MMFs Kenyans actually use, with clear
+              assumptions and review status.
             </p>
             <div className="mt-7 flex flex-wrap gap-3.5">
               <Link href="/marketplace/finder" className={`${brandBtn} px-6 py-[14px] text-[15.5px]`}>
@@ -98,8 +98,8 @@ export default function MmfPage() {
               </tbody>
             </table>
             <p className="mt-3.5 border-t border-[rgba(11,18,32,0.08)] pt-3 text-[11.5px] leading-[1.5]" style={{ color: M.INK3 }}>
-              Illustrative sample — live rates, fees and minimums are in the marketplace with per-fund sources and
-              freshness labels. Educational estimate, not advice.
+              Illustrative sample. Live rates, fees and minimums are in the marketplace with per-fund references and
+              review status. Educational estimate, not advice.
             </p>
           </div>
         </div>
@@ -114,9 +114,9 @@ export default function MmfPage() {
           </div>
           <div className="mt-9 grid gap-4 md:grid-cols-3">
             {[
-              ["Start from the published rate", "Each fund's latest yield, taken from its fact sheet or official publication — the source is named."],
+              ["Start from the published rate", "Each fund's latest yield is taken from its fact sheet or official publication so users know what to verify."],
               ["Subtract fees and tax", "The fund's management fee and Kenya's 15% withholding tax on interest come off before you see a result."],
-              ["Label the freshness", "Every rate carries a freshness stamp. Aging data is flagged, never silently reused."]
+              ["Show review status", "Every rate shows its review status. Older data is flagged, never silently reused."]
             ].map(([title, body], i) => (
               <div key={title} className="rounded-[16px] border border-[rgba(11,18,32,0.1)] bg-white p-5">
                 <span className="flex h-8 w-8 items-center justify-center rounded-full text-[13px] font-extrabold" style={{ color: M.ACCENT, background: "rgba(12,138,87,0.10)" }}>

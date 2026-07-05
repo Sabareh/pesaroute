@@ -61,7 +61,7 @@ const TRUST_ITEMS = [
   "No bank passwords",
   "We never hold or move money",
   "Use ranges if you prefer",
-  "Source-linked data",
+  "Reviewable data",
   "Verified professionals"
 ];
 
@@ -108,10 +108,10 @@ const CATEGORIES: Array<[string, string]> = [
 
 // Sample comparison used in the hero + simulator showcase. Deliberately labelled
 // Sample — honest placeholder until wired to the live marketplace rates feed.
-const SAMPLE_ROWS: Array<{ name: string; kind: string; value: string; fresh: boolean }> = [
-  { name: "Etica MMF", kind: "Money Market Fund", value: "KES 53,940", fresh: true },
-  { name: "Stanbic MMF", kind: "Money Market Fund", value: "KES 53,420", fresh: true },
-  { name: "91-Day T-Bill", kind: "Treasury Bill", value: "KES 54,110", fresh: true }
+const SAMPLE_ROWS: Array<{ name: string; kind: string; value: string }> = [
+  { name: "Etica MMF", kind: "Money Market Fund", value: "KES 53,940" },
+  { name: "Stanbic MMF", kind: "Money Market Fund", value: "KES 53,420" },
+  { name: "91-Day T-Bill", kind: "Treasury Bill", value: "KES 54,110" }
 ];
 
 const TRACKS: Array<[string, string]> = [
@@ -141,7 +141,7 @@ const PLEDGES = [
 const FOOTER_COLS: Array<{ title: string; links: Array<[string, string]> }> = [
   { title: "Product", links: [["Learn", "/learn"], ["Simulate", "/simulate"], ["Marketplace", "/marketplace"], ["Land safety", "/land"], ["Pricing", "/pricing"]] },
   { title: "Company", links: [["About", "/about"], ["Advertise", "/advertise"], ["For professionals", "/professional"], ["Methodology", "/methodology"], ["Sources", "/sources"], ["Contact", "/contact"]] },
-  { title: "Legal", links: [["Terms", "/terms"], ["Privacy", "/privacy"], ["Disclaimers", "/disclaimers"], ["Data freshness", "/data-freshness"]] }
+  { title: "Legal", links: [["Terms", "/terms"], ["Privacy", "/privacy"], ["Disclaimers", "/disclaimers"], ["Data review", "/data-freshness"]] }
 ];
 
 function BrandMark({ routeColor, dotFill }: { routeColor: string; dotFill: string }) {
@@ -161,10 +161,6 @@ function Eyebrow({ children }: { children: React.ReactNode }) {
       {children}
     </p>
   );
-}
-
-function FreshDot() {
-  return <span className="inline-block h-2 w-2 rounded-full" style={{ background: BRIGHT }} aria-hidden />;
 }
 
 export function HomeLanding() {
@@ -326,9 +322,6 @@ export function HomeLanding() {
                     <p className="text-[15px] font-extrabold" style={{ color: i === 2 ? ACCENT : INK }}>
                       {row.value}
                     </p>
-                    <p className="flex items-center justify-end gap-1 text-[10.5px]" style={{ color: INK3 }}>
-                      <FreshDot /> fresh · sourced
-                    </p>
                   </div>
                 </div>
               ))}
@@ -468,8 +461,8 @@ export function HomeLanding() {
             <Eyebrow>Simulate</Eyebrow>
             <h2 className="mt-3 text-[30px] font-extrabold tracking-[-0.025em] sm:text-[36px]">Practise with your amount before risking real money.</h2>
             <p className="mt-4 max-w-[460px] text-[15.5px] leading-[1.6]" style={{ color: INK2 }}>
-              Product-specific simulations with net-after-tax results, per-product freshness labels, and the source named
-              on every rate. We never pick a “best” — you see the same honest numbers for every product.
+              Product-specific simulations with net-after-tax results, review status, and the reference behind each rate.
+              We never pick a “best” — you see the same honest numbers for every product.
             </p>
             <Link href="/marketplace/compare" className={`${brandBtn} mt-6 px-6 py-[13px] text-[15px]`}>
               Run my own comparison <ArrowRight className="h-[17px] w-[17px]" aria-hidden />
@@ -699,12 +692,12 @@ export function HomeLanding() {
       <section className="mx-auto max-w-[1200px] px-5 py-[76px] sm:px-8">
         <div className="pr-reveal mx-auto max-w-[620px] text-center">
           <Eyebrow>Why trust the numbers</Eyebrow>
-          <h2 className="mt-3 text-[30px] font-extrabold tracking-[-0.025em] sm:text-[36px]">Built in the open, sourced on purpose.</h2>
+          <h2 className="mt-3 text-[30px] font-extrabold tracking-[-0.025em] sm:text-[36px]">Numbers you can review before you decide.</h2>
         </div>
         <div className="pr-reveal mt-9 grid gap-5 md:grid-cols-3">
           {[
-            { Icon: FileText, title: "Source-linked data", body: "Rates come from CBK publications, provider fact sheets, and official filings — the source is named on every number." },
-            { Icon: LineChart, title: "Freshness labels", body: "Every rate carries a freshness stamp. When data ages, we say so instead of pretending." },
+            { Icon: FileText, title: "Traceable numbers", body: "Rates come from CBK publications, provider fact sheets, and official filings so users know what to verify." },
+            { Icon: LineChart, title: "Reviewed assumptions", body: "When figures need checking, we make that clear instead of dressing estimates up as certainty." },
             { Icon: Lock, title: "No conflicts", body: "We don't hold money, execute trades, or take commissions on your choices — so nothing bends the numbers." }
           ].map(({ Icon, title, body }) => (
             <div key={title} className="rounded-[18px] border border-[rgba(11,18,32,0.1)] bg-white p-6">

@@ -377,7 +377,7 @@ export function LearnScreen({
         await apiClient.startLearningLesson(lesson.id, auth);
         await loadProgress();
       } catch {
-        setActionStatus("Progress will stay local until the API is reachable.");
+        setActionStatus("Progress will stay on this device until the service is reachable.");
       }
     }
   }
@@ -396,7 +396,7 @@ export function LearnScreen({
       await loadProgress();
       setActionStatus(`Saved. ${lesson.xp_reward} XP added to your learning progress.`);
     } catch {
-      setActionStatus("The lesson is complete here. Progress sync can retry when the API is reachable.");
+      setActionStatus("The lesson is complete here. Progress sync can retry when the service is reachable.");
     }
   }
 
@@ -442,7 +442,7 @@ export function LearnScreen({
     return (
       <HeroCard>
         <View style={styles.heroTopRow}>
-          <TrustBadge tone={source === "api" ? "emerald" : "muted"}>{source === "api" ? "Live learning" : `${source} learning`}</TrustBadge>
+          <TrustBadge tone={source === "api" ? "emerald" : "muted"}>{source === "api" ? "Updated learning" : "Offline-ready learning"}</TrustBadge>
           <TrustBadge tone="muted">No execution</TrustBadge>
         </View>
         <Text style={[mt.title, styles.heroTitle]}>Learn the route before money moves.</Text>
@@ -1141,7 +1141,7 @@ export function LearnScreen({
     <View style={styles.screen}>
       {selectedLesson ? null : renderHeader()}
       {loading ? <LoadingState label="Loading learning tracks..." /> : null}
-      {error ? <ErrorState message={`Using offline learning fallback: ${error}`} /> : null}
+      {error ? <ErrorState message="Connection issue. Showing saved learning content." /> : null}
       {selectedLesson ? null : renderPanelTabs()}
       {panel === "dashboard" ? renderDashboard() : null}
       {panel === "explore" ? renderExplore() : null}

@@ -38,7 +38,7 @@ export const TRUST_ITEMS = [
   "No bank passwords",
   "We never hold or move money",
   "Use ranges if you prefer",
-  "Source-linked data"
+  "Reviewable data"
 ];
 
 export function TrustStrip({ tone = "light" }: { tone?: "light" | "dark" }) {

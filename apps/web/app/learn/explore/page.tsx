@@ -85,7 +85,7 @@ export default function ExplorePage() {
                 {track.is_premium ? <TrustBadge tone="amber">Premium</TrustBadge> : null}
               </div>
               <p className="mt-1 text-base font-semibold">{track.title}</p>
-              <p className="mt-1 text-sm text-textSecondary">{track.lesson_count} lessons · ~{track.estimated_minutes} min</p>
+              <p className="mt-1 text-sm text-textSecondary">{track.lesson_count} lessons · About {track.estimated_minutes} min</p>
             </Link>
           ))}
         </div>
@@ -131,7 +131,7 @@ export default function ExplorePage() {
         <SectionHeader title="Apply with simulations" href="/simulate" cta="Open simulator" />
         <PremiumCard className="mt-3">
           <p className="text-sm text-textSecondary">
-            Compare products and run educational simulations with the latest source-linked rates. Then save a private
+            Compare products and run educational simulations with the latest referenced rates. Then save a private
             reflection and request professional review if needed.
           </p>
           <div className="mt-3 flex flex-wrap gap-3">

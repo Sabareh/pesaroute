@@ -115,7 +115,7 @@ export function RouteResultScreen({
             </View>
           ))
         ) : (
-          <Text style={styles.bulletText}>No matching passport yet. Use the API tab to refresh catalog data.</Text>
+          <Text style={styles.bulletText}>No matching passport yet. Try refreshing the catalog from Status.</Text>
         )}
       </PremiumCard>
 

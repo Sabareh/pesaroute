@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
 import { AppShell, AppleLikeNav, PageBanner, PageShell, PremiumCard, SecondaryButton } from "../components/maliprime";
 import { fetchProducts } from "../lib/api";
+import { CalculatorHub } from "./CalculatorHub";
 import { SimulateBrowser } from "./SimulateBrowser";
 import { SimulateIntro } from "./SimulateIntro";
 
 export const metadata: Metadata = {
-  title: "Simulate investments | PesaRoute",
+  title: "Simulators & calculators | PesaRoute",
   description:
-    "Filter Kenyan investment products by category, provider, risk, liquidity, currency, freshness, and source confidence, then run a planning simulation.",
+    "Run Kenya-first calculators, compare products, and simulate investment routes before committing money.",
   alternates: { canonical: "/simulate" }
 };
 
@@ -22,11 +23,12 @@ export default async function SimulatePage() {
       <PageShell>
         <PageBanner accent="violet" badge="Educational" art="bars"
           eyebrow="Educational simulation"
-          title="Compare before committing money"
-          description="Filter products, compare 2-4 side by side, and simulate with the latest available source-linked data. PesaRoute does not recommend providers, call any product best, guarantee returns, execute investments, or collect money."
+          title="Simulators & calculators"
+          description="Run simple planning calculators, compare 2-4 products side by side, and simulate with reviewable product data. PesaRoute does not recommend providers, call any product best, guarantee returns, execute investments, or collect money."
         />
 
         <SimulateIntro />
+        <CalculatorHub />
 
         {!ok ? (
           <div className="mt-6">
@@ -42,7 +44,7 @@ export default async function SimulatePage() {
             </PremiumCard>
           </div>
         ) : (
-          <div className="mt-8">
+          <div className="mt-8" id="product-browser">
             <SimulateBrowser products={products} />
           </div>
         )}

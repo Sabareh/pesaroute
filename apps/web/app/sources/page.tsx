@@ -2,22 +2,22 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 export const metadata: Metadata = {
-  title: "Sources — where PesaRoute's data comes from",
+  title: "Sources - where PesaRoute's data comes from",
   description:
-    "The official sources behind PesaRoute's rates and product data: CBK publications, provider fact sheets, and regulator registries — with freshness labels on every number.",
+    "The official references behind PesaRoute's rates and product data: CBK publications, provider fact sheets, and regulator registries.",
   alternates: { canonical: "/sources" }
 };
 
 const SOURCE_GROUPS: Array<{ title: string; body: string; items: string[] }> = [
   {
     title: "Government & regulator publications",
-    body: "Primary sources for market-wide rates and licensing status.",
+    body: "Primary references for market-wide rates and licensing status.",
     items: [
-      "Central Bank of Kenya (CBK) — Treasury bill & bond auction results, key rates",
-      "Capital Markets Authority (CMA) — licensed collective investment schemes and advisers",
-      "SASRA — regulated SACCO listings and reports",
-      "Retirement Benefits Authority (RBA) — pension scheme oversight",
-      "Kenya lands registries / Ardhisasa — land title verification (via the user's own searches)"
+      "Central Bank of Kenya (CBK) - Treasury bill & bond auction results, key rates",
+      "Capital Markets Authority (CMA) - licensed collective investment schemes and advisers",
+      "SASRA - regulated SACCO listings and reports",
+      "Retirement Benefits Authority (RBA) - pension scheme oversight",
+      "Kenya lands registries / Ardhisasa - land title verification through the user's own searches"
     ]
   },
   {
@@ -37,8 +37,8 @@ export default function SourcesPage() {
       <p className="text-caption font-semibold uppercase tracking-[0.08em] text-primary">Trust</p>
       <h1 className="mt-2 text-title font-bold text-textPrimary">Sources</h1>
       <p className="mt-3 text-body text-textSecondary">
-        PesaRoute does not invent numbers. Every rate, fee, and term in the catalog is tied to a citable source, and the
-        source is named next to the number wherever it is used.
+        PesaRoute does not invent numbers. Every rate, fee, and term in the catalog is tied to a citable reference so
+        users know what to verify before making a decision.
       </p>
 
       {SOURCE_GROUPS.map((group) => (
@@ -54,23 +54,27 @@ export default function SourcesPage() {
       ))}
 
       <section className="mt-8">
-        <h2 className="text-heading font-bold text-textPrimary">How sourcing shows up in the product</h2>
+        <h2 className="text-heading font-bold text-textPrimary">How references show up in the product</h2>
         <ul className="mt-2 flex list-disc flex-col gap-2 pl-5 text-body leading-relaxed text-textSecondary">
-          <li>Every product page names the source of its current rate.</li>
+          <li>Every product page names the reference behind its current rate.</li>
           <li>
-            Every rate carries a <Link href="/data-freshness" className="font-semibold text-primary hover:underline">freshness label</Link> — when the data ages, we say so.
+            Every rate carries a{" "}
+            <Link href="/data-freshness" className="font-semibold text-primary hover:underline">
+              review-status label
+            </Link>{" "}
+            so users know when to recheck it.
           </li>
           <li>Simulations print their inputs and assumptions with the result.</li>
-          <li>When a rate is unavailable, we say “unavailable” — we never substitute a guess.</li>
+          <li>When a rate is unavailable, we say unavailable. We never substitute a guess.</li>
         </ul>
       </section>
 
       <p className="mt-9 rounded-card border border-border bg-surfaceSubtle p-4 text-small text-textSecondary">
-        Found a number that doesn&rsquo;t match its source?{" "}
+        Found a number that does not match its reference?{" "}
         <Link href="/contact" className="font-semibold text-primary hover:underline">
           Tell us
-        </Link>{" "}
-        — corrections are prioritised above everything else.
+        </Link>
+        . Corrections are prioritised above everything else.
       </p>
       <p className="mt-4 text-caption text-textTertiary">Last updated: 5 July 2026</p>
     </div>

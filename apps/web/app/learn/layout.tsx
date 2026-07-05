@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
+import { LearnLayoutShell } from "./LearnLayoutShell";
 
 export const metadata: Metadata = {
   title: "Learn | PesaRoute",
@@ -11,5 +12,5 @@ export const metadata: Metadata = {
 // inner sidebar/header from LearnChrome is removed). The learn pages don't use
 // PageShell, so this container gives them the same gutter as the rest of the app.
 export default function LearnLayout({ children }: { children: ReactNode }) {
-  return <div className="mx-auto w-full max-w-6xl px-5 py-8 sm:px-8">{children}</div>;
+  return <LearnLayoutShell>{children}</LearnLayoutShell>;
 }

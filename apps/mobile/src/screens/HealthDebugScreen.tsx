@@ -30,9 +30,9 @@ export function HealthDebugScreen({
     setError(null);
     try {
       setHealth(await apiClient.health());
-    } catch (requestError) {
+    } catch {
       setHealth(null);
-      setError(requestError instanceof Error ? requestError.message : "API unavailable");
+      setError("Connection unavailable");
     } finally {
       setLoading(false);
     }
@@ -40,16 +40,16 @@ export function HealthDebugScreen({
 
   return (
     <View>
-      <Text style={styles.title}>API Debug</Text>
+      <Text style={styles.title}>Connection status</Text>
       <Text style={styles.copy}>
-        Use this screen to check backend health and catalog fallback behavior. Account auth now lives in Profile & Privacy.
+        Check whether PesaRoute services are reachable and refresh the catalog.
       </Text>
 
       <View style={styles.card}>
-        <Text style={styles.label}>Base URL</Text>
+        <Text style={styles.label}>PesaRoute service</Text>
         <Text style={styles.value}>{apiClient.baseUrl}</Text>
         <Pressable accessibilityRole="button" onPress={checkHealth} style={styles.primaryButton}>
-          <Text style={styles.primaryText}>{loading ? "Checking..." : "Check health"}</Text>
+          <Text style={styles.primaryText}>{loading ? "Checking..." : "Check connection"}</Text>
         </Pressable>
         {health ? <Text style={styles.success}>{health.status} - {health.service}</Text> : null}
         {error ? <Text style={styles.error}>{error}</Text> : null}
@@ -60,10 +60,7 @@ export function HealthDebugScreen({
         <Text style={styles.value}>
           {catalog.categories.length} categories, {catalog.passports.length} passports
         </Text>
-        <Text style={styles.meta}>
-          Source: {catalog.source}
-          {catalog.lastUpdated ? ` - ${catalog.lastUpdated}` : ""}
-        </Text>
+        <Text style={styles.meta}>{catalog.lastUpdated ? `Last refreshed ${catalog.lastUpdated}` : "Showing saved catalog data."}</Text>
         {catalog.error ? <Text style={styles.error}>{catalog.error}</Text> : null}
         <Pressable accessibilityRole="button" onPress={onRefreshCatalog} style={styles.secondaryButton}>
           <Text style={styles.secondaryText}>{catalog.loading ? "Refreshing..." : "Refresh catalog"}</Text>

@@ -252,7 +252,7 @@ export function SimulationForm({ product, hasRate }: { product: InvestmentProduc
           {/* source + watch */}
           <div className="grid gap-3.5 sm:grid-cols-2">
             <div className="rounded-2xl border border-border bg-surface p-5 shadow-card">
-              <p className="text-xs font-semibold uppercase tracking-[0.04em] text-textTertiary">Source &amp; freshness</p>
+              <p className="text-xs font-semibold uppercase tracking-[0.04em] text-textTertiary">Rate review</p>
               <p className="mt-2 text-[13.5px] leading-[1.55] text-textSecondary">{result?.rate_source_label ?? "Source-linked rate applied once available."}</p>
               <div className="mt-2.5 flex flex-wrap gap-1.5">
                 {result ? <TrustBadge tone={freshnessBadgeTone[result.freshness] ?? "muted"}>{freshnessLabel(result.freshness)}</TrustBadge> : null}

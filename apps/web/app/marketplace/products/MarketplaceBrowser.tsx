@@ -31,10 +31,10 @@ const SPARKS = [
 const SACCO_TYPES = new Set(["sacco_deposit", "sacco_share_capital"]);
 
 const FRESH: Record<string, { label: string; cls: string; dot: string }> = {
-  fresh: { label: "Fresh", cls: "bg-primary/10 text-primary", dot: "bg-primary" },
+  fresh: { label: "Recently checked", cls: "bg-primary/10 text-primary", dot: "bg-primary" },
   acceptable: { label: "Acceptable", cls: "bg-amber/[0.14] text-amber", dot: "bg-amber" },
   stale: { label: "Data may be stale", cls: "bg-danger/10 text-danger", dot: "bg-danger" },
-  unknown: { label: "Freshness unknown", cls: "bg-surfaceSubtle text-textTertiary", dot: "bg-textTertiary" }
+  unknown: { label: "Review status unknown", cls: "bg-surfaceSubtle text-textTertiary", dot: "bg-textTertiary" }
 };
 
 function sourceLabel(c: string): string {
@@ -66,6 +66,7 @@ export function MarketplaceBrowser() {
   const [allCount, setAllCount] = useState(0);
   const [landNotice, setLandNotice] = useState<{ headline: string; steps: string[]; url: string } | null>(null);
   const [loading, setLoading] = useState(true);
+  const [catalogUnavailable, setCatalogUnavailable] = useState(false);
   const [search, setSearch] = useState("");
   const [type, setType] = useState("");
   const [compareSlugs, setCompareSlugs] = useState<string[]>([]);
@@ -79,6 +80,7 @@ export function MarketplaceBrowser() {
     setProducts(data.results);
     setCount(data.count);
     setLandNotice(data.land_notice ?? null);
+    setCatalogUnavailable(data.ok === false);
     setLoading(false);
   }, [search, type]);
 
@@ -123,7 +125,7 @@ export function MarketplaceBrowser() {
           <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-bannerMuted">Marketplace</p>
           <h1 className="mt-1.5 text-[28px] font-semibold tracking-[-0.02em] text-bannerText">A guided decision layer, not a hype feed.</h1>
           <p className="mt-2 max-w-[560px] text-sm leading-[1.6] text-bannerMuted">
-            Search, filter, compare, and simulate Kenyan investment products, source-linked and calm.
+            Search, filter, compare, and simulate Kenyan investment products with clear references and calm assumptions.
           </p>
           <div className="mt-[18px] flex max-w-[560px] items-center gap-2.5 rounded-xl bg-surface py-1.5 pl-3.5 pr-1.5">
             <Search className="h-[18px] w-[18px] shrink-0 text-textTertiary" aria-hidden />
@@ -155,7 +157,9 @@ export function MarketplaceBrowser() {
                 {t.label}
               </FilterChip>
             ))}
-            <span className="ml-auto text-[13px] font-medium text-textSecondary">{count} results</span>
+            <span className="ml-auto text-[13px] font-medium text-textSecondary">
+              {catalogUnavailable ? "Catalog unavailable" : `${count} results`}
+            </span>
           </div>
 
           {loading ? (
@@ -164,7 +168,14 @@ export function MarketplaceBrowser() {
             </div>
           ) : products.length === 0 ? (
             <div className="mt-4">
-              <EmptyState title="No products match" body="Try a different search or category. Products with missing data are never hidden." />
+              <EmptyState
+                title={catalogUnavailable ? "Catalog temporarily unavailable" : "No products match"}
+                body={
+                  catalogUnavailable
+                    ? "Product data could not be reached. You can still use learning and calculators while the catalog reconnects."
+                    : "Try a different search or category. Products with missing data are never hidden."
+                }
+              />
             </div>
           ) : (
             <div className="mt-3.5 grid gap-3.5 md:grid-cols-2">
@@ -186,12 +197,10 @@ export function MarketplaceBrowser() {
             </div>
             <div className="mt-2.5 flex flex-col">
               {movers.length === 0 ? (
-                <p className="py-2 text-sm text-textTertiary">Loading...</p>
+                <p className="py-2 text-sm text-textTertiary">Catalog temporarily unavailable.</p>
               ) : (
                 movers.map((p, i) => {
                   const f = FRESH[p.freshness_status] ?? FRESH.unknown;
-                  const arrow = p.freshness_status === "fresh" ? "▲" : p.freshness_status === "stale" ? "▼" : "—";
-                  const arrowCls = p.freshness_status === "fresh" ? "text-primary" : p.freshness_status === "stale" ? "text-danger" : "text-textTertiary";
                   return (
                     <Link
                       href={`/marketplace/products/${p.slug}`}
@@ -201,7 +210,6 @@ export function MarketplaceBrowser() {
                       <span className="truncate font-medium text-textPrimary">{p.name}</span>
                       <span className="flex shrink-0 items-center gap-2">
                         <span className="font-bold text-textPrimary">{p.annual_yield ? `${p.annual_yield}%` : "-"}</span>
-                        <span className={`text-[11px] font-semibold ${arrowCls}`}>{arrow}</span>
                         <span className={`h-1.5 w-1.5 rounded-full ${f.dot}`} aria-hidden />
                       </span>
                     </Link>

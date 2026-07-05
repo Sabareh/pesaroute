@@ -6,7 +6,6 @@ import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 
 import { useAuth } from "../lib/auth";
 import { SignInModal } from "../learn/ui";
-import { BrandLockup } from "./BrandLockup";
 
 /* Monochrome line icons (stroke = currentColor). No fills, no colour. */
 type IconProps = { className?: string };
@@ -250,6 +249,7 @@ export function AppFrame({ children }: { children: ReactNode }) {
   //  - "/start" "/mmf" and the EXACT "/land" acquisition landers (MarketingShell)
   //    — note /land/* subpages (explore, checklist, …) stay inside the app frame
   //  - "/professional" the verified-professional portal (its own pro top-nav + sidebar)
+  //  - "/learning/*", "/learn/lessons/*", and "/learn/practice/*" immersive learning players
   // (Hooks above run unconditionally before this early return.)
   if (
     pathname === "/" ||
@@ -258,6 +258,9 @@ export function AppFrame({ children }: { children: ReactNode }) {
     pathname === "/start" ||
     pathname === "/mmf" ||
     pathname === "/land" ||
+    pathname.startsWith("/learning/") ||
+    pathname.startsWith("/learn/lessons/") ||
+    pathname.startsWith("/learn/practice/") ||
     pathname === "/professional" ||
     pathname.startsWith("/professional/")
   ) {
@@ -287,10 +290,7 @@ export function AppFrame({ children }: { children: ReactNode }) {
           </button>
           <Link href="/" className="flex shrink-0 items-center lg:w-[13rem]" aria-label="PesaRoute home">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/brand/pesaroute-logo.png?v=4" alt="PesaRoute" className="h-8 w-auto dark:hidden" />
-            <span className="hidden dark:inline-flex">
-              <BrandLockup markSize={24} textClassName="text-[16px]" />
-            </span>
+            <img src="/brand/pesaroute-logo.png?v=4" alt="PesaRoute" className="h-8 w-auto" />
           </Link>
           <nav className="hidden items-center gap-1 rounded-full border border-border bg-surfaceSubtle p-1 md:flex">
             {SECTIONS.map((s) => {
@@ -302,13 +302,13 @@ export function AppFrame({ children }: { children: ReactNode }) {
               );
             })}
           </nav>
-          <form onSubmit={onSearch} className="ml-auto hidden flex-1 items-center sm:flex md:ml-3 md:max-w-xs">
+          <form onSubmit={onSearch} className="hidden flex-1 items-center sm:flex sm:max-w-xs md:ml-3">
             <div className="flex w-full items-center gap-2 rounded-full border border-border bg-background px-3 py-1.5">
               <SearchIcon className="shrink-0 text-textTertiary" />
               <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search products" aria-label="Search products" className="w-full bg-transparent text-sm text-textPrimary placeholder:text-textTertiary focus:outline-none" />
             </div>
           </form>
-          <div className="ml-auto flex items-center gap-2 sm:ml-3">
+          <div className="ml-auto flex shrink-0 items-center gap-2">
             <ThemeToggle />
             {ready && isAuthenticated ? (
               <div className="flex items-center gap-2">

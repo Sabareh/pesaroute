@@ -3,7 +3,7 @@ import Link from "next/link";
 
 import { AppShell, AppleLikeNav, PageBanner, PageShell, PremiumCard, PrimaryButton, SecondaryButton, TrustBadge } from "../components/maliprime";
 import { getMarketplaceIntelligence } from "../lib/api";
-import { Microeducation, NoAdviceNote } from "./_components";
+import { FreshnessBadge, Microeducation, NoAdviceNote } from "./_components";
 
 export const metadata: Metadata = {
   title: "Marketplace | PesaRoute",
@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 const FLOW = [
   { step: "Search", body: "Find Kenyan investment products with clean filters." },
   { step: "Compare", body: "Put 2-5 side by side - assumptions, not a winner." },
-  { step: "Simulate", body: "Estimate outcomes with source-linked or custom rates." },
+  { step: "Simulate", body: "Estimate outcomes with referenced or custom rates." },
   { step: "Learn", body: "Understand yield, fees, tax, and liquidity first." },
   { step: "Journal", body: "Save your reasoning privately before you decide." },
   { step: "Review", body: "Hand off to a verified professional, your data scoped." }
@@ -31,7 +31,7 @@ export default async function MarketplacePage() {
           <PageBanner accent="green" badge="Guided decisions" art="bars"
             eyebrow="Marketplace"
             title="A guided decision layer, not a hype feed."
-            description='Search products, filter, compare, simulate, learn, save to your journal, and request a professional review - all in one calm, source-linked flow. We never rank a "best" product or hide paid placements.'
+            description='Search products, filter, compare, simulate, learn, save to your journal, and request a professional review - all in one calm, reviewable flow. We never rank a "best" product or hide paid placements.'
           >
             <div className="flex flex-wrap gap-3">
               <PrimaryButton href="/marketplace/finder">Find products to understand</PrimaryButton>
@@ -63,11 +63,11 @@ export default async function MarketplacePage() {
                     </Link>
                     <span className="flex items-center gap-2">
                       {p.current_rate ? <span className="text-textSecondary">{String(p.current_rate)}%</span> : null}
-                      <TrustBadge tone={p.freshness_status === "stale" ? "danger" : "muted"}>{String(p.freshness_status)}</TrustBadge>
+                      <FreshnessBadge status={String(p.freshness_status)} />
                     </span>
                   </li>
                 ))}
-                {latest.length === 0 ? <li className="py-2 text-sm text-textTertiary">No data yet.</li> : null}
+                {latest.length === 0 ? <li className="py-2 text-sm text-textTertiary">Catalog temporarily unavailable.</li> : null}
               </ul>
               <div className="mt-3 flex gap-3 text-xs">
                 <Link href="/marketplace/watchlist" className="text-accent">Your watchlist</Link>

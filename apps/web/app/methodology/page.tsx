@@ -4,7 +4,7 @@ import Link from "next/link";
 export const metadata: Metadata = {
   title: "Methodology — how PesaRoute computes its numbers",
   description:
-    "How PesaRoute simulations work: published rates, fees and withholding tax applied, freshness labels, and why every result is an educational estimate — never advice.",
+    "How PesaRoute simulations work: published rates, fees and withholding tax applied, review-status labels, and why every result is an educational estimate — never advice.",
   alternates: { canonical: "/methodology" }
 };
 

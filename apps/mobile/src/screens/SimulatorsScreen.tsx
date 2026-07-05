@@ -150,14 +150,14 @@ export function SimulatorsScreen({
           await onLearningSimulationComplete(simulationRunId);
           setLearningStatus(auth ? "Learning progress updated with simulator practice." : "Simulator completed. Log in to sync XP.");
         } catch {
-          setLearningStatus("Simulator completed. Learning progress can retry when the API is reachable.");
+          setLearningStatus("Simulator completed. Learning progress can retry when the service is reachable.");
         }
       }
-    } catch (error) {
+    } catch {
       setApiState({
         loading: false,
         source: "local",
-        error: error instanceof Error ? error.message : "API unavailable; using local calculations"
+        error: "Connection unavailable; using on-device calculations"
       });
     }
   }
@@ -201,9 +201,9 @@ export function SimulatorsScreen({
         <NumberField label="FX rate KES/USD" value={fxRate} onChangeText={setFxRate} />
       </View>
 
-      <PrimaryButton onPress={runApiSimulators}>{apiState.loading ? "Running API..." : "Run with API"}</PrimaryButton>
+      <PrimaryButton onPress={runApiSimulators}>{apiState.loading ? "Running scenario..." : "Run scenario"}</PrimaryButton>
       <Text style={[styles.source, apiState.source === "api" && styles.sourceApi]}>
-        Showing {apiState.source === "api" ? "API response" : "local fallback"}.
+        Showing {apiState.source === "api" ? "refreshed calculation" : "on-device calculation"}.
       </Text>
       {apiState.error ? <Text style={styles.error}>{apiState.error}</Text> : null}
       {learningStatus ? <Text style={styles.learningStatus}>{learningStatus}</Text> : null}

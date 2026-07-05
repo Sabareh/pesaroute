@@ -18,7 +18,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     title: `Simulate ${product.name} | PesaRoute`,
     description: `Educational simulation for ${product.name}${
       product.provider?.name ? ` from ${product.provider.name}` : ""
-    }. See the latest source-linked rate, freshness, and what to verify before investing.`,
+    }. See the latest referenced rate, review status, and what to verify before investing.`,
     alternates: { canonical: `/simulate/${product.slug}` }
   };
 }
