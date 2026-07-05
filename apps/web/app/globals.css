@@ -46,31 +46,34 @@
 :root {
   color-scheme: light;
 
-  /* ---- Canonical MaliPrime Liquid tokens (single source of truth) ----
-     Primary is PesaRoute blue (#2457FF); success/positive is a distinct
-     emerald so "up/good" stays green while brand actions read blue. */
-  --c-page: 247 248 251; /* #F7F8FB app background behind all panels */
+  /* ---- Canonical "MaliPrime Kenya" tokens (single source of truth) ----
+     Primary is Kenya Green (#0C8A57) on warm paper white; charcoal-black
+     carries authority; red is strictly risk/destructive; gold is capped to
+     Premium/Verified. See docs/pesaroute-kenyan-design-direction.md. */
+  --c-page: 248 247 242; /* #F8F7F2 warm paper background behind all panels */
   --c-surface: 255 255 255; /* #FFFFFF cards, panels, navbar, inputs */
-  --c-surfaceSubtle: 241 244 249; /* #F1F4F9 insets, hover fills, tracks */
-  --c-surfaceMuted: 238 242 246; /* #EEF2F6 quietest surface / disabled */
+  --c-surfaceSubtle: 241 244 242; /* #F1F4F2 insets, hover fills, tracks */
+  --c-surfaceMuted: 234 239 234; /* #EAEFEA quietest surface / disabled */
   --c-ink: 11 18 32; /* #0B1220 primary text, headings, icons */
-  --c-ink2: 91 100 114; /* #5B6472 secondary / body copy */
-  --c-ink3: 122 132 147; /* #7A8493 tertiary, captions, eyebrows */
-  --c-primary: 36 87 255; /* #2457FF CTA fills (white text), links, active */
-  --c-primaryStrong: 29 70 204; /* #1D46CC hover / pressed CTA */
-  --c-accent: 36 87 255; /* rings, focus, selection - follows primary */
-  --c-emerald: 15 163 107; /* #0FA36B success / positive (green, text-safe) */
-  --c-greenSoft: 231 247 239; /* #E7F7EF success / positive tint background */
-  --c-warning: 245 158 11; /* #F59E0B caution, medium-risk */
+  --c-ink2: 77 90 87; /* #4D5A57 secondary / body copy (green-warmed) */
+  --c-ink3: 116 128 124; /* #74807C tertiary, captions, eyebrows */
+  --c-primary: 12 138 87; /* #0C8A57 Kenya Green - CTAs (white text), links, active */
+  --c-primaryStrong: 10 110 70; /* #0A6E46 hover / pressed CTA */
+  --c-accent: 15 163 107; /* #0FA36B bright green - rings, badges, tiles (non-text) */
+  --c-emerald: 12 138 87; /* success/positive = the primary green family */
+  --c-greenSoft: 231 244 236; /* #E7F4EC success / brand tint background */
+  --c-deepGreen: 6 78 59; /* #064E3B forest bands, footer alt surfaces */
+  --c-warning: 161 98 7; /* #A16207 caution, medium-risk (text-safe amber) */
   --c-amberSoft: 254 243 199; /* #FEF3C7 caution tint background */
-  --c-danger: 229 72 77; /* #E5484D errors, destructive, high-risk */
-  --c-dangerSoft: 254 226 226; /* #FEE2E2 error tint background */
+  --c-danger: 193 18 31; /* #C1121F Kenya Red - risk flags, destructive ONLY */
+  --c-dangerSoft: 253 232 232; /* #FDE8E8 error tint background */
+  --c-gold: 196 154 58; /* #C49A3A Premium badge + Verified seal ONLY */
   --c-info: 2 132 199; /* #0284C7 informational accents & secondary links */
   --c-violet: 109 93 251; /* #6D5DFB learning / XP accent */
-  --c-surfaceInk: 11 27 51; /* #0B1B33 navy sidebar, banners, hero panels */
+  --c-surfaceInk: 11 18 32; /* #0B1220 charcoal-black sidebar, banners, hero bands */
 
-  --c-border: #e5eaf0; /* #E5EAF0 hairline dividers */
-  --c-borderStrong: #cbd5e1; /* #CBD5E1 emphasized dividers */
+  --c-border: #e4e7e2; /* #E4E7E2 warm hairline dividers */
+  --c-borderStrong: #c9d0cb; /* #C9D0CB emphasized dividers */
 
   /* ---- Legacy aliases -> canonical (no new colours, just indirection) ---- */
   --c-background: var(--c-page);
@@ -114,26 +117,29 @@
 html.dark {
   color-scheme: dark;
 
-  /* ---- Canonical tokens, dark-tuned for the deep-navy theme ---- */
-  --c-page: 7 17 31; /* #07111F deep PesaRoute navy */
+  /* ---- Canonical tokens, dark-tuned: deep night + green signal ----
+     Green appears as accents/CTAs only - never large fills, never neon. */
+  --c-page: 7 17 31; /* #07111F deep night */
   --c-surface: 13 27 46; /* #0D1B2E */
   --c-surfaceSubtle: 18 35 58; /* #12233A */
   --c-surfaceMuted: 24 43 69; /* #182B45 */
   --c-ink: 248 250 252; /* #F8FAFC */
   --c-ink2: 182 194 210; /* #B6C2D2 */
   --c-ink3: 135 149 168; /* #8795A8 */
-  --c-primary: 79 124 255; /* #4F7CFF visible blue on navy, white text safe */
-  --c-primaryStrong: 58 99 219; /* #3A63DB */
-  --c-accent: 79 124 255; /* follows primary */
-  --c-emerald: 24 199 122; /* #18C77A success on navy */
-  --c-greenSoft: 15 47 37; /* #0F2F25 success tint on navy */
+  --c-primary: 18 164 98; /* #12A462 Kenya Green on night - fills + green text */
+  --c-primaryStrong: 14 138 82; /* #0E8A52 hover / pressed */
+  --c-accent: 24 199 122; /* #18C77A bright signal - rings, badges (non-text) */
+  --c-emerald: 24 199 122; /* #18C77A success accents on night */
+  --c-greenSoft: 15 47 37; /* #0F2F25 success tint on night */
+  --c-deepGreen: 6 78 59; /* #064E3B forest bands (fixed) */
   --c-warning: 251 191 36; /* #FBBF24 */
-  --c-amberSoft: 58 42 10; /* #3A2A0A caution tint on navy */
-  --c-danger: 248 113 113; /* #F87171 */
-  --c-dangerSoft: 58 17 20; /* #3A1114 error tint on navy */
+  --c-amberSoft: 58 42 10; /* #3A2A0A caution tint on night */
+  --c-danger: 248 113 113; /* #F87171 risk/destructive only */
+  --c-dangerSoft: 58 17 20; /* #3A1114 error tint on night */
+  --c-gold: 217 180 92; /* #D9B45C Premium/Verified on night */
   --c-info: 56 189 248; /* #38BDF8 */
   --c-violet: 139 124 255; /* #8B7CFF */
-  --c-surfaceInk: 11 27 51; /* #0B1B33 navy chrome (fixed) */
+  --c-surfaceInk: 11 18 32; /* #0B1220 charcoal chrome (fixed) */
 
   --c-border: #24364f; /* #24364F */
   --c-borderStrong: #38506d; /* #38506D */

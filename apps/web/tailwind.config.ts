@@ -32,6 +32,8 @@ const config: Config = {
         violet: channel("violet"),
         surfaceInk: channel("surfaceInk"),
         surfaceMuted: channel("surfaceMuted"),
+        deepGreen: channel("deepGreen"),
+        gold: channel("gold"),
         emeraldSoft: channel("emeraldSoft"),
         amberSoft: channel("amberSoft"),
         dangerSoft: channel("dangerSoft"),

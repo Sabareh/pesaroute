@@ -17,7 +17,7 @@ export function BrandLockup({
   textClassName?: string;
   fixedLight?: boolean;
 }) {
-  const brand = fixedLight ? "#2457FF" : "rgb(var(--c-primary))";
+  const brand = fixedLight ? "#0C8A57" : "rgb(var(--c-primary))";
   const ink = fixedLight ? "#0B1220" : "rgb(var(--c-textPrimary))";
   return (
     <span className="inline-flex items-center gap-2">

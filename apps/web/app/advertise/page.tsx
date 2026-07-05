@@ -11,12 +11,12 @@ import { ArrowRight, BadgeCheck, Building2, CheckCircle2, ChevronDown, Eye, Land
 // for property advertisers and collects partner enquiries. No live payment/checkout
 // is wired — "Become a partner" leads to an enquiry the team follows up on.
 const FONT = "'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif";
-const ACCENT = "#2457FF"; // --c-primary (PesaRoute blue)
-const NAVY = "#0B1B33"; // --c-surfaceInk
+const ACCENT = "#0C8A57"; // --c-primary (Kenya Green)
+const NAVY = "#0B1220"; // --c-surfaceInk (charcoal chrome)
 const INK = "#0B1220";
-const INK2 = "#5B6472";
-const INK3 = "#7A8493";
-const WARN = "#8D6A2E"; // readable amber (Sponsored tag)
+const INK2 = "#4D5A57";
+const INK3 = "#74807C";
+const WARN = "#A16207"; // readable amber (Sponsored tag)
 
 const NAV_LINKS: Array<[string, string]> = [
   ["Why advertise", "#why"],
@@ -124,8 +124,8 @@ export default function AdvertisePage() {
     });
   }
 
-  const brandBtn = "inline-flex items-center justify-center gap-2 rounded-[10px] bg-[#2457FF] font-bold text-white transition-colors hover:bg-[#1D46CC]";
-  const fieldCls = "mt-1.5 w-full rounded-[10px] border border-[rgba(11,18,32,0.14)] bg-white px-3.5 py-3 text-[15px] outline-none transition-colors focus:border-[#2457FF]";
+  const brandBtn = "inline-flex items-center justify-center gap-2 rounded-[10px] bg-[#0C8A57] font-bold text-white transition-colors hover:bg-[#0A6E46]";
+  const fieldCls = "mt-1.5 w-full rounded-[10px] border border-[rgba(11,18,32,0.14)] bg-white px-3.5 py-3 text-[15px] outline-none transition-colors focus:border-[#0C8A57]";
   const labelCls = "block text-[13px] font-bold";
 
   return (
@@ -139,20 +139,20 @@ export default function AdvertisePage() {
         <div className="mx-auto flex h-16 max-w-[1200px] items-center gap-5 px-5 sm:px-8">
           <Link href="/" className="flex items-center" aria-label="PesaRoute home">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/brand/pesaroute-logo.png?v=3" alt="PesaRoute" className="h-8 w-auto" />
+            <img src="/brand/pesaroute-logo.png?v=4" alt="PesaRoute" className="h-8 w-auto" />
           </Link>
-          <span className="hidden rounded-full border border-[rgba(36,87,255,0.25)] px-2.5 py-1 text-[11px] font-bold uppercase tracking-[0.04em] sm:inline-flex" style={{ color: ACCENT, background: "rgba(36,87,255,0.08)" }}>
+          <span className="hidden rounded-full border border-[rgba(12,138,87,0.25)] px-2.5 py-1 text-[11px] font-bold uppercase tracking-[0.04em] sm:inline-flex" style={{ color: ACCENT, background: "rgba(12,138,87,0.08)" }}>
             For partners
           </span>
           <nav className="ml-2 hidden items-center gap-[22px] lg:flex">
             {NAV_LINKS.map(([label, href]) => (
-              <a key={label} href={href} className="text-[14.5px] font-semibold transition-colors hover:text-[#2457FF]" style={{ color: "#3C4858" }}>
+              <a key={label} href={href} className="text-[14.5px] font-semibold transition-colors hover:text-[#0C8A57]" style={{ color: "#3C4858" }}>
                 {label}
               </a>
             ))}
           </nav>
           <div className="ml-auto flex items-center gap-4">
-            <Link href="/" className="hidden whitespace-nowrap text-[14.5px] font-bold transition-colors hover:text-[#2457FF] sm:inline" style={{ color: INK }}>
+            <Link href="/" className="hidden whitespace-nowrap text-[14.5px] font-bold transition-colors hover:text-[#0C8A57] sm:inline" style={{ color: INK }}>
               For investors
             </Link>
             <a href="#partner" className={`${brandBtn} whitespace-nowrap px-5 py-[11px] text-[14.5px]`}>
@@ -163,10 +163,10 @@ export default function AdvertisePage() {
       </header>
 
       {/* ===================== HERO ===================== */}
-      <section style={{ background: "linear-gradient(180deg,#F5F7FF 0%,#fff 72%)" }}>
+      <section style={{ background: "linear-gradient(180deg,#F5F7F2 0%,#fff 72%)" }}>
         <div className="mx-auto grid max-w-[1200px] items-center gap-10 px-5 pb-[72px] pt-[60px] sm:px-8 lg:grid-cols-[1.05fr_0.95fr] lg:gap-14 lg:pt-[72px]">
           <div>
-            <span className="pr-anim inline-flex items-center gap-2 rounded-full px-3.5 py-[7px] text-[12.5px] font-bold uppercase tracking-[0.04em]" style={{ color: ACCENT, background: "rgba(36,87,255,0.10)" }}>
+            <span className="pr-anim inline-flex items-center gap-2 rounded-full px-3.5 py-[7px] text-[12.5px] font-bold uppercase tracking-[0.04em]" style={{ color: ACCENT, background: "rgba(12,138,87,0.10)" }}>
               Advertise on PesaRoute
             </span>
             <h1 className="pr-anim pr-anim-d1 mt-5 text-[38px] font-extrabold leading-[1.05] tracking-[-0.03em] sm:text-[54px]">
@@ -198,7 +198,7 @@ export default function AdvertisePage() {
 
           {/* sample Sponsored listing card — shows advertisers what buyers see */}
           <div className="pr-anim-card pr-card-hover rounded-[20px] border border-[rgba(11,18,32,0.08)] bg-white p-[18px] shadow-[0_24px_60px_rgba(11,18,32,0.12)]">
-            <div className="relative h-[150px] overflow-hidden rounded-[14px]" style={{ background: "linear-gradient(135deg,#1F3A6B 0%,#2457FF 100%)" }}>
+            <div className="relative h-[150px] overflow-hidden rounded-[14px]" style={{ background: "linear-gradient(135deg,#0B3D2A 0%,#0C8A57 100%)" }}>
               <svg viewBox="0 0 400 150" className="absolute inset-0 h-full w-full opacity-30" fill="none" stroke="#fff" strokeWidth="1.5" aria-hidden>
                 <path d="M0 110 L80 96 L160 118 L240 84 L320 104 L400 74" />
                 <path d="M40 150 L40 40 M120 150 L120 62 M200 150 L200 30 M280 150 L280 70 M360 150 L360 46" opacity="0.5" />
@@ -257,7 +257,7 @@ export default function AdvertisePage() {
         <div className="pr-reveal mt-[46px] grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {WHY.map(({ Icon, title, body }) => (
             <div key={title} className="pr-card-hover rounded-[18px] border border-[rgba(11,18,32,0.1)] bg-white p-[26px]">
-              <span className="flex h-12 w-12 items-center justify-center rounded-[13px]" style={{ background: "rgba(36,87,255,0.10)", color: ACCENT }}>
+              <span className="flex h-12 w-12 items-center justify-center rounded-[13px]" style={{ background: "rgba(12,138,87,0.10)", color: ACCENT }}>
                 <Icon className="h-6 w-6" aria-hidden />
               </span>
               <h3 className="mt-[18px] text-[17px] font-bold">{title}</h3>
@@ -268,7 +268,7 @@ export default function AdvertisePage() {
       </section>
 
       {/* ===================== HOW IT WORKS + PLACEMENT CARD ===================== */}
-      <section id="how" className="scroll-mt-16 border-t border-[rgba(17,17,15,0.07)]" style={{ background: "#F5F7FF" }}>
+      <section id="how" className="scroll-mt-16 border-t border-[rgba(17,17,15,0.07)]" style={{ background: "#F5F7F2" }}>
         <div className="mx-auto grid max-w-[1200px] gap-12 px-5 py-[84px] sm:px-8 lg:grid-cols-[1.15fr_0.85fr] lg:gap-16">
           <div>
             <p className="text-[12.5px] font-bold uppercase tracking-[0.1em]" style={{ color: ACCENT }}>How it works</p>
@@ -276,7 +276,7 @@ export default function AdvertisePage() {
             <div className="pr-reveal mt-9 flex flex-col gap-5">
               {STEPS.map(([num, title, body]) => (
                 <div key={num} className="flex gap-4">
-                  <span className="flex h-9 w-9 flex-none items-center justify-center rounded-full text-[14px] font-extrabold" style={{ color: ACCENT, background: "rgba(36,87,255,0.10)" }}>
+                  <span className="flex h-9 w-9 flex-none items-center justify-center rounded-full text-[14px] font-extrabold" style={{ color: ACCENT, background: "rgba(12,138,87,0.10)" }}>
                     {Number(num)}
                   </span>
                   <div>
@@ -318,7 +318,7 @@ export default function AdvertisePage() {
                   <span className="text-[14px] font-semibold" style={{ color: INK3 }}> /mo</span>
                 </p>
               </div>
-              <span className="rounded-full px-2.5 py-1 text-[11.5px] font-bold" style={{ color: ACCENT, background: "rgba(36,87,255,0.10)" }}>
+              <span className="rounded-full px-2.5 py-1 text-[11.5px] font-bold" style={{ color: ACCENT, background: "rgba(12,138,87,0.10)" }}>
                 {selected.length} {selected.length === 1 ? "placement" : "placements"}
               </span>
             </div>
@@ -370,7 +370,7 @@ export default function AdvertisePage() {
         <div className="pr-reveal mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {WHO.map(({ Icon, title, body }) => (
             <div key={title} className="pr-card-hover rounded-[18px] border border-[rgba(11,18,32,0.1)] bg-white p-6">
-              <span className="flex h-11 w-11 items-center justify-center rounded-[12px]" style={{ background: "rgba(36,87,255,0.10)", color: ACCENT }}>
+              <span className="flex h-11 w-11 items-center justify-center rounded-[12px]" style={{ background: "rgba(12,138,87,0.10)", color: ACCENT }}>
                 <Icon className="h-[22px] w-[22px]" aria-hidden />
               </span>
               <h3 className="mt-4 text-[16.5px] font-bold">{title}</h3>
@@ -381,7 +381,7 @@ export default function AdvertisePage() {
       </section>
 
       {/* ===================== FAQ ===================== */}
-      <section id="faq" className="scroll-mt-16 border-t border-[rgba(17,17,15,0.07)]" style={{ background: "#F5F7FF" }}>
+      <section id="faq" className="scroll-mt-16 border-t border-[rgba(17,17,15,0.07)]" style={{ background: "#F5F7F2" }}>
         <div className="mx-auto max-w-[820px] px-5 py-[84px] sm:px-8">
           <div className="pr-reveal text-center">
             <p className="text-[12.5px] font-bold uppercase tracking-[0.1em]" style={{ color: ACCENT }}>FAQ</p>
@@ -439,7 +439,7 @@ export default function AdvertisePage() {
           <div className="pr-reveal rounded-[20px] border border-[rgba(11,18,32,0.1)] bg-white p-6 shadow-[0_16px_40px_rgba(11,18,32,0.08)] sm:p-8">
             {submitted ? (
               <div className="flex min-h-[420px] flex-col items-center justify-center text-center">
-                <span className="flex h-14 w-14 items-center justify-center rounded-full" style={{ background: "rgba(36,87,255,0.12)", color: ACCENT }}>
+                <span className="flex h-14 w-14 items-center justify-center rounded-full" style={{ background: "rgba(12,138,87,0.12)", color: ACCENT }}>
                   <CheckCircle2 className="h-8 w-8" aria-hidden />
                 </span>
                 <h3 className="mt-5 text-[22px] font-extrabold tracking-[-0.02em]">Thanks, {form.contact || "partner"}!</h3>

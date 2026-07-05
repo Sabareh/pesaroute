@@ -737,8 +737,8 @@ export default function App() {
   );
 }
 
-// Bright blue accent used on the always-navy drawer (reads well in both themes).
-const NAV_ACCENT = "#5B8CFF";
+// Bright Kenya-green accent used on the always-charcoal drawer (reads well in both themes).
+const NAV_ACCENT = "#18C77A";
 
 // The shell styles depend on the active palette; cache one StyleSheet per scheme
 // so switching screens does not rebuild them.
@@ -848,10 +848,10 @@ function makeStyles(t: Theme) {
       paddingHorizontal: 16,
       paddingTop: 18
     },
-    drawerAvatar: { alignItems: "center", backgroundColor: "rgba(79,124,255,0.20)", borderRadius: 999, height: 44, justifyContent: "center", width: 44 },
+    drawerAvatar: { alignItems: "center", backgroundColor: "rgba(24,199,122,0.18)", borderRadius: 999, height: 44, justifyContent: "center", width: 44 },
     drawerAvatarText: { color: NAV_ACCENT, fontSize: 16, fontWeight: "800" },
     drawerName: { color: "#EDF1F8", fontSize: 16, fontWeight: "700" },
-    drawerBadge: { alignSelf: "flex-start", backgroundColor: "rgba(79,124,255,0.20)", borderRadius: 999, marginTop: 4, paddingHorizontal: 8, paddingVertical: 2 },
+    drawerBadge: { alignSelf: "flex-start", backgroundColor: "rgba(24,199,122,0.18)", borderRadius: 999, marginTop: 4, paddingHorizontal: 8, paddingVertical: 2 },
     drawerBadgeText: { color: NAV_ACCENT, fontSize: 10, fontWeight: "800", textTransform: "uppercase" },
     drawerGuest: { color: "rgba(237,241,248,0.5)", fontSize: 12, marginTop: 3 },
     drawerScrollView: { flex: 1 },
@@ -868,7 +868,7 @@ function makeStyles(t: Theme) {
       paddingHorizontal: 12,
       paddingVertical: 12
     },
-    drawerItemActive: { backgroundColor: "rgba(79,124,255,0.18)", borderLeftColor: NAV_ACCENT },
+    drawerItemActive: { backgroundColor: "rgba(24,199,122,0.16)", borderLeftColor: NAV_ACCENT },
     drawerItemText: { color: "rgba(237,241,248,0.66)", fontSize: 14, fontWeight: "500" },
     drawerItemTextActive: { color: NAV_ACCENT, fontWeight: "700" },
     drawerSignOut: {

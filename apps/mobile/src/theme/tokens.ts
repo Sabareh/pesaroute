@@ -1,10 +1,11 @@
-// PesaRoute mobile design tokens — "MaliPrime Liquid" (light + dark).
+// PesaRoute mobile design tokens — "MaliPrime Kenya" (light + dark).
 //
 // These mirror the web canonical tokens in apps/web/app/globals.css so both
-// platforms speak one visual language. Primary is PesaRoute blue; `emerald` is
-// the distinct success/positive green (kept separate so "up/good" reads green
-// while brand actions read blue). Never hardcode colours in screens — read them
-// from useTheme() so light/dark both work.
+// platforms speak one visual language. Primary is Kenya Green (#0C8A57 light /
+// #12A462 dark) on warm paper neutrals; danger is Kenya Red (risk/destructive
+// ONLY); success shares the green family. Never hardcode colours in screens —
+// read them from useTheme() so light/dark both work.
+// Direction: docs/pesaroute-kenyan-design-direction.md.
 //
 // Note on readability: `amber` and `danger` are tuned to stay legible as text.
 // The brief's bright amber (#F59E0B) is unreadable as body text on white, so the
@@ -44,26 +45,26 @@ export type ColorTokens = {
 };
 
 export const lightColors: ColorTokens = {
-  page: "#F7F8FB",
+  page: "#F8F7F2",
   surface: "#FFFFFF",
-  surfaceAlt: "#F1F4F9",
-  surfaceMuted: "#EEF2F6",
+  surfaceAlt: "#F1F4F2",
+  surfaceMuted: "#EAEFEA",
   textPrimary: "#0B1220",
-  textSecondary: "#5B6472",
-  textTertiary: "#7A8493",
-  border: "#E5EAF0",
-  borderStrong: "#CBD5E1",
-  primary: "#2457FF",
-  primaryPressed: "#1D46CC",
+  textSecondary: "#4D5A57",
+  textTertiary: "#74807C",
+  border: "#E4E7E2",
+  borderStrong: "#C9D0CB",
+  primary: "#0C8A57",
+  primaryPressed: "#0A6E46",
   onPrimary: "#FFFFFF",
-  navy: "#0B1B33",
+  navy: "#0B1220",
   onNavy: "#EDF1F8",
-  emerald: "#0FA36B",
-  emeraldSoft: "#E7F7EF",
-  amber: "#B4791C",
+  emerald: "#0C8A57",
+  emeraldSoft: "#E7F4EC",
+  amber: "#A16207",
   amberSoft: "#FEF3C7",
-  danger: "#E5484D",
-  dangerSoft: "#FEE2E2",
+  danger: "#C1121F",
+  dangerSoft: "#FDE8E8",
   purple: "#6D5DFB",
   info: "#0284C7",
   overlay: "rgba(11,18,32,0.45)",
@@ -80,10 +81,10 @@ export const darkColors: ColorTokens = {
   textTertiary: "#8795A8",
   border: "#24364F",
   borderStrong: "#38506D",
-  primary: "#4F7CFF",
-  primaryPressed: "#3A63DB",
+  primary: "#12A462",
+  primaryPressed: "#0E8A52",
   onPrimary: "#FFFFFF",
-  navy: "#0B1B33",
+  navy: "#0B1220",
   onNavy: "#EDF1F8",
   emerald: "#18C77A",
   emeraldSoft: "#0F2F25",

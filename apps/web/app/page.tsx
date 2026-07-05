@@ -13,12 +13,12 @@ import { SignInModal } from "./learn/ui";
 // "hybrid" decision: the app's brand tokens for colour, Manrope for type.
 const FONT =
   "'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif";
-const ACCENT = "#2457FF"; // --c-primary (PesaRoute blue)
-const NAVY = "#0B1B33"; // --c-surfaceInk (the one dark, reused for band + footer)
+const ACCENT = "#0C8A57"; // --c-primary (Kenya Green)
+const NAVY = "#0B1220"; // --c-surfaceInk (charcoal chrome, reused for band + footer)
 const INK = "#0B1220"; // --c-ink
-const INK2 = "#5B6472"; // --c-ink2
-const INK3 = "#7A8493"; // --c-ink3
-const WARN = "#8D6A2E"; // --c-warning (readable amber text)
+const INK2 = "#4D5A57"; // --c-ink2
+const INK3 = "#74807C"; // --c-ink3
+const WARN = "#A16207"; // --c-warning (readable amber text)
 const INFO = "#0284C7"; // --c-info
 
 const NAV_LINKS: Array<[string, string, boolean]> = [
@@ -117,7 +117,7 @@ export default function HomePage() {
   }, []);
 
   const brandBtn =
-    "inline-flex items-center justify-center gap-2 rounded-[10px] bg-[#2457FF] font-bold text-white transition-colors hover:bg-[#1D46CC]";
+    "inline-flex items-center justify-center gap-2 rounded-[10px] bg-[#0C8A57] font-bold text-white transition-colors hover:bg-[#0A6E46]";
 
   return (
     <div className="min-h-screen bg-white" style={{ fontFamily: FONT, color: INK }}>
@@ -135,14 +135,14 @@ export default function HomePage() {
         <div className="mx-auto flex h-16 max-w-[1200px] items-center gap-5 px-5 sm:px-8">
           <Link href="/" className="flex items-center" aria-label="PesaRoute home">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/brand/pesaroute-logo.png?v=3" alt="PesaRoute" className="h-8 w-auto" />
+            <img src="/brand/pesaroute-logo.png?v=4" alt="PesaRoute" className="h-8 w-auto" />
           </Link>
           <nav className="ml-4 hidden items-center gap-[26px] lg:flex">
             {NAV_LINKS.map(([label, href, caret]) => (
               <Link
                 key={label}
                 href={href}
-                className="inline-flex items-center gap-1 text-[14.5px] font-semibold transition-colors hover:text-[#2457FF]"
+                className="inline-flex items-center gap-1 text-[14.5px] font-semibold transition-colors hover:text-[#0C8A57]"
                 style={{ color: "#3C4858" }}
               >
                 {label}
@@ -160,7 +160,7 @@ export default function HomePage() {
                 <button
                   type="button"
                   onClick={() => setSignInOpen(true)}
-                  className="whitespace-nowrap text-[14.5px] font-bold transition-colors hover:text-[#2457FF]"
+                  className="whitespace-nowrap text-[14.5px] font-bold transition-colors hover:text-[#0C8A57]"
                   style={{ color: INK }}
                 >
                   Log in
@@ -175,12 +175,12 @@ export default function HomePage() {
       </header>
 
       {/* ===================== HERO ===================== */}
-      <section style={{ background: "linear-gradient(180deg,#F6F8F6 0%,#fff 70%)" }}>
+      <section style={{ background: "linear-gradient(180deg,#F8F7F2 0%,#fff 70%)" }}>
         <div className="mx-auto grid max-w-[1200px] items-center gap-10 px-5 pb-20 pt-[60px] sm:px-8 lg:grid-cols-2 lg:gap-14 lg:pt-[72px]">
           <div>
             <span
               className="pr-anim inline-flex items-center gap-2 rounded-full px-3.5 py-[7px] text-[12.5px] font-bold uppercase tracking-[0.04em]"
-              style={{ color: ACCENT, background: "rgba(26,107,69,0.10)" }}
+              style={{ color: ACCENT, background: "rgba(12,138,87,0.10)" }}
             >
               Kenya-first investing, risk-free
             </span>
@@ -237,7 +237,7 @@ export default function HomePage() {
               </div>
               <span
                 className="inline-flex items-center gap-1.5 rounded-full px-[11px] py-[5px] text-[12px] font-bold"
-                style={{ color: ACCENT, background: "rgba(26,107,69,0.10)" }}
+                style={{ color: ACCENT, background: "rgba(12,138,87,0.10)" }}
               >
                 <span className="pr-pulse h-[7px] w-[7px] rounded-full" style={{ background: ACCENT }} />
                 Live
@@ -314,7 +314,7 @@ export default function HomePage() {
           className="pointer-events-none absolute inset-0 h-full w-full object-cover object-bottom opacity-80"
         />
         {/* scrim darkens the left (copy) and stays clear on the right (skyline) */}
-        <div className="pointer-events-none absolute inset-0" style={{ background: "linear-gradient(90deg, rgba(16,24,43,0.78) 0%, rgba(16,24,43,0.5) 38%, rgba(16,24,43,0.08) 68%, rgba(16,24,43,0) 100%)" }} aria-hidden />
+        <div className="pointer-events-none absolute inset-0" style={{ background: "linear-gradient(90deg, rgba(11,18,32,0.78) 0%, rgba(11,18,32,0.5) 38%, rgba(11,18,32,0.08) 68%, rgba(11,18,32,0) 100%)" }} aria-hidden />
         <div className="pr-reveal relative mx-auto max-w-[1200px] px-5 py-[76px] sm:px-8">
           <div className="max-w-[600px] text-left">
             <p className="text-[12.5px] font-bold uppercase tracking-[0.16em] text-white/50">Practice today · Invest tomorrow</p>
@@ -345,7 +345,7 @@ export default function HomePage() {
         <div className="pr-reveal mt-[46px] grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {PILLARS.map(({ Icon, title, body }) => (
             <div key={title} className="pr-card-hover rounded-[18px] border border-[rgba(17,17,15,0.1)] bg-white p-[26px]">
-              <span className="flex h-12 w-12 items-center justify-center rounded-[13px]" style={{ background: "rgba(26,107,69,0.10)", color: ACCENT }}>
+              <span className="flex h-12 w-12 items-center justify-center rounded-[13px]" style={{ background: "rgba(12,138,87,0.10)", color: ACCENT }}>
                 <Icon className="h-6 w-6" aria-hidden />
               </span>
               <h3 className="mt-[18px] text-[17px] font-bold">{title}</h3>
@@ -358,7 +358,7 @@ export default function HomePage() {
       </section>
 
       {/* ===================== HOW IT WORKS ===================== */}
-      <section className="border-t border-[rgba(17,17,15,0.07)]" style={{ background: "#F6F8F6" }}>
+      <section className="border-t border-[rgba(17,17,15,0.07)]" style={{ background: "#F8F7F2" }}>
         <div className="mx-auto max-w-[1200px] px-5 py-[84px] sm:px-8">
           <div className="flex flex-wrap items-end justify-between gap-6">
             <div>
@@ -415,7 +415,7 @@ export default function HomePage() {
                   style={
                     m.badgeTone === "clay"
                       ? { color: WARN, background: "rgba(141,106,46,0.12)" }
-                      : { color: ACCENT, background: "rgba(26,107,69,0.10)" }
+                      : { color: ACCENT, background: "rgba(12,138,87,0.10)" }
                   }
                 >
                   {m.badge}
