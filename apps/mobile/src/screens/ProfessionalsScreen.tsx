@@ -526,7 +526,7 @@ export function ProfessionalsScreen({
                         {request.responses[0].next_steps ? <Text style={styles.meta}>{request.responses[0].next_steps}</Text> : null}
                       </View>
                     ) : (
-                      <Text style={styles.meta}>Response placeholder: awaiting professional reply.</Text>
+                      <Text style={styles.meta}>Professional response will appear here when one is sent.</Text>
                     )}
                     {request.offers?.length ? (
                       <View style={styles.responseBox}>
@@ -537,7 +537,7 @@ export function ProfessionalsScreen({
                             <Text style={styles.meta}>
                               {offer.estimated_duration}. Status: {offer.status}. {offer.available_slots_text}
                             </Text>
-                            <Text style={styles.meta}>Educational/professional review only. No guaranteed returns.</Text>
+                            <Text style={styles.meta}>Educational/professional review only. No promised returns.</Text>
                             {offer.status === "pending" ? (
                               <Pressable
                                 accessibilityRole="button"

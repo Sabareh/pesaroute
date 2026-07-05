@@ -175,7 +175,7 @@ export function JournalScreen({
 
       <Text style={styles.listTitle}>Entries</Text>
       {entries.length === 0 ? (
-        <Text style={styles.empty}>No journal entries yet.</Text>
+        <Text style={styles.empty}>Nothing here yet. Your first decision deserves a record — even a KES 5,000 one.</Text>
       ) : (
         <View style={styles.entries}>
           {entries.map((entry) => (

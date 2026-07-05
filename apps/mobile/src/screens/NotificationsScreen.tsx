@@ -71,14 +71,16 @@ export function NotificationsScreen({
     <View>
       <Text style={mt.title}>Notifications</Text>
       <Text style={mt.subtitle}>
-        {unreadCount} unread. Push notifications are a future placeholder; beta uses in-app notices first.
+        {unreadCount} unread. We keep this quiet until something needs your attention.
       </Text>
       <Pressable accessibilityRole="button" disabled={loading} onPress={loadNotifications} style={styles.secondaryButton}>
         <Text style={styles.secondaryText}>{loading ? "Refreshing..." : "Refresh inbox"}</Text>
       </Pressable>
       {error ? <Text style={styles.error}>{error}</Text> : null}
       <View style={styles.list}>
-        {items.length === 0 ? <EmptyState title="No notifications yet" body="Payment, offer, and privacy notices will appear here." /> : null}
+        {items.length === 0 ? (
+          <EmptyState title="All quiet" body="All quiet. We only message when something about your money world changes." />
+        ) : null}
         {items.map((item) => (
           <PremiumCard key={item.id}>
             <View style={styles.row}>

@@ -243,7 +243,7 @@ export function PracticeScreen({
             )}
           </View>
         </View>
-        <Text style={styles.reportNote}>Report an issue: long-press a question (placeholder).</Text>
+        <Text style={styles.reportNote}>Report an issue: long-press a question. This will open beta support in a later build.</Text>
       </View>
     );
   }

@@ -42,7 +42,7 @@ export function BetaSupportScreen({
         {
           category,
           message: message.trim(),
-          screenshot_placeholder: "Screenshot upload placeholder"
+          screenshot_placeholder: "Screenshot upload pending"
         },
         auth
       );
@@ -86,7 +86,7 @@ export function BetaSupportScreen({
           textAlignVertical="top"
           value={message}
         />
-        <Text style={styles.copy}>Screenshot upload is a placeholder for now. Keep sensitive financial details out of feedback.</Text>
+        <Text style={styles.copy}>Coming soon: screenshot upload. For now, describe what happened in the app.</Text>
       </PremiumCard>
 
       {status ? <Text style={styles.status}>{status}</Text> : null}

@@ -158,14 +158,14 @@ export function PrivacySettingsScreen({
       </View>
       <Text style={styles.sectionTitle}>Account Security</Text>
       <View style={styles.card}>
-        <Text style={styles.label}>Security placeholders</Text>
-        <Text style={styles.meta}>Biometric app lock placeholder</Text>
-        <Text style={styles.meta}>Password reset and email verification placeholder</Text>
+        <Text style={styles.label}>Security roadmap</Text>
+        <Text style={styles.meta}>Coming soon: biometric app lock.</Text>
+        <Text style={styles.meta}>Coming soon: password reset and email verification.</Text>
       </View>
       <Text style={styles.sectionTitle}>Delete/Export</Text>
       <View style={styles.card}>
         <Text style={styles.label}>Data controls roadmap</Text>
-        <Text style={styles.meta}>Delete and export data placeholder</Text>
+        <Text style={styles.meta}>Coming soon: export your data and request deletion from the app.</Text>
       </View>
     </View>
   );

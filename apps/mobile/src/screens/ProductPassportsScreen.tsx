@@ -168,11 +168,11 @@ export function ProductPassportsScreen({
           <Text style={styles.routeHint}>Open Learn to continue with: {learningRoute}</Text>
         </View>
 
-        <View style={styles.placeholderRow}>
-          <Pressable accessibilityRole="button" onPress={() => setNotice("Compare with placeholder saved for Phase 2.")} style={styles.secondaryButton}>
+        <View style={styles.actionRow}>
+          <Pressable accessibilityRole="button" onPress={() => setNotice("Compare flow is coming soon.")} style={styles.secondaryButton}>
             <Text style={styles.secondaryText}>Compare with</Text>
           </Pressable>
-          <Pressable accessibilityRole="button" onPress={() => setNotice("Watchlist placeholder saved locally later.")} style={styles.secondaryButton}>
+          <Pressable accessibilityRole="button" onPress={() => setNotice("Watchlist saving is coming soon.")} style={styles.secondaryButton}>
             <Text style={styles.secondaryText}>Save to watchlist</Text>
           </Pressable>
         </View>
@@ -245,11 +245,13 @@ export function ProductPassportsScreen({
         {results.map((passport) => (
           <ProductPassportCard
             body={passport.description || passport.disclosures || "Educational passport for this route."}
+            freshness={label(passport.freshness_status ?? passport.data_freshness ?? "unknown")}
             key={passport.id}
             liquidity={label(passport.liquidity_level)}
             name={passport.name}
             onPress={() => setSelected(passport)}
             risk={label(passport.risk_level)}
+            source={sourceSummary(passport)}
           />
         ))}
       </View>
@@ -400,7 +402,7 @@ function makeStyles(t: Theme) {
     factLabel: { color: c.textSecondary, fontSize: 11, fontWeight: "900", textTransform: "uppercase" },
     factValue: { color: c.textPrimary, fontSize: 15, fontWeight: "900", marginTop: 4 },
     bullet: { color: c.textSecondary, fontSize: 14, lineHeight: 21, marginTop: 8 },
-    placeholderRow: { gap: 10, marginTop: 12 },
+    actionRow: { gap: 10, marginTop: 12 },
     secondaryButton: {
       alignItems: "center",
       backgroundColor: c.surfaceAlt,

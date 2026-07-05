@@ -970,7 +970,7 @@ export function LandDecisionSafetyScreen({ apiClient, auth, onRequestAuth }: Pro
 
         <View style={s.warnRow}>
           <Ionicons name="warning-outline" size={16} color={AMBER} />
-          <Text style={s.warnText}>Appreciation not guaranteed. Land is illiquid with legal &amp; transfer costs.</Text>
+          <Text style={s.warnText}>Appreciation is not certain. Land is illiquid with legal &amp; transfer costs.</Text>
         </View>
 
         <PrimaryButton disabled={loading} onPress={runComparison}>

@@ -20,7 +20,7 @@ export const portfolioItems = [
 ];
 
 export const scamPhrases = [
-  "guaranteed return",
+  "promised fixed return",
   "20% monthly",
   "recruit people",
   "limited slots",
@@ -74,7 +74,7 @@ export const mockProductPassports = [
     provider: {
       id: 1,
       name: "Generic educational provider",
-      regulator_category: "Educational placeholder",
+      regulator_category: "Educational sample",
       website: "",
       status: "active"
     },

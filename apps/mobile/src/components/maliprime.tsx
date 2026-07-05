@@ -217,22 +217,45 @@ export function SimulatorCard({ meta, title, value }: { meta?: string; title: st
 
 export function ProductPassportCard({
   body,
+  freshness,
   liquidity,
   name,
   onPress,
-  risk
+  risk,
+  source
 }: {
   body: string;
+  freshness?: string;
   liquidity: string;
   name: string;
   onPress?: () => void;
   risk: string;
+  source?: string;
 }) {
   const { s } = useMp();
+  const freshnessLabel = freshness?.trim();
+  const normalizedFreshness = freshnessLabel?.toLowerCase() ?? "";
   return (
     <Pressable accessibilityRole="button" onPress={onPress} style={(state) => [s.card, pressedStyle(state)]}>
       <Text style={s.cardTitle}>{name}</Text>
       <Text numberOfLines={3} style={s.cardBody}>{body}</Text>
+      {source || freshnessLabel ? (
+        <View style={s.sourceRow}>
+          {freshnessLabel ? (
+            <View
+              style={[
+                s.sourceDot,
+                normalizedFreshness.includes("fresh") && s.sourceDotFresh,
+                normalizedFreshness.includes("acceptable") && s.sourceDotAcceptable,
+                normalizedFreshness.includes("stale") && s.sourceDotStale
+              ]}
+            />
+          ) : null}
+          <Text numberOfLines={1} style={s.sourceText}>
+            {freshnessLabel ? `${freshnessLabel} · ` : ""}{source}
+          </Text>
+        </View>
+      ) : null}
       <View style={s.badgeRow}>
         <RiskBadge level={risk} />
         <LiquidityBadge level={liquidity} />
@@ -521,6 +544,33 @@ function makeStyles(t: Theme) {
       fontSize: 14,
       lineHeight: 21,
       marginTop: 8
+    },
+    sourceRow: {
+      alignItems: "center",
+      flexDirection: "row",
+      gap: 7,
+      marginTop: 10
+    },
+    sourceDot: {
+      backgroundColor: c.textTertiary,
+      borderRadius: 4,
+      height: 8,
+      width: 8
+    },
+    sourceDotFresh: {
+      backgroundColor: c.emerald
+    },
+    sourceDotAcceptable: {
+      backgroundColor: c.amber
+    },
+    sourceDotStale: {
+      backgroundColor: c.danger
+    },
+    sourceText: {
+      color: c.textTertiary,
+      flex: 1,
+      fontSize: 12,
+      fontWeight: "700"
     },
     badgeRow: {
       flexDirection: "row",

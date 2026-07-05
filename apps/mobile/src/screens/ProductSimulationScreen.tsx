@@ -825,7 +825,7 @@ export function ProductSimulationScreen({
     return (
       <>
         <PremiumCard tone="success">
-          <Text style={styles.cardLabel}>Estimated value (not guaranteed)</Text>
+          <Text style={styles.cardLabel}>Estimated value (not promised)</Text>
           <Text style={styles.resultValue}>{estimatedValue ? currencyAmount(currency, estimatedValue) : "Not available"}</Text>
           <View style={styles.resultRow}>
             <Text style={styles.resultMetaLabel}>Total contributions</Text>
@@ -922,8 +922,9 @@ export function ProductSimulationScreen({
 
         <PremiumCard tone="alt">
           <Text style={styles.cardLabel}>Next steps</Text>
+          <Text style={styles.estimateStamp}>Educational estimate — verify with provider</Text>
           {actionStatus ? <Text style={styles.statusText}>{actionStatus}</Text> : null}
-          {onSaveJournal ? <SecondaryButton onPress={saveToJournal}>Save to journal</SecondaryButton> : null}
+          {onSaveJournal ? <PrimaryButton onPress={saveToJournal}>Save to journal</PrimaryButton> : null}
           <View style={styles.spacerSm} />
           <SecondaryButton onPress={() => setView("virtual")}>Add to a what-if portfolio</SecondaryButton>
           <View style={styles.spacerSm} />
@@ -954,7 +955,7 @@ export function ProductSimulationScreen({
           <Text style={styles.backText}>← Products</Text>
         </Pressable>
         <Text style={mt.title}>Compare</Text>
-        <Text style={mt.subtitle}>Compare before committing money. We do not pick a winner or a best option.</Text>
+        <Text style={mt.subtitle}>Compare before committing money. We do not rank products or choose for you.</Text>
 
         {loading ? <LoadingState label="Loading comparison..." /> : null}
         {error ? <ErrorState message={error} /> : null}
@@ -1055,7 +1056,7 @@ export function ProductSimulationScreen({
 
             {vpRun ? (
               <PremiumCard tone="success">
-                <Text style={styles.cardLabel}>Estimated portfolio value (not guaranteed)</Text>
+                <Text style={styles.cardLabel}>Estimated portfolio value (not promised)</Text>
                 <Text style={styles.resultValue}>{currencyAmount("KES", vpRun.estimated_value)}</Text>
                 <Text style={styles.cardMeta}>
                   Contributions {currencyAmount("KES", vpRun.total_contributions)} · estimated growth {currencyAmount("KES", vpRun.estimated_growth)}
@@ -1190,6 +1191,7 @@ function makeStyles(t: Theme) {
     resultMetaLabel: { color: c.textSecondary, fontSize: 13 },
     resultMetaValue: { color: c.textPrimary, fontSize: 13, fontWeight: "800" },
     bullet: { color: c.textSecondary, fontSize: 13, lineHeight: 20, marginTop: 4 },
+    estimateStamp: { color: c.textSecondary, fontSize: 12, fontWeight: "800", lineHeight: 18, marginBottom: 10, marginTop: 6 },
     statusText: { color: c.emerald, fontSize: 13, fontWeight: "800", lineHeight: 19, marginBottom: 8 },
     disclaimer: { color: c.textTertiary, fontSize: 12, lineHeight: 18, marginTop: 8 },
     compareGrid: { marginTop: 10 },

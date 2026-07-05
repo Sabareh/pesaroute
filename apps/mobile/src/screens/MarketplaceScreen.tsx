@@ -226,9 +226,23 @@ export function MarketplaceScreen({ apiClient, auth, onRequestAuth }: Props) {
 
   function card(p: MarketplaceProduct) {
     const isSacco = SACCO_TYPES.has(p.product_type);
+    const freshness = String(p.freshness_status ?? "unknown");
+    const sourceLabel = p.source_confidence === "official" ? "Official source" : "Provider-reported source";
     return (
       <PremiumCard key={p.slug}>
         <Text style={mt.sectionTitle}>{p.name}</Text>
+        <View style={s.sourceLine}>
+          <View
+            style={[
+              s.sourceDot,
+              freshness === "fresh" && s.sourceDotFresh,
+              freshness === "stale" && s.sourceDotStale
+            ]}
+          />
+          <Text numberOfLines={1} style={s.sourceText}>
+            Freshness {freshness} · {sourceLabel}{p.current_rate?.snapshot_date ? ` · ${p.current_rate.snapshot_date}` : ""}
+          </Text>
+        </View>
         <Text style={s.muted}>{p.provider_name ?? "Provider not listed"} · {p.currency}</Text>
         <View style={s.row}>
           <TrustBadge tone={p.freshness_status === "stale" ? "danger" : p.freshness_status === "fresh" ? "emerald" : "muted"}>
@@ -260,7 +274,7 @@ export function MarketplaceScreen({ apiClient, auth, onRequestAuth }: Props) {
         <Text style={mt.eyebrow}>Marketplace</Text>
         <Text style={mt.title}>Search. Compare. Simulate. Decide.</Text>
         <Text style={mt.subtitle}>
-          A guided decision layer - never a "best product" ranking. Find products to understand, compare assumptions,
+          A guided decision layer - never a product ranking. Find products to understand, compare assumptions,
           and save your reasoning before you commit money.
         </Text>
         <PrimaryButton onPress={() => setView("list")}>Browse products</PrimaryButton>
@@ -376,7 +390,9 @@ export function MarketplaceScreen({ apiClient, auth, onRequestAuth }: Props) {
     return (
       <View style={s.stack}>
         <Text style={mt.sectionTitle}>Your watchlist</Text>
-        {watchlist.length === 0 ? <EmptyState title="Nothing watched" body="Open a product and add it to your watchlist." /> : null}
+        {watchlist.length === 0 ? (
+          <EmptyState title="Nothing watched" body="Watch a product and we'll tell you when its rate changes." />
+        ) : null}
         {watchlist.map((w) => {
           const p = w.product as MarketplaceProduct;
           return (
@@ -401,7 +417,7 @@ export function MarketplaceScreen({ apiClient, auth, onRequestAuth }: Props) {
     const section = (title: string, rows: string[]) => (
       <PremiumCard>
         <Text style={mt.sectionTitle}>{title}</Text>
-        {rows.length ? rows.map((r, i) => <Text key={i} style={s.body}>- {r}</Text>) : <Text style={s.muted}>Nothing here yet.</Text>}
+        {rows.length ? rows.map((r, i) => <Text key={i} style={s.body}>- {r}</Text>) : <Text style={s.muted}>No items in this section yet.</Text>}
       </PremiumCard>
     );
     return (
@@ -450,6 +466,11 @@ function makeStyles(t: Theme) {
     },
     body: { color: c.textPrimary, fontSize: 14, lineHeight: 21 },
     muted: { color: c.textSecondary, fontSize: 13, lineHeight: 19 },
+    sourceLine: { alignItems: "center", flexDirection: "row", gap: 7, marginTop: 8 },
+    sourceDot: { backgroundColor: c.textTertiary, borderRadius: 4, height: 8, width: 8 },
+    sourceDotFresh: { backgroundColor: c.emerald },
+    sourceDotStale: { backgroundColor: c.danger },
+    sourceText: { color: c.textTertiary, flex: 1, fontSize: 12, fontWeight: "700" },
     warn: { color: c.amber, fontSize: 13, fontWeight: "600" },
     footer: { color: c.textTertiary, fontSize: 12, lineHeight: 18 }
   });

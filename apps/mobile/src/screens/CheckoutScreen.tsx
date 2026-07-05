@@ -187,6 +187,9 @@ export function CheckoutScreen({
       </PremiumCard>
 
       <View style={styles.card}>
+        <Text style={styles.paymentTrust}>
+          M-Pesa STK prompt to your own phone — we never ask for your PIN. Cancel anytime.
+        </Text>
         <Text style={styles.label}>M-Pesa phone number</Text>
         <TextInput
           autoComplete="tel"
@@ -197,7 +200,6 @@ export function CheckoutScreen({
           style={styles.input}
           value={phoneNumber}
         />
-        <Text style={styles.notice}>We never ask for your M-Pesa PIN inside PesaRoute.</Text>
         <Text style={styles.notice}>Only approve the prompt on your phone if the amount is correct.</Text>
       </View>
 
@@ -290,6 +292,7 @@ function makeStyles(t: Theme) {
       paddingHorizontal: 12
     },
     notice: { color: c.textSecondary, fontSize: 12, lineHeight: 18, marginTop: 8 },
+    paymentTrust: { color: c.textSecondary, fontSize: 13, lineHeight: 19, marginBottom: 12 },
     statusCard: {
       backgroundColor: c.surface,
       borderColor: c.border,

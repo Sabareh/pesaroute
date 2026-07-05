@@ -232,7 +232,7 @@ export function SimulatorsScreen({
       />
 
       <DetailedSimulatorCard
-        beginnerMistake="Assuming dividends are guaranteed or ignoring exit rules."
+        beginnerMistake="Assuming dividends are certain or ignoring exit rules."
         liquidity="low"
         nextStep="Read bylaws, share-capital rules, dividend history, and withdrawal timelines."
         risk="moderate"

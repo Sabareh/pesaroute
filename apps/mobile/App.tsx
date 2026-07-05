@@ -60,11 +60,11 @@ type ScreenKey =
 const apiClient = new PesaRouteApiClient();
 
 const primaryTabs: Array<{ key: ScreenKey; label: string; icon: keyof typeof Ionicons.glyphMap }> = [
-  { key: "home", label: "Home", icon: "navigate" },
-  { key: "learn", label: "Learn", icon: "book" },
-  { key: "practice", label: "Practice", icon: "barbell" },
-  { key: "simulators", label: "Simulate", icon: "calculator" },
-  { key: "privacy", label: "Profile", icon: "person-circle" }
+  { key: "home", label: "Home", icon: "home-outline" },
+  { key: "learn", label: "Learn", icon: "book-outline" },
+  { key: "simulators", label: "Simulate", icon: "calculator-outline" },
+  { key: "journal", label: "Journal", icon: "create-outline" },
+  { key: "privacy", label: "Profile", icon: "person-circle-outline" }
 ];
 
 type MoreScreenKey = Exclude<ScreenKey, "home" | "learn" | "practice" | "simulators" | "privacy" | "more" | "auth">;
@@ -120,7 +120,7 @@ const moreDescriptions: Record<MoreScreenKey, string> = {
   marketplace: "Search, compare, and simulate products.",
   passports: "Search public product passports.",
   professionals: "Request scoped professional review.",
-  pricing: "Premium and paid pack placeholders.",
+  pricing: "Premium and paid pack test flows.",
   notifications: "Payment and review updates.",
   support: "Private beta feedback and support.",
   terms: "Service boundaries and privacy notices.",
@@ -399,11 +399,12 @@ function Screen({
           onChooseRoute={onChooseRoute}
           onOpenLearn={() => onNavigateScreen("learn")}
           onOpenScam={onOpenScam}
-          onOpenPractice={() => onNavigateScreen("practice")}
           onOpenSimulate={() => onNavigateScreen("simulators")}
-          onOpenAssessments={() => onNavigateScreen("assessments")}
+          onOpenJournal={() => onNavigateScreen("journal")}
+          onOpenProfessionals={() => onNavigateScreen("professionals")}
           onRefreshCatalog={onRefreshCatalog}
           selectedGoalId={routeProfile.goalId}
+          userName={user?.first_name || user?.username || null}
         />
       );
   }
@@ -703,6 +704,27 @@ function AppShell() {
           {mainContent()}
         </ScrollView>
       </KeyboardAvoidingView>
+      {showTabs ? (
+        <View style={styles.tabBar}>
+          <View style={styles.tabContent}>
+            {primaryTabs.map((item) => {
+              const selected = active === item.key;
+              return (
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityState={{ selected }}
+                  key={item.key}
+                  onPress={() => navigateScreen(item.key)}
+                  style={({ pressed }) => [styles.tab, selected && styles.tabActive, pressed && styles.pressed]}
+                >
+                  <Ionicons name={item.icon} size={20} color={selected ? t.colors.primary : t.colors.textTertiary} />
+                  <Text style={[styles.tabLabel, selected && styles.tabLabelActive]}>{item.label}</Text>
+                </Pressable>
+              );
+            })}
+          </View>
+        </View>
+      ) : null}
       {showTabs && drawerOpen ? (
         <>
           <Animated.View style={[styles.scrim, { opacity: scrimOpacity }]} pointerEvents="auto">
@@ -772,7 +794,7 @@ function makeStyles(t: Theme) {
     headerRight: { alignItems: "flex-end", gap: 2 },
     mode: { color: c.primary, fontSize: 10, fontWeight: "900" },
     headerScreen: { color: c.textSecondary, fontSize: 12, fontWeight: "700", marginTop: 2 },
-    content: { padding: 18, paddingBottom: 118 },
+    content: { padding: 18, paddingBottom: 188 },
     contentEdgeToEdge: { paddingHorizontal: 0 },
     contentNoTabs: { paddingBottom: 32 },
     keyboardWrap: { flex: 1 },
@@ -810,9 +832,9 @@ function makeStyles(t: Theme) {
       minHeight: 54,
       paddingTop: 5
     },
-    tabActive: { borderTopColor: c.textPrimary },
+    tabActive: { borderTopColor: c.primary },
     tabLabel: { color: c.textTertiary, fontSize: 10, fontWeight: "700" },
-    tabLabelActive: { color: c.textPrimary },
+    tabLabelActive: { color: c.primary },
     pressed: { opacity: 0.72 },
     profileTab: { gap: sp.xl },
     moreScreen: { gap: sp.lg },

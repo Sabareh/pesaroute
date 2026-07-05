@@ -50,7 +50,7 @@ export function RouteResultScreen({
       decision: `Explore ${profile.goalLabel} route for ${profile.amountLabel}`,
       amountDisplayMode: "range",
       amountText: profile.amountLabel.replace("I have ", ""),
-      reason: "Saved from route result placeholder."
+      reason: "Saved from the route plan before comparing providers."
     });
     setSaved(true);
   }
