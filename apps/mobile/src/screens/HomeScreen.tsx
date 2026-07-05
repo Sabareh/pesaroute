@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import type { LearningDashboardApiResponse, PesaRouteApiClient } from "../api/client";
 import {
@@ -10,9 +10,9 @@ import {
   PrimaryButton,
   SecondaryButton,
   TrustBadge,
-  maliPrime,
-  maliPrimeText
+  useMaliText
 } from "../components/maliprime";
+import { useTheme, type Theme } from "../theme/ThemeProvider";
 import type { AmountRangeId, AuthCredentials, CatalogState, GoalId } from "../types";
 import { amountRanges, goalChips } from "../utils/routePlanner";
 
@@ -46,6 +46,9 @@ export function HomeScreen({
   const [selectedAmountRangeId, setSelectedAmountRangeId] = useState<AmountRangeId>("5k-20k");
   const [selectedGoal, setSelectedGoal] = useState<GoalId>(selectedGoalId);
   const [dashboard, setDashboard] = useState<LearningDashboardApiResponse | null>(null);
+  const t = useTheme();
+  const styles = useMemo(() => makeStyles(t), [t]);
+  const mt = useMaliText();
 
   const loadDashboard = useCallback(async () => {
     try {
@@ -78,8 +81,8 @@ export function HomeScreen({
           </TrustBadge>
           <TrustBadge tone="emerald">Privacy-first</TrustBadge>
         </View>
-        <Text style={[maliPrimeText.title, styles.heroTitle]}>{dashboard?.greeting ?? "Learn before you invest."}</Text>
-        <Text style={[maliPrimeText.subtitle, styles.heroCopy]}>
+        <Text style={[mt.title, styles.heroTitle]}>{dashboard?.greeting ?? "Learn before you invest."}</Text>
+        <Text style={[mt.subtitle, styles.heroCopy]}>
           Assess, learn, practice, simulate, and review your next money decision.
         </Text>
       </HeroCard>
@@ -199,50 +202,54 @@ export function HomeScreen({
   );
 }
 
-const styles = StyleSheet.create({
-  screen: { gap: 16 },
-  pressed: { opacity: 0.8 },
-  spacer: { height: 12 },
-  heroTopRow: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  heroTitle: { marginTop: 14, fontSize: 26, lineHeight: 32 },
-  heroCopy: { marginTop: 10 },
-  summaryRow: { flexDirection: "row", gap: 10 },
-  summaryCard: {
-    backgroundColor: maliPrime.colors.surface,
-    borderColor: maliPrime.colors.border,
-    borderRadius: maliPrime.radius.lg,
-    borderWidth: 1,
-    flex: 1,
-    padding: 14,
-    ...maliPrime.shadow
-  },
-  summaryValue: { color: maliPrime.colors.textPrimary, fontSize: 22, fontWeight: "900" },
-  summaryLabel: { color: maliPrime.colors.textSecondary, fontSize: 11, fontWeight: "800", marginTop: 4 },
-  learningTopRow: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: 8 },
-  continueTitle: { color: maliPrime.colors.textPrimary, fontSize: 17, fontWeight: "900", lineHeight: 23 },
-  continueMeta: { color: maliPrime.colors.textSecondary, fontSize: 13, lineHeight: 19, marginTop: 4 },
-  ctaRow: { flexDirection: "row", gap: 10, marginTop: 14 },
-  ctaItem: { flex: 1 },
-  anonNote: { color: maliPrime.colors.textTertiary, fontSize: 12, lineHeight: 18, marginTop: 10 },
-  sectionTitle: { color: maliPrime.colors.textPrimary, fontSize: 15, fontWeight: "900" },
-  quickGrid: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
-  quickCard: {
-    backgroundColor: maliPrime.colors.surface,
-    borderColor: maliPrime.colors.border,
-    borderRadius: maliPrime.radius.lg,
-    borderWidth: 1,
-    flexBasis: "47%",
-    flexGrow: 1,
-    padding: 16,
-    ...maliPrime.shadow
-  },
-  quickLabel: { color: maliPrime.colors.textPrimary, fontSize: 15, fontWeight: "900" },
-  quickSub: { color: maliPrime.colors.textSecondary, fontSize: 12, fontWeight: "700", marginTop: 4 },
-  amountGrid: { gap: 10 },
-  chips: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  errorWrap: { gap: 10 },
-  retryButton: { alignItems: "center", backgroundColor: maliPrime.colors.primaryDark, borderRadius: maliPrime.radius.md, paddingVertical: 12 },
-  retryText: { color: maliPrime.colors.surface, fontSize: 13, fontWeight: "900" },
-  promiseTitle: { color: maliPrime.colors.textPrimary, fontSize: 16, fontWeight: "700" },
-  promiseCopy: { color: maliPrime.colors.textSecondary, fontSize: 14, lineHeight: 21, marginTop: 6 }
-});
+function makeStyles(t: Theme) {
+  const c = t.colors;
+  const r = t.radius;
+  return StyleSheet.create({
+    screen: { gap: 16 },
+    pressed: { opacity: 0.8 },
+    spacer: { height: 12 },
+    heroTopRow: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+    heroTitle: { marginTop: 14, fontSize: 26, lineHeight: 32 },
+    heroCopy: { marginTop: 10 },
+    summaryRow: { flexDirection: "row", gap: 10 },
+    summaryCard: {
+      backgroundColor: c.surface,
+      borderColor: c.border,
+      borderRadius: r.lg,
+      borderWidth: 1,
+      flex: 1,
+      padding: 14,
+      ...t.shadow("card")
+    },
+    summaryValue: { color: c.textPrimary, fontSize: 22, fontWeight: "900" },
+    summaryLabel: { color: c.textSecondary, fontSize: 11, fontWeight: "800", marginTop: 4 },
+    learningTopRow: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: 8 },
+    continueTitle: { color: c.textPrimary, fontSize: 17, fontWeight: "900", lineHeight: 23 },
+    continueMeta: { color: c.textSecondary, fontSize: 13, lineHeight: 19, marginTop: 4 },
+    ctaRow: { flexDirection: "row", gap: 10, marginTop: 14 },
+    ctaItem: { flex: 1 },
+    anonNote: { color: c.textTertiary, fontSize: 12, lineHeight: 18, marginTop: 10 },
+    sectionTitle: { color: c.textPrimary, fontSize: 15, fontWeight: "900" },
+    quickGrid: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
+    quickCard: {
+      backgroundColor: c.surface,
+      borderColor: c.border,
+      borderRadius: r.lg,
+      borderWidth: 1,
+      flexBasis: "47%",
+      flexGrow: 1,
+      padding: 16,
+      ...t.shadow("card")
+    },
+    quickLabel: { color: c.textPrimary, fontSize: 15, fontWeight: "900" },
+    quickSub: { color: c.textSecondary, fontSize: 12, fontWeight: "700", marginTop: 4 },
+    amountGrid: { gap: 10 },
+    chips: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+    errorWrap: { gap: 10 },
+    retryButton: { alignItems: "center", backgroundColor: c.primaryPressed, borderRadius: r.md, paddingVertical: 12 },
+    retryText: { color: c.onPrimary, fontSize: 13, fontWeight: "900" },
+    promiseTitle: { color: c.textPrimary, fontSize: 16, fontWeight: "700" },
+    promiseCopy: { color: c.textSecondary, fontSize: 14, lineHeight: 21, marginTop: 6 }
+  });
+}

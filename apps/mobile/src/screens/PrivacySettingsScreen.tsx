@@ -1,8 +1,14 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import type { DataGrantApiResponse, PesaRouteApiClient, UserApiResponse } from "../api/client";
-import { maliPrime, maliPrimeText } from "../components/maliprime";
+import { useTheme, type Theme, type ThemeMode } from "../theme/ThemeProvider";
 import type { AuthCredentials } from "../types";
+
+const THEME_OPTIONS: Array<{ mode: ThemeMode; label: string }> = [
+  { mode: "system", label: "System" },
+  { mode: "light", label: "Light" },
+  { mode: "dark", label: "Dark" }
+];
 
 export function PrivacySettingsScreen({
   apiClient,
@@ -23,6 +29,8 @@ export function PrivacySettingsScreen({
   onOpenAuth: () => void;
   user: UserApiResponse | null;
 }) {
+  const t = useTheme();
+  const styles = useMemo(() => makeStyles(t), [t]);
   const accountLabel = isAuthenticated
     ? `Logged in as ${user?.username ?? "PesaRoute user"}`
     : isAnonymous
@@ -65,8 +73,31 @@ export function PrivacySettingsScreen({
 
   return (
     <View>
-      <Text style={maliPrimeText.title}>Profile & Privacy</Text>
-      <Text style={maliPrimeText.subtitle}>Plan privately. Share only when ready. Keep control of your money and your information.</Text>
+      <Text style={styles.title}>Profile & Privacy</Text>
+      <Text style={styles.subtitle}>Plan privately. Share only when ready. Keep control of your money and your information.</Text>
+
+      <Text style={styles.sectionTitle}>Appearance</Text>
+      <View style={styles.card}>
+        <Text style={styles.label}>Theme</Text>
+        <Text style={styles.meta}>Choose how PesaRoute looks. System follows your device setting.</Text>
+        <View style={styles.segment}>
+          {THEME_OPTIONS.map((option) => {
+            const active = t.mode === option.mode;
+            return (
+              <Pressable
+                key={option.mode}
+                accessibilityRole="button"
+                accessibilityState={{ selected: active }}
+                onPress={() => t.setMode(option.mode)}
+                style={[styles.segmentItem, active && styles.segmentItemActive]}
+              >
+                <Text style={[styles.segmentText, active && styles.segmentTextActive]}>{option.label}</Text>
+              </Pressable>
+            );
+          })}
+        </View>
+      </View>
+
       <Text style={styles.sectionTitle}>Profile/account</Text>
       <View style={styles.card}>
         <Text style={styles.label}>Account status</Text>
@@ -140,53 +171,64 @@ export function PrivacySettingsScreen({
   );
 }
 
-const styles = StyleSheet.create({
-  card: {
-    backgroundColor: maliPrime.colors.surface,
-    borderColor: maliPrime.colors.border,
-    borderRadius: maliPrime.radius.lg,
-    borderWidth: 1,
-    marginTop: 16,
-    padding: 14,
-    ...maliPrime.shadow
-  },
-  label: { color: maliPrime.colors.textPrimary, fontSize: 15, fontWeight: "900" },
-  sectionTitle: { color: maliPrime.colors.textPrimary, fontSize: 17, fontWeight: "900", marginTop: 22 },
-  account: { color: maliPrime.colors.primary, fontSize: 16, fontWeight: "900", marginTop: 6 },
-  meta: { color: maliPrime.colors.textSecondary, fontSize: 13, lineHeight: 19, marginTop: 6 },
-  primaryButton: {
-    alignItems: "center",
-    backgroundColor: maliPrime.colors.primary,
-    borderRadius: maliPrime.radius.md,
-    justifyContent: "center",
-    marginTop: 14,
-    minHeight: 48
-  },
-  primaryText: { color: maliPrime.colors.surface, fontSize: 14, fontWeight: "900" },
-  secondaryButton: {
-    alignItems: "center",
-    backgroundColor: maliPrime.colors.surfaceAlt,
-    borderRadius: maliPrime.radius.md,
-    justifyContent: "center",
-    marginTop: 12,
-    minHeight: 44
-  },
-  secondaryText: { color: maliPrime.colors.primary, fontSize: 13, fontWeight: "900" },
-  error: { color: maliPrime.colors.danger, fontSize: 13, lineHeight: 19, marginTop: 8 },
-  grantRow: {
-    borderTopColor: maliPrime.colors.border,
-    borderTopWidth: 1,
-    marginTop: 12,
-    paddingTop: 12
-  },
-  grantTitle: { color: maliPrime.colors.textPrimary, fontSize: 14, fontWeight: "900" },
-  revokeButton: {
-    alignItems: "center",
-    backgroundColor: "#FDECEC",
-    borderRadius: maliPrime.radius.md,
-    justifyContent: "center",
-    marginTop: 10,
-    minHeight: 42
-  },
-  revokeText: { color: maliPrime.colors.danger, fontSize: 13, fontWeight: "900" },
-});
+function makeStyles(t: Theme) {
+  const c = t.colors;
+  const r = t.radius;
+  return StyleSheet.create({
+    title: { color: c.textPrimary, fontSize: 28, fontWeight: "700", lineHeight: 34 },
+    subtitle: { color: c.textSecondary, fontSize: 15, lineHeight: 22, marginTop: 6 },
+    card: {
+      backgroundColor: c.surface,
+      borderColor: c.border,
+      borderRadius: r.lg,
+      borderWidth: 1,
+      marginTop: 16,
+      padding: 14,
+      ...t.shadow("card")
+    },
+    label: { color: c.textPrimary, fontSize: 15, fontWeight: "900" },
+    sectionTitle: { color: c.textPrimary, fontSize: 17, fontWeight: "900", marginTop: 22 },
+    account: { color: c.primary, fontSize: 16, fontWeight: "900", marginTop: 6 },
+    meta: { color: c.textSecondary, fontSize: 13, lineHeight: 19, marginTop: 6 },
+    segment: { backgroundColor: c.surfaceMuted, borderRadius: r.md, flexDirection: "row", gap: 4, marginTop: 12, padding: 4 },
+    segmentItem: { alignItems: "center", borderRadius: r.sm, flex: 1, justifyContent: "center", paddingVertical: 10 },
+    segmentItemActive: { backgroundColor: c.primary },
+    segmentText: { color: c.textSecondary, fontSize: 13, fontWeight: "800" },
+    segmentTextActive: { color: c.onPrimary },
+    primaryButton: {
+      alignItems: "center",
+      backgroundColor: c.primary,
+      borderRadius: r.md,
+      justifyContent: "center",
+      marginTop: 14,
+      minHeight: 48
+    },
+    primaryText: { color: c.onPrimary, fontSize: 14, fontWeight: "900" },
+    secondaryButton: {
+      alignItems: "center",
+      backgroundColor: c.surfaceAlt,
+      borderRadius: r.md,
+      justifyContent: "center",
+      marginTop: 12,
+      minHeight: 44
+    },
+    secondaryText: { color: c.primary, fontSize: 13, fontWeight: "900" },
+    error: { color: c.danger, fontSize: 13, lineHeight: 19, marginTop: 8 },
+    grantRow: {
+      borderTopColor: c.border,
+      borderTopWidth: 1,
+      marginTop: 12,
+      paddingTop: 12
+    },
+    grantTitle: { color: c.textPrimary, fontSize: 14, fontWeight: "900" },
+    revokeButton: {
+      alignItems: "center",
+      backgroundColor: c.dangerSoft,
+      borderRadius: r.md,
+      justifyContent: "center",
+      marginTop: 10,
+      minHeight: 42
+    },
+    revokeText: { color: c.danger, fontSize: 13, fontWeight: "900" }
+  });
+}

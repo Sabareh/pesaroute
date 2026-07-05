@@ -1,7 +1,7 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import type { ApiStatus, PesaRouteApiClient, UserApiResponse } from "../api/client";
-import { maliPrime } from "../components/maliprime";
+import { useTheme, type Theme } from "../theme/ThemeProvider";
 import type { CatalogState } from "../types";
 
 export function HealthDebugScreen({
@@ -19,6 +19,8 @@ export function HealthDebugScreen({
   onRefreshCatalog: () => Promise<void>;
   user: UserApiResponse | null;
 }) {
+  const t = useTheme();
+  const styles = useMemo(() => makeStyles(t), [t]);
   const [health, setHealth] = useState<ApiStatus | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -82,43 +84,47 @@ export function HealthDebugScreen({
   );
 }
 
-const styles = StyleSheet.create({
-  title: { color: maliPrime.colors.textPrimary, fontSize: 30, fontWeight: "700", lineHeight: 36 },
-  copy: { color: maliPrime.colors.textSecondary, fontSize: 16, lineHeight: 24, marginTop: 10 },
-  card: {
-    backgroundColor: maliPrime.colors.surface,
-    borderColor: maliPrime.colors.border,
-    borderRadius: maliPrime.radius.lg,
-    borderWidth: 1,
-    marginTop: 14,
-    padding: 16,
-    ...maliPrime.shadow
-  },
-  label: { color: maliPrime.colors.textPrimary, fontSize: 15, fontWeight: "700" },
-  value: { color: maliPrime.colors.textPrimary, fontSize: 14, fontWeight: "700", lineHeight: 20, marginTop: 6 },
-  meta: { color: maliPrime.colors.textSecondary, fontSize: 13, lineHeight: 19, marginTop: 6 },
-  success: { color: maliPrime.colors.emerald, fontSize: 13, fontWeight: "700", marginTop: 10 },
-  error: { color: maliPrime.colors.warning, fontSize: 13, lineHeight: 19, marginTop: 8 },
-  primaryButton: {
-    alignItems: "center",
-    backgroundColor: maliPrime.colors.primary,
-    borderRadius: maliPrime.radius.md,
-    flex: 1,
-    justifyContent: "center",
-    marginTop: 12,
-    minHeight: 46,
-    paddingHorizontal: 12
-  },
-  primaryText: { color: maliPrime.colors.surface, fontSize: 13, fontWeight: "700" },
-  secondaryButton: {
-    alignItems: "center",
-    backgroundColor: maliPrime.colors.surfaceAlt,
-    borderRadius: maliPrime.radius.md,
-    flex: 1,
-    justifyContent: "center",
-    marginTop: 12,
-    minHeight: 46,
-    paddingHorizontal: 12
-  },
-  secondaryText: { color: maliPrime.colors.textPrimary, fontSize: 13, fontWeight: "700" }
-});
+function makeStyles(t: Theme) {
+  const c = t.colors;
+  const r = t.radius;
+  return StyleSheet.create({
+    title: { color: c.textPrimary, fontSize: 30, fontWeight: "700", lineHeight: 36 },
+    copy: { color: c.textSecondary, fontSize: 16, lineHeight: 24, marginTop: 10 },
+    card: {
+      backgroundColor: c.surface,
+      borderColor: c.border,
+      borderRadius: r.lg,
+      borderWidth: 1,
+      marginTop: 14,
+      padding: 16,
+      ...t.shadow("card")
+    },
+    label: { color: c.textPrimary, fontSize: 15, fontWeight: "700" },
+    value: { color: c.textPrimary, fontSize: 14, fontWeight: "700", lineHeight: 20, marginTop: 6 },
+    meta: { color: c.textSecondary, fontSize: 13, lineHeight: 19, marginTop: 6 },
+    success: { color: c.emerald, fontSize: 13, fontWeight: "700", marginTop: 10 },
+    error: { color: c.amber, fontSize: 13, lineHeight: 19, marginTop: 8 },
+    primaryButton: {
+      alignItems: "center",
+      backgroundColor: c.primary,
+      borderRadius: r.md,
+      flex: 1,
+      justifyContent: "center",
+      marginTop: 12,
+      minHeight: 46,
+      paddingHorizontal: 12
+    },
+    primaryText: { color: c.onPrimary, fontSize: 13, fontWeight: "700" },
+    secondaryButton: {
+      alignItems: "center",
+      backgroundColor: c.surfaceAlt,
+      borderRadius: r.md,
+      flex: 1,
+      justifyContent: "center",
+      marginTop: 12,
+      minHeight: 46,
+      paddingHorizontal: 12
+    },
+    secondaryText: { color: c.textPrimary, fontSize: 13, fontWeight: "700" }
+  });
+}

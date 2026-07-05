@@ -79,7 +79,7 @@ export default function LearnDashboardPage() {
         />
 
         {/* Top stat pills */}
-        <div className="grid grid-cols-3 gap-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
           <StatPill icon={Star} value={dashboard.total_xp} label="Total XP" tone="accent" />
           <StatPill icon={Flame} value={dashboard.daily_streak?.current_streak_days ?? 0} label="Day streak" tone="amber" />
           <StatPill icon={RotateCcw} value={dashboard.review_count} label="To review" tone="sky" />

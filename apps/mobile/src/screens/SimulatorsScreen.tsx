@@ -1,16 +1,19 @@
 import { useMemo, useState } from "react";
 import { StyleSheet, Text, TextInput, View } from "react-native";
 import type { BillingEntitlementSnapshot, PesaRouteApiClient } from "../api/client";
-import { LiquidityBadge, PremiumCard, PrimaryButton, RiskBadge, SecondaryButton, maliPrime, maliPrimeText } from "../components/maliprime";
+import { LiquidityBadge, PremiumCard, PrimaryButton, RiskBadge, SecondaryButton, useMaliText } from "../components/maliprime";
+import { useTheme, type Theme } from "../theme/ThemeProvider";
 import type { AuthCredentials, JournalEntryDraft } from "../types";
 import { formatKes, formatUsd, parseMoneyInput } from "../utils/format";
 import { simulateGlobalRoute, simulateMMF, simulateSacco, simulateTBill } from "../utils/simulators";
 
 function NumberField({ label, value, onChangeText }: { label: string; value: string; onChangeText: (value: string) => void }) {
+  const t = useTheme();
+  const styles = useMemo(() => makeStyles(t), [t]);
   return (
     <View style={styles.field}>
       <Text style={styles.fieldLabel}>{label}</Text>
-      <TextInput keyboardType="numeric" onChangeText={onChangeText} placeholderTextColor="#7D8794" style={styles.input} value={value} />
+      <TextInput keyboardType="numeric" onChangeText={onChangeText} placeholderTextColor={t.colors.textTertiary} style={styles.input} value={value} />
     </View>
   );
 }
@@ -47,6 +50,8 @@ function DetailedSimulatorCard({
   value: string;
   whatCanGoWrong: string;
 }) {
+  const t = useTheme();
+  const styles = useMemo(() => makeStyles(t), [t]);
   return (
     <PremiumCard>
       <Text style={styles.cardTitle}>{title}</Text>
@@ -82,6 +87,9 @@ export function SimulatorsScreen({
   onSaveJournal?: (entry: JournalEntryDraft) => void;
   onOpenPricing: () => void;
 }) {
+  const t = useTheme();
+  const styles = useMemo(() => makeStyles(t), [t]);
+  const mt = useMaliText();
   const [amount, setAmount] = useState("50000");
   const [months, setMonths] = useState("12");
   const [rate, setRate] = useState("12");
@@ -167,8 +175,8 @@ export function SimulatorsScreen({
 
   return (
     <View style={styles.screen}>
-      <Text style={maliPrimeText.title}>Simulators</Text>
-      <Text style={maliPrimeText.subtitle}>Local calculations run offline so you can compare scenarios before making a decision.</Text>
+      <Text style={mt.title}>Simulators</Text>
+      <Text style={mt.subtitle}>Local calculations run offline so you can compare scenarios before making a decision.</Text>
       {learningLessonContext ? (
         <PremiumCard tone="alt">
           <Text style={styles.contextLabel}>Learning practice</Text>
@@ -251,35 +259,39 @@ export function SimulatorsScreen({
   );
 }
 
-const styles = StyleSheet.create({
-  screen: { gap: 14 },
-  contextLabel: { color: maliPrime.colors.textTertiary, fontSize: 11, fontWeight: "900", textTransform: "uppercase" },
-  contextTitle: { color: maliPrime.colors.textPrimary, fontSize: 17, fontWeight: "900", lineHeight: 23, marginTop: 8 },
-  contextCopy: { color: maliPrime.colors.textSecondary, fontSize: 13, lineHeight: 19, marginTop: 5 },
-  lockTitle: { color: "#A86500", fontSize: 14, fontWeight: "900" },
-  lockCopy: { color: "#7A5B22", fontSize: 13, lineHeight: 19, marginTop: 5 },
-  cardAction: { marginTop: 12 },
-  form: { gap: 10 },
-  field: { gap: 6 },
-  fieldLabel: { color: maliPrime.colors.textSecondary, fontSize: 12, fontWeight: "900", textTransform: "uppercase" },
-  input: {
-    backgroundColor: maliPrime.colors.surface,
-    borderColor: maliPrime.colors.border,
-    borderRadius: maliPrime.radius.md,
-    borderWidth: 1,
-    color: maliPrime.colors.textPrimary,
-    fontSize: 18,
-    fontWeight: "900",
-    minHeight: 50,
-    paddingHorizontal: 14
-  },
-  source: { color: maliPrime.colors.textSecondary, fontSize: 12, fontWeight: "900", textTransform: "uppercase" },
-  sourceApi: { color: maliPrime.colors.primary },
-  error: { color: maliPrime.colors.danger, fontSize: 13, lineHeight: 19 },
-  learningStatus: { color: maliPrime.colors.textSecondary, fontSize: 13, fontWeight: "700", lineHeight: 19 },
-  cardTitle: { color: maliPrime.colors.textPrimary, fontSize: 16, fontWeight: "900" },
-  cardValue: { color: maliPrime.colors.primary, fontSize: 17, fontWeight: "900", lineHeight: 24, marginTop: 8 },
-  badgeRow: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 12 },
-  detailLabel: { color: maliPrime.colors.textPrimary, fontSize: 12, fontWeight: "900", marginTop: 12, textTransform: "uppercase" },
-  detailCopy: { color: maliPrime.colors.textSecondary, fontSize: 13, lineHeight: 19, marginTop: 4 }
-});
+function makeStyles(t: Theme) {
+  const c = t.colors;
+  const r = t.radius;
+  return StyleSheet.create({
+    screen: { gap: 14 },
+    contextLabel: { color: c.textTertiary, fontSize: 11, fontWeight: "900", textTransform: "uppercase" },
+    contextTitle: { color: c.textPrimary, fontSize: 17, fontWeight: "900", lineHeight: 23, marginTop: 8 },
+    contextCopy: { color: c.textSecondary, fontSize: 13, lineHeight: 19, marginTop: 5 },
+    lockTitle: { color: c.amber, fontSize: 14, fontWeight: "900" },
+    lockCopy: { color: c.amber, fontSize: 13, lineHeight: 19, marginTop: 5 },
+    cardAction: { marginTop: 12 },
+    form: { gap: 10 },
+    field: { gap: 6 },
+    fieldLabel: { color: c.textSecondary, fontSize: 12, fontWeight: "900", textTransform: "uppercase" },
+    input: {
+      backgroundColor: c.surface,
+      borderColor: c.border,
+      borderRadius: r.md,
+      borderWidth: 1,
+      color: c.textPrimary,
+      fontSize: 18,
+      fontWeight: "900",
+      minHeight: 50,
+      paddingHorizontal: 14
+    },
+    source: { color: c.textSecondary, fontSize: 12, fontWeight: "900", textTransform: "uppercase" },
+    sourceApi: { color: c.primary },
+    error: { color: c.danger, fontSize: 13, lineHeight: 19 },
+    learningStatus: { color: c.textSecondary, fontSize: 13, fontWeight: "700", lineHeight: 19 },
+    cardTitle: { color: c.textPrimary, fontSize: 16, fontWeight: "900" },
+    cardValue: { color: c.primary, fontSize: 17, fontWeight: "900", lineHeight: 24, marginTop: 8 },
+    badgeRow: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 12 },
+    detailLabel: { color: c.textPrimary, fontSize: 12, fontWeight: "900", marginTop: 12, textTransform: "uppercase" },
+    detailCopy: { color: c.textSecondary, fontSize: 13, lineHeight: 19, marginTop: 4 }
+  });
+}

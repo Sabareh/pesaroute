@@ -1,7 +1,8 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import type { BetaFeedbackApiRequest, PesaRouteApiClient } from "../api/client";
-import { PremiumCard, maliPrime, maliPrimeText } from "../components/maliprime";
+import { PremiumCard, useMaliText } from "../components/maliprime";
+import { useTheme, type Theme } from "../theme/ThemeProvider";
 import type { AuthCredentials } from "../types";
 
 const categories: Array<{ label: string; value: BetaFeedbackApiRequest["category"] }> = [
@@ -24,6 +25,9 @@ export function BetaSupportScreen({
   const [status, setStatus] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const t = useTheme();
+  const styles = useMemo(() => makeStyles(t), [t]);
+  const mt = useMaliText();
 
   async function submitFeedback() {
     if (message.trim().length < 5) {
@@ -53,8 +57,8 @@ export function BetaSupportScreen({
 
   return (
     <View>
-      <Text style={maliPrimeText.title}>Support and beta feedback</Text>
-      <Text style={maliPrimeText.subtitle}>
+      <Text style={mt.title}>Support and beta feedback</Text>
+      <Text style={mt.subtitle}>
         Tell us about payment issues, privacy questions, professional review issues, or bugs. Keep the report focused on
         what happened in the app.
       </Text>
@@ -77,7 +81,7 @@ export function BetaSupportScreen({
           multiline
           onChangeText={setMessage}
           placeholder="Send beta feedback"
-          placeholderTextColor={maliPrime.colors.textTertiary}
+          placeholderTextColor={t.colors.textTertiary}
           style={styles.textArea}
           textAlignVertical="top"
           value={message}
@@ -94,42 +98,46 @@ export function BetaSupportScreen({
   );
 }
 
-const styles = StyleSheet.create({
-  cardTitle: { color: maliPrime.colors.textPrimary, fontSize: 16, fontWeight: "700" },
-  copy: { color: maliPrime.colors.textSecondary, fontSize: 13, lineHeight: 19, marginTop: 10 },
-  pillRow: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 12 },
-  pill: {
-    backgroundColor: maliPrime.colors.surface,
-    borderColor: maliPrime.colors.border,
-    borderRadius: maliPrime.radius.pill,
-    borderWidth: 1,
-    paddingHorizontal: 12,
-    paddingVertical: 10
-  },
-  pillActive: { backgroundColor: maliPrime.colors.primary, borderColor: maliPrime.colors.primary },
-  pillText: { color: maliPrime.colors.textSecondary, fontSize: 13, fontWeight: "700" },
-  pillTextActive: { color: maliPrime.colors.surface },
-  textArea: {
-    backgroundColor: maliPrime.colors.surfaceAlt,
-    borderColor: maliPrime.colors.border,
-    borderRadius: maliPrime.radius.md,
-    borderWidth: 1,
-    color: maliPrime.colors.textPrimary,
-    fontSize: 15,
-    marginTop: 14,
-    minHeight: 130,
-    padding: 14
-  },
-  primaryButton: {
-    alignItems: "center",
-    backgroundColor: maliPrime.colors.primary,
-    borderRadius: maliPrime.radius.md,
-    justifyContent: "center",
-    marginTop: 16,
-    minHeight: 50
-  },
-  primaryText: { color: maliPrime.colors.surface, fontSize: 14, fontWeight: "700" },
-  disabled: { opacity: 0.55 },
-  status: { color: maliPrime.colors.emerald, fontSize: 13, fontWeight: "700", lineHeight: 19, marginTop: 12 },
-  error: { color: maliPrime.colors.danger, fontSize: 13, lineHeight: 19, marginTop: 12 }
-});
+function makeStyles(t: Theme) {
+  const c = t.colors;
+  const r = t.radius;
+  return StyleSheet.create({
+    cardTitle: { color: c.textPrimary, fontSize: 16, fontWeight: "700" },
+    copy: { color: c.textSecondary, fontSize: 13, lineHeight: 19, marginTop: 10 },
+    pillRow: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 12 },
+    pill: {
+      backgroundColor: c.surface,
+      borderColor: c.border,
+      borderRadius: r.pill,
+      borderWidth: 1,
+      paddingHorizontal: 12,
+      paddingVertical: 10
+    },
+    pillActive: { backgroundColor: c.primary, borderColor: c.primary },
+    pillText: { color: c.textSecondary, fontSize: 13, fontWeight: "700" },
+    pillTextActive: { color: c.onPrimary },
+    textArea: {
+      backgroundColor: c.surfaceAlt,
+      borderColor: c.border,
+      borderRadius: r.md,
+      borderWidth: 1,
+      color: c.textPrimary,
+      fontSize: 15,
+      marginTop: 14,
+      minHeight: 130,
+      padding: 14
+    },
+    primaryButton: {
+      alignItems: "center",
+      backgroundColor: c.primary,
+      borderRadius: r.md,
+      justifyContent: "center",
+      marginTop: 16,
+      minHeight: 50
+    },
+    primaryText: { color: c.onPrimary, fontSize: 14, fontWeight: "700" },
+    disabled: { opacity: 0.55 },
+    status: { color: c.emerald, fontSize: 13, fontWeight: "700", lineHeight: 19, marginTop: 12 },
+    error: { color: c.danger, fontSize: 13, lineHeight: 19, marginTop: 12 }
+  });
+}

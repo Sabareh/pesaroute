@@ -1,7 +1,8 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import type { NotificationApiResponse, PesaRouteApiClient } from "../api/client";
-import { EmptyState, PremiumCard, maliPrime, maliPrimeText } from "../components/maliprime";
+import { EmptyState, PremiumCard, useMaliText } from "../components/maliprime";
+import { useTheme, type Theme } from "../theme/ThemeProvider";
 import type { AuthCredentials } from "../types";
 
 function formatDate(value: string) {
@@ -18,6 +19,9 @@ export function NotificationsScreen({
   auth: AuthCredentials | null;
   onRequestAuth: () => void;
 }) {
+  const t = useTheme();
+  const styles = useMemo(() => makeStyles(t), [t]);
+  const mt = useMaliText();
   const [items, setItems] = useState<NotificationApiResponse[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -52,8 +56,8 @@ export function NotificationsScreen({
   if (!auth) {
     return (
       <View>
-        <Text style={maliPrimeText.title}>Notifications</Text>
-        <Text style={maliPrimeText.subtitle}>Create an account to receive payment, review, and privacy notices.</Text>
+        <Text style={mt.title}>Notifications</Text>
+        <Text style={mt.subtitle}>Create an account to receive payment, review, and privacy notices.</Text>
         <Pressable accessibilityRole="button" onPress={onRequestAuth} style={styles.primaryButton}>
           <Text style={styles.primaryText}>Log in or create account</Text>
         </Pressable>
@@ -65,8 +69,8 @@ export function NotificationsScreen({
 
   return (
     <View>
-      <Text style={maliPrimeText.title}>Notifications</Text>
-      <Text style={maliPrimeText.subtitle}>
+      <Text style={mt.title}>Notifications</Text>
+      <Text style={mt.subtitle}>
         {unreadCount} unread. Push notifications are a future placeholder; beta uses in-app notices first.
       </Text>
       <Pressable accessibilityRole="button" disabled={loading} onPress={loadNotifications} style={styles.secondaryButton}>
@@ -95,40 +99,44 @@ export function NotificationsScreen({
   );
 }
 
-const styles = StyleSheet.create({
-  list: { gap: 12, marginTop: 16 },
-  row: { alignItems: "center", flexDirection: "row", gap: 10, justifyContent: "space-between" },
-  title: { color: maliPrime.colors.textPrimary, flex: 1, fontSize: 16, fontWeight: "700" },
-  body: { color: maliPrime.colors.textSecondary, fontSize: 14, lineHeight: 21, marginTop: 8 },
-  meta: { color: maliPrime.colors.textTertiary, fontSize: 12, lineHeight: 18, marginTop: 8 },
-  badge: {
-    backgroundColor: maliPrime.colors.surfaceAlt,
-    borderRadius: maliPrime.radius.pill,
-    color: maliPrime.colors.textPrimary,
-    fontSize: 11,
-    fontWeight: "700",
-    overflow: "hidden",
-    paddingHorizontal: 9,
-    paddingVertical: 5
-  },
-  badgeRead: { backgroundColor: maliPrime.colors.surfaceAlt, color: maliPrime.colors.textSecondary },
-  primaryButton: {
-    alignItems: "center",
-    backgroundColor: maliPrime.colors.primary,
-    borderRadius: maliPrime.radius.md,
-    justifyContent: "center",
-    marginTop: 18,
-    minHeight: 50
-  },
-  primaryText: { color: maliPrime.colors.surface, fontSize: 14, fontWeight: "700" },
-  secondaryButton: {
-    alignItems: "center",
-    backgroundColor: maliPrime.colors.surfaceAlt,
-    borderRadius: maliPrime.radius.md,
-    justifyContent: "center",
-    marginTop: 12,
-    minHeight: 44
-  },
-  secondaryText: { color: maliPrime.colors.textPrimary, fontSize: 13, fontWeight: "700" },
-  error: { color: maliPrime.colors.danger, fontSize: 13, lineHeight: 19, marginTop: 10 }
-});
+function makeStyles(t: Theme) {
+  const c = t.colors;
+  const r = t.radius;
+  return StyleSheet.create({
+    list: { gap: 12, marginTop: 16 },
+    row: { alignItems: "center", flexDirection: "row", gap: 10, justifyContent: "space-between" },
+    title: { color: c.textPrimary, flex: 1, fontSize: 16, fontWeight: "700" },
+    body: { color: c.textSecondary, fontSize: 14, lineHeight: 21, marginTop: 8 },
+    meta: { color: c.textTertiary, fontSize: 12, lineHeight: 18, marginTop: 8 },
+    badge: {
+      backgroundColor: c.surfaceAlt,
+      borderRadius: r.pill,
+      color: c.textPrimary,
+      fontSize: 11,
+      fontWeight: "700",
+      overflow: "hidden",
+      paddingHorizontal: 9,
+      paddingVertical: 5
+    },
+    badgeRead: { backgroundColor: c.surfaceAlt, color: c.textSecondary },
+    primaryButton: {
+      alignItems: "center",
+      backgroundColor: c.primary,
+      borderRadius: r.md,
+      justifyContent: "center",
+      marginTop: 18,
+      minHeight: 50
+    },
+    primaryText: { color: c.onPrimary, fontSize: 14, fontWeight: "700" },
+    secondaryButton: {
+      alignItems: "center",
+      backgroundColor: c.surfaceAlt,
+      borderRadius: r.md,
+      justifyContent: "center",
+      marginTop: 12,
+      minHeight: 44
+    },
+    secondaryText: { color: c.textPrimary, fontSize: 13, fontWeight: "700" },
+    error: { color: c.danger, fontSize: 13, lineHeight: 19, marginTop: 10 }
+  });
+}

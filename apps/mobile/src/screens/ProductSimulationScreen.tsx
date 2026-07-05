@@ -9,9 +9,9 @@ import {
   PrimaryButton,
   SecondaryButton,
   TrustBadge,
-  maliPrime,
-  maliPrimeText
+  useMaliText
 } from "../components/maliprime";
+import { useTheme, type Theme } from "../theme/ThemeProvider";
 import type {
   AuthCredentials,
   InvestmentProduct,
@@ -52,6 +52,8 @@ const REFLECTION_PROMPTS = [
 ];
 
 function Chip({ active, label, onPress }: { active: boolean; label: string; onPress: () => void }) {
+  const t = useTheme();
+  const styles = useMemo(() => makeStyles(t), [t]);
   return (
     <Pressable
       accessibilityRole="button"
@@ -77,6 +79,8 @@ function Field({
   keyboardType?: "numeric" | "default";
   placeholder?: string;
 }) {
+  const t = useTheme();
+  const styles = useMemo(() => makeStyles(t), [t]);
   return (
     <View style={styles.field}>
       <Text style={styles.fieldLabel}>{label}</Text>
@@ -84,7 +88,7 @@ function Field({
         keyboardType={keyboardType}
         onChangeText={onChangeText}
         placeholder={placeholder}
-        placeholderTextColor={maliPrime.colors.textTertiary}
+        placeholderTextColor={t.colors.textTertiary}
         style={styles.input}
         value={value}
       />
@@ -102,6 +106,8 @@ function currencyAmount(currency: string, value: string | null): string {
 }
 
 function FreshnessRow({ product }: { product: InvestmentProduct }) {
+  const t = useTheme();
+  const styles = useMemo(() => makeStyles(t), [t]);
   return (
     <View style={styles.badgeRow}>
       <TrustBadge tone={freshnessTone(product.freshness_status)}>{freshnessLabel(product.freshness_status)}</TrustBadge>
@@ -129,6 +135,9 @@ export function ProductSimulationScreen({
   onOpenGenericSimulator?: () => void;
   onOpenPassports?: () => void;
 }) {
+  const t = useTheme();
+  const styles = useMemo(() => makeStyles(t), [t]);
+  const mt = useMaliText();
   const [view, setView] = useState<SimView>("home");
   const [allProducts, setAllProducts] = useState<InvestmentProduct[]>([]);
   const [listProducts, setListProducts] = useState<InvestmentProduct[]>([]);
@@ -427,8 +436,8 @@ export function ProductSimulationScreen({
     const showLock = !entitlements?.features.unlimited_simulations;
     return (
       <View style={styles.screen}>
-        <Text style={maliPrimeText.title}>Simulate</Text>
-        <Text style={maliPrimeText.subtitle}>
+        <Text style={mt.title}>Simulate</Text>
+        <Text style={mt.subtitle}>
           Compare source-linked estimates, liquidity, fees, and what can go wrong before committing money.
         </Text>
 
@@ -531,8 +540,8 @@ export function ProductSimulationScreen({
         <Pressable accessibilityRole="button" onPress={() => setView("home")} style={styles.backRow}>
           <Text style={styles.backText}>← Back</Text>
         </Pressable>
-        <Text style={maliPrimeText.title}>Filters</Text>
-        <Text style={maliPrimeText.subtitle}>Narrow products, then compare or simulate. Stale and missing data stay visible.</Text>
+        <Text style={mt.title}>Filters</Text>
+        <Text style={mt.subtitle}>Narrow products, then compare or simulate. Stale and missing data stay visible.</Text>
 
         <Text style={styles.groupTitle}>Category</Text>
         <View style={styles.chipRow}>
@@ -614,8 +623,8 @@ export function ProductSimulationScreen({
           <Text style={styles.switchLabel}>Has current rate only</Text>
           <Switch
             onValueChange={(value) => set({ has_current_rate: value || undefined })}
-            thumbColor={maliPrime.colors.surface}
-            trackColor={{ false: maliPrime.colors.surfaceSubtle, true: maliPrime.colors.emerald }}
+            thumbColor={t.colors.surface}
+            trackColor={{ false: t.colors.surfaceMuted, true: t.colors.emerald }}
             value={Boolean(filters.has_current_rate)}
           />
         </View>
@@ -633,7 +642,7 @@ export function ProductSimulationScreen({
         <Pressable accessibilityRole="button" onPress={() => setView("home")} style={styles.backRow}>
           <Text style={styles.backText}>← Categories</Text>
         </Pressable>
-        <Text style={maliPrimeText.title}>Products</Text>
+        <Text style={mt.title}>Products</Text>
         <View style={styles.filterBar}>
           <SecondaryButton onPress={() => setView("filters")}>
             {activeFilterCount(filters) > 0 ? `Filters (${activeFilterCount(filters)})` : "All filters"}
@@ -726,8 +735,8 @@ export function ProductSimulationScreen({
         <Pressable accessibilityRole="button" onPress={() => setView("list")} style={styles.backRow}>
           <Text style={styles.backText}>← Products</Text>
         </Pressable>
-        <Text style={maliPrimeText.title}>{selected.name}</Text>
-        <Text style={maliPrimeText.subtitle}>
+        <Text style={mt.title}>{selected.name}</Text>
+        <Text style={mt.subtitle}>
           {selected.provider?.name ? `${selected.provider.name} · ` : ""}
           {selected.category?.name ?? selected.product_type}
         </Text>
@@ -776,8 +785,8 @@ export function ProductSimulationScreen({
           <Text style={styles.switchLabel}>Include fees</Text>
           <Switch
             onValueChange={setIncludeFees}
-            thumbColor={maliPrime.colors.surface}
-            trackColor={{ false: maliPrime.colors.surfaceSubtle, true: maliPrime.colors.emerald }}
+            thumbColor={t.colors.surface}
+            trackColor={{ false: t.colors.surfaceMuted, true: t.colors.emerald }}
             value={includeFees}
           />
         </View>
@@ -785,8 +794,8 @@ export function ProductSimulationScreen({
           <Text style={styles.switchLabel}>Estimate tax</Text>
           <Switch
             onValueChange={setIncludeTax}
-            thumbColor={maliPrime.colors.surface}
-            trackColor={{ false: maliPrime.colors.surfaceSubtle, true: maliPrime.colors.emerald }}
+            thumbColor={t.colors.surface}
+            trackColor={{ false: t.colors.surfaceMuted, true: t.colors.emerald }}
             value={includeTax}
           />
         </View>
@@ -944,8 +953,8 @@ export function ProductSimulationScreen({
         <Pressable accessibilityRole="button" onPress={() => setView("list")} style={styles.backRow}>
           <Text style={styles.backText}>← Products</Text>
         </Pressable>
-        <Text style={maliPrimeText.title}>Compare</Text>
-        <Text style={maliPrimeText.subtitle}>Compare before committing money. We do not pick a winner or a best option.</Text>
+        <Text style={mt.title}>Compare</Text>
+        <Text style={mt.subtitle}>Compare before committing money. We do not pick a winner or a best option.</Text>
 
         {loading ? <LoadingState label="Loading comparison..." /> : null}
         {error ? <ErrorState message={error} /> : null}
@@ -996,8 +1005,8 @@ export function ProductSimulationScreen({
         <Pressable accessibilityRole="button" onPress={() => setView("home")} style={styles.backRow}>
           <Text style={styles.backText}>← Simulate</Text>
         </Pressable>
-        <Text style={maliPrimeText.title}>What-if portfolio</Text>
-        <Text style={maliPrimeText.subtitle}>
+        <Text style={mt.title}>What-if portfolio</Text>
+        <Text style={mt.subtitle}>
           Allocate virtual money across real products and see an estimated outcome. This is a learning portfolio, not
           real money — no buying, selling, or execution.
         </Text>
@@ -1079,6 +1088,8 @@ export function ProductSimulationScreen({
 }
 
 function CompareRow({ label, value }: { label: string; value: string }) {
+  const t = useTheme();
+  const styles = useMemo(() => makeStyles(t), [t]);
   return (
     <View style={styles.compareRow}>
       <Text style={styles.compareLabel}>{label}</Text>
@@ -1087,104 +1098,109 @@ function CompareRow({ label, value }: { label: string; value: string }) {
   );
 }
 
-const styles = StyleSheet.create({
-  screen: { gap: 14 },
-  pressed: { opacity: 0.78 },
-  spacer: { height: 12 },
-  spacerSm: { height: 8 },
-  backRow: { paddingVertical: 4 },
-  backText: { color: maliPrime.colors.textSecondary, fontSize: 14, fontWeight: "700" },
-  filterBar: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
-  lockTitle: { color: maliPrime.colors.amber, fontSize: 14, fontWeight: "900" },
-  lockCopy: { color: maliPrime.colors.textSecondary, fontSize: 13, lineHeight: 19, marginTop: 5 },
-  categoryGrid: { gap: 12 },
-  categoryCard: {
-    backgroundColor: maliPrime.colors.surface,
-    borderColor: maliPrime.colors.border,
-    borderRadius: maliPrime.radius.lg,
-    borderWidth: 1,
-    padding: maliPrime.spacing.lg,
-    ...maliPrime.shadow
-  },
-  categoryTitle: { color: maliPrime.colors.textPrimary, fontSize: 16, fontWeight: "900" },
-  categoryBlurb: { color: maliPrime.colors.textSecondary, fontSize: 13, lineHeight: 19, marginTop: 6 },
-  categoryMeta: { color: maliPrime.colors.textPrimary, fontSize: 12, fontWeight: "700", marginTop: 10 },
-  footerNote: { color: maliPrime.colors.textTertiary, fontSize: 12, lineHeight: 18, marginTop: 4 },
-  groupTitle: { color: maliPrime.colors.textPrimary, fontSize: 14, fontWeight: "900", marginTop: 8 },
-  chipRow: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  chip: {
-    backgroundColor: maliPrime.colors.surface,
-    borderColor: maliPrime.colors.border,
-    borderRadius: maliPrime.radius.pill,
-    borderWidth: 1,
-    paddingHorizontal: 12,
-    paddingVertical: 9
-  },
-  chipActive: { backgroundColor: maliPrime.colors.primary, borderColor: maliPrime.colors.primary },
-  chipText: { color: maliPrime.colors.textSecondary, fontSize: 13, fontWeight: "700", textTransform: "capitalize" },
-  chipTextActive: { color: maliPrime.colors.surface },
-  field: { gap: 6 },
-  fieldLabel: { color: maliPrime.colors.textSecondary, fontSize: 12, fontWeight: "900", textTransform: "uppercase" },
-  input: {
-    backgroundColor: maliPrime.colors.surface,
-    borderColor: maliPrime.colors.border,
-    borderRadius: maliPrime.radius.md,
-    borderWidth: 1,
-    color: maliPrime.colors.textPrimary,
-    fontSize: 16,
-    fontWeight: "700",
-    minHeight: 50,
-    paddingHorizontal: 14
-  },
-  switchRow: {
-    alignItems: "center",
-    borderColor: maliPrime.colors.border,
-    borderRadius: maliPrime.radius.md,
-    borderWidth: 1,
-    flexDirection: "row",
-    justifyContent: "space-between",
-    marginTop: 8,
-    padding: 14
-  },
-  switchLabel: { color: maliPrime.colors.textPrimary, fontSize: 14, fontWeight: "800" },
-  list: { gap: 12 },
-  cardTitle: { color: maliPrime.colors.textPrimary, fontSize: 16, fontWeight: "900" },
-  cardLabel: { color: maliPrime.colors.textPrimary, fontSize: 12, fontWeight: "900", marginTop: 10, textTransform: "uppercase" },
-  cardMeta: { color: maliPrime.colors.textSecondary, fontSize: 13, lineHeight: 19, marginTop: 5 },
-  rateValue: { color: maliPrime.colors.primary, fontSize: 17, fontWeight: "900", lineHeight: 24, marginTop: 8 },
-  rateMeta: { color: maliPrime.colors.textSecondary, fontSize: 12, fontWeight: "700" },
-  rateUnavailable: { color: maliPrime.colors.amber, fontSize: 13, fontWeight: "700", lineHeight: 19, marginTop: 8 },
-  staleNote: { color: maliPrime.colors.danger, fontSize: 12, fontWeight: "700", lineHeight: 18, marginTop: 8 },
-  badgeRow: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 10 },
-  cardActions: { alignItems: "center", flexDirection: "row", gap: 10, marginTop: 14 },
-  cardActionMain: { flex: 1 },
-  compareToggle: {
-    backgroundColor: maliPrime.colors.surface,
-    borderColor: maliPrime.colors.border,
-    borderRadius: maliPrime.radius.md,
-    borderWidth: 1,
-    minHeight: 50,
-    justifyContent: "center",
-    paddingHorizontal: 16
-  },
-  compareToggleActive: { backgroundColor: maliPrime.colors.surfaceAlt, borderColor: maliPrime.colors.primary },
-  compareToggleText: { color: maliPrime.colors.textSecondary, fontSize: 13, fontWeight: "800" },
-  compareToggleTextActive: { color: maliPrime.colors.primary },
-  resultValue: { color: maliPrime.colors.emerald, fontSize: 24, fontWeight: "900", marginTop: 6 },
-  resultRow: { flexDirection: "row", justifyContent: "space-between", marginTop: 10 },
-  resultMetaLabel: { color: maliPrime.colors.textSecondary, fontSize: 13 },
-  resultMetaValue: { color: maliPrime.colors.textPrimary, fontSize: 13, fontWeight: "800" },
-  bullet: { color: maliPrime.colors.textSecondary, fontSize: 13, lineHeight: 20, marginTop: 4 },
-  statusText: { color: maliPrime.colors.emerald, fontSize: 13, fontWeight: "800", lineHeight: 19, marginBottom: 8 },
-  disclaimer: { color: maliPrime.colors.textTertiary, fontSize: 12, lineHeight: 18, marginTop: 8 },
-  compareGrid: { marginTop: 10 },
-  compareRow: {
-    borderTopColor: maliPrime.colors.border,
-    borderTopWidth: 1,
-    flexDirection: "row",
-    justifyContent: "space-between",
-    paddingVertical: 8
-  },
-  compareLabel: { color: maliPrime.colors.textSecondary, fontSize: 13 },
-  compareValue: { color: maliPrime.colors.textPrimary, fontSize: 13, fontWeight: "800", textAlign: "right", flex: 1, marginLeft: 12 }
-});
+function makeStyles(t: Theme) {
+  const c = t.colors;
+  const r = t.radius;
+  const sp = t.spacing;
+  return StyleSheet.create({
+    screen: { gap: 14 },
+    pressed: { opacity: 0.78 },
+    spacer: { height: 12 },
+    spacerSm: { height: 8 },
+    backRow: { paddingVertical: 4 },
+    backText: { color: c.textSecondary, fontSize: 14, fontWeight: "700" },
+    filterBar: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
+    lockTitle: { color: c.amber, fontSize: 14, fontWeight: "900" },
+    lockCopy: { color: c.textSecondary, fontSize: 13, lineHeight: 19, marginTop: 5 },
+    categoryGrid: { gap: 12 },
+    categoryCard: {
+      backgroundColor: c.surface,
+      borderColor: c.border,
+      borderRadius: r.lg,
+      borderWidth: 1,
+      padding: sp.lg,
+      ...t.shadow("card")
+    },
+    categoryTitle: { color: c.textPrimary, fontSize: 16, fontWeight: "900" },
+    categoryBlurb: { color: c.textSecondary, fontSize: 13, lineHeight: 19, marginTop: 6 },
+    categoryMeta: { color: c.textPrimary, fontSize: 12, fontWeight: "700", marginTop: 10 },
+    footerNote: { color: c.textTertiary, fontSize: 12, lineHeight: 18, marginTop: 4 },
+    groupTitle: { color: c.textPrimary, fontSize: 14, fontWeight: "900", marginTop: 8 },
+    chipRow: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+    chip: {
+      backgroundColor: c.surface,
+      borderColor: c.border,
+      borderRadius: r.pill,
+      borderWidth: 1,
+      paddingHorizontal: 12,
+      paddingVertical: 9
+    },
+    chipActive: { backgroundColor: c.primary, borderColor: c.primary },
+    chipText: { color: c.textSecondary, fontSize: 13, fontWeight: "700", textTransform: "capitalize" },
+    chipTextActive: { color: c.onPrimary },
+    field: { gap: 6 },
+    fieldLabel: { color: c.textSecondary, fontSize: 12, fontWeight: "900", textTransform: "uppercase" },
+    input: {
+      backgroundColor: c.surface,
+      borderColor: c.border,
+      borderRadius: r.md,
+      borderWidth: 1,
+      color: c.textPrimary,
+      fontSize: 16,
+      fontWeight: "700",
+      minHeight: 50,
+      paddingHorizontal: 14
+    },
+    switchRow: {
+      alignItems: "center",
+      borderColor: c.border,
+      borderRadius: r.md,
+      borderWidth: 1,
+      flexDirection: "row",
+      justifyContent: "space-between",
+      marginTop: 8,
+      padding: 14
+    },
+    switchLabel: { color: c.textPrimary, fontSize: 14, fontWeight: "800" },
+    list: { gap: 12 },
+    cardTitle: { color: c.textPrimary, fontSize: 16, fontWeight: "900" },
+    cardLabel: { color: c.textPrimary, fontSize: 12, fontWeight: "900", marginTop: 10, textTransform: "uppercase" },
+    cardMeta: { color: c.textSecondary, fontSize: 13, lineHeight: 19, marginTop: 5 },
+    rateValue: { color: c.primary, fontSize: 17, fontWeight: "900", lineHeight: 24, marginTop: 8 },
+    rateMeta: { color: c.textSecondary, fontSize: 12, fontWeight: "700" },
+    rateUnavailable: { color: c.amber, fontSize: 13, fontWeight: "700", lineHeight: 19, marginTop: 8 },
+    staleNote: { color: c.danger, fontSize: 12, fontWeight: "700", lineHeight: 18, marginTop: 8 },
+    badgeRow: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 10 },
+    cardActions: { alignItems: "center", flexDirection: "row", gap: 10, marginTop: 14 },
+    cardActionMain: { flex: 1 },
+    compareToggle: {
+      backgroundColor: c.surface,
+      borderColor: c.border,
+      borderRadius: r.md,
+      borderWidth: 1,
+      minHeight: 50,
+      justifyContent: "center",
+      paddingHorizontal: 16
+    },
+    compareToggleActive: { backgroundColor: c.surfaceAlt, borderColor: c.primary },
+    compareToggleText: { color: c.textSecondary, fontSize: 13, fontWeight: "800" },
+    compareToggleTextActive: { color: c.primary },
+    resultValue: { color: c.emerald, fontSize: 24, fontWeight: "900", marginTop: 6 },
+    resultRow: { flexDirection: "row", justifyContent: "space-between", marginTop: 10 },
+    resultMetaLabel: { color: c.textSecondary, fontSize: 13 },
+    resultMetaValue: { color: c.textPrimary, fontSize: 13, fontWeight: "800" },
+    bullet: { color: c.textSecondary, fontSize: 13, lineHeight: 20, marginTop: 4 },
+    statusText: { color: c.emerald, fontSize: 13, fontWeight: "800", lineHeight: 19, marginBottom: 8 },
+    disclaimer: { color: c.textTertiary, fontSize: 12, lineHeight: 18, marginTop: 8 },
+    compareGrid: { marginTop: 10 },
+    compareRow: {
+      borderTopColor: c.border,
+      borderTopWidth: 1,
+      flexDirection: "row",
+      justifyContent: "space-between",
+      paddingVertical: 8
+    },
+    compareLabel: { color: c.textSecondary, fontSize: 13 },
+    compareValue: { color: c.textPrimary, fontSize: 13, fontWeight: "800", textAlign: "right", flex: 1, marginLeft: 12 }
+  });
+}

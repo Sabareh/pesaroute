@@ -187,6 +187,7 @@ export function SimulationForm({ product, hasRate }: { product: InvestmentProduc
                   type="number"
                   value={customRate}
                   onChange={(e) => setCustomRate(e.target.value)}
+                  aria-label="Custom annual rate (%)"
                   className="mt-2 w-full rounded-[10px] border border-border bg-surface px-3 py-2.5 text-sm font-semibold text-textPrimary focus:border-borderStrong focus:outline-none"
                 />
               </div>

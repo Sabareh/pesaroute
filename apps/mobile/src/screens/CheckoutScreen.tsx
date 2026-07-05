@@ -7,7 +7,8 @@ import type {
   PaymentIntentStatus,
   PesaRouteApiClient
 } from "../api/client";
-import { PremiumCard, maliPrime, maliPrimeText } from "../components/maliprime";
+import { PremiumCard, useMaliText } from "../components/maliprime";
+import { useTheme, type Theme } from "../theme/ThemeProvider";
 import type { AuthCredentials } from "../types";
 
 export type CheckoutItem =
@@ -57,6 +58,9 @@ export function CheckoutScreen({
   onBack: () => void;
   onRefreshEntitlements: () => Promise<void>;
 }) {
+  const t = useTheme();
+  const styles = useMemo(() => makeStyles(t), [t]);
+  const mt = useMaliText();
   const [phoneNumber, setPhoneNumber] = useState("");
   const [state, setState] = useState<CheckoutState>("ready");
   const [intent, setIntent] = useState<PaymentIntentApiResponse | null>(null);
@@ -170,8 +174,8 @@ export function CheckoutScreen({
 
   return (
     <View>
-      <Text style={maliPrimeText.title}>M-Pesa checkout</Text>
-      <Text style={maliPrimeText.subtitle}>
+      <Text style={mt.title}>M-Pesa checkout</Text>
+      <Text style={mt.subtitle}>
         This checkout is only for PesaRoute subscriptions, learning packs, and future review fees. It is not for
         investment execution.
       </Text>
@@ -189,7 +193,7 @@ export function CheckoutScreen({
           keyboardType="phone-pad"
           onChangeText={setPhoneNumber}
           placeholder="0712 345 678"
-          placeholderTextColor={maliPrime.colors.textTertiary}
+          placeholderTextColor={t.colors.textTertiary}
           style={styles.input}
           value={phoneNumber}
         />
@@ -257,61 +261,65 @@ export function CheckoutScreen({
   );
 }
 
-const styles = StyleSheet.create({
-  card: {
-    backgroundColor: maliPrime.colors.surface,
-    borderColor: maliPrime.colors.border,
-    borderRadius: maliPrime.radius.lg,
-    borderWidth: 1,
-    marginTop: 14,
-    padding: 16,
-    ...maliPrime.shadow
-  },
-  itemTitle: { color: maliPrime.colors.textPrimary, fontSize: 17, fontWeight: "900" },
-  amount: { color: maliPrime.colors.textPrimary, fontSize: 24, fontWeight: "700", marginTop: 6 },
-  copy: { color: maliPrime.colors.textSecondary, fontSize: 13, lineHeight: 20, marginTop: 6 },
-  label: { color: maliPrime.colors.textPrimary, fontSize: 14, fontWeight: "900" },
-  input: {
-    backgroundColor: maliPrime.colors.surfaceAlt,
-    borderColor: maliPrime.colors.border,
-    borderRadius: maliPrime.radius.md,
-    borderWidth: 1,
-    color: maliPrime.colors.textPrimary,
-    fontSize: 15,
-    marginTop: 8,
-    minHeight: 48,
-    paddingHorizontal: 12
-  },
-  notice: { color: maliPrime.colors.textSecondary, fontSize: 12, lineHeight: 18, marginTop: 8 },
-  statusCard: {
-    backgroundColor: maliPrime.colors.surface,
-    borderColor: maliPrime.colors.border,
-    borderRadius: maliPrime.radius.lg,
-    borderWidth: 1,
-    marginTop: 14,
-    padding: 14
-  },
-  statusTitle: { color: maliPrime.colors.textPrimary, fontSize: 14, fontWeight: "700" },
-  waitingTitle: { color: "#A86500", fontSize: 14, fontWeight: "900" },
-  successTitle: { color: maliPrime.colors.emerald, fontSize: 14, fontWeight: "900" },
-  errorTitle: { color: maliPrime.colors.danger, fontSize: 14, fontWeight: "900" },
-  error: { color: maliPrime.colors.danger, fontSize: 13, lineHeight: 19, marginTop: 12 },
-  actions: { gap: 10, marginTop: 16 },
-  primaryButton: {
-    alignItems: "center",
-    backgroundColor: maliPrime.colors.primary,
-    borderRadius: maliPrime.radius.md,
-    justifyContent: "center",
-    minHeight: 48
-  },
-  disabledButton: { opacity: 0.55 },
-  primaryText: { color: maliPrime.colors.surface, fontSize: 13, fontWeight: "900" },
-  secondaryButton: {
-    alignItems: "center",
-    backgroundColor: maliPrime.colors.surfaceAlt,
-    borderRadius: maliPrime.radius.md,
-    justifyContent: "center",
-    minHeight: 46
-  },
-  secondaryText: { color: maliPrime.colors.textPrimary, fontSize: 13, fontWeight: "700" }
-});
+function makeStyles(t: Theme) {
+  const c = t.colors;
+  const r = t.radius;
+  return StyleSheet.create({
+    card: {
+      backgroundColor: c.surface,
+      borderColor: c.border,
+      borderRadius: r.lg,
+      borderWidth: 1,
+      marginTop: 14,
+      padding: 16,
+      ...t.shadow("card")
+    },
+    itemTitle: { color: c.textPrimary, fontSize: 17, fontWeight: "900" },
+    amount: { color: c.textPrimary, fontSize: 24, fontWeight: "700", marginTop: 6 },
+    copy: { color: c.textSecondary, fontSize: 13, lineHeight: 20, marginTop: 6 },
+    label: { color: c.textPrimary, fontSize: 14, fontWeight: "900" },
+    input: {
+      backgroundColor: c.surfaceAlt,
+      borderColor: c.border,
+      borderRadius: r.md,
+      borderWidth: 1,
+      color: c.textPrimary,
+      fontSize: 15,
+      marginTop: 8,
+      minHeight: 48,
+      paddingHorizontal: 12
+    },
+    notice: { color: c.textSecondary, fontSize: 12, lineHeight: 18, marginTop: 8 },
+    statusCard: {
+      backgroundColor: c.surface,
+      borderColor: c.border,
+      borderRadius: r.lg,
+      borderWidth: 1,
+      marginTop: 14,
+      padding: 14
+    },
+    statusTitle: { color: c.textPrimary, fontSize: 14, fontWeight: "700" },
+    waitingTitle: { color: c.amber, fontSize: 14, fontWeight: "900" },
+    successTitle: { color: c.emerald, fontSize: 14, fontWeight: "900" },
+    errorTitle: { color: c.danger, fontSize: 14, fontWeight: "900" },
+    error: { color: c.danger, fontSize: 13, lineHeight: 19, marginTop: 12 },
+    actions: { gap: 10, marginTop: 16 },
+    primaryButton: {
+      alignItems: "center",
+      backgroundColor: c.primary,
+      borderRadius: r.md,
+      justifyContent: "center",
+      minHeight: 48
+    },
+    disabledButton: { opacity: 0.55 },
+    primaryText: { color: c.onPrimary, fontSize: 13, fontWeight: "900" },
+    secondaryButton: {
+      alignItems: "center",
+      backgroundColor: c.surfaceAlt,
+      borderRadius: r.md,
+      justifyContent: "center",
+      minHeight: 46
+    },
+    secondaryText: { color: c.textPrimary, fontSize: 13, fontWeight: "700" }
+  });
+}

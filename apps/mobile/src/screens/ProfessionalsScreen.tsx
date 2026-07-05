@@ -7,7 +7,8 @@ import type {
   PesaRouteApiClient,
   ProfessionalApiResponse
 } from "../api/client";
-import { ProfessionalCard, maliPrime, maliPrimeText } from "../components/maliprime";
+import { ProfessionalCard, useMaliText } from "../components/maliprime";
+import { useTheme, type Theme } from "../theme/ThemeProvider";
 import type { AuthCredentials } from "../types";
 
 const durations = [7, 14, 30];
@@ -78,6 +79,9 @@ export function ProfessionalsScreen({
   onRequestAuth: () => void;
   prefill?: { category?: ConsultationRequestApiRequest["category"]; amountRange?: string; question?: string } | null;
 }) {
+  const t = useTheme();
+  const styles = useMemo(() => makeStyles(t), [t]);
+  const mt = useMaliText();
   const [mode, setMode] = useState<ViewMode>("browse");
   const [professionals, setProfessionals] = useState<ProfessionalApiResponse[]>(sampleProfessionals);
   const [requests, setRequests] = useState<ConsultationRequestApiResponse[]>([]);
@@ -280,8 +284,8 @@ export function ProfessionalsScreen({
 
   return (
     <View>
-      <Text style={maliPrimeText.title}>Professional Review</Text>
-      <Text style={maliPrimeText.subtitle}>
+      <Text style={mt.title}>Professional Review</Text>
+      <Text style={mt.subtitle}>
         Request review without exposing private details by default. PesaRoute does not collect payment or promise advice.
       </Text>
 
@@ -390,7 +394,7 @@ export function ProfessionalsScreen({
               <TextInput
                 onChangeText={setAmountRange}
                 placeholder="Amount range e.g. KES 5k-20k"
-                placeholderTextColor="#7D8794"
+                placeholderTextColor={t.colors.textTertiary}
                 style={styles.input}
                 value={amountRange}
               />
@@ -398,7 +402,7 @@ export function ProfessionalsScreen({
                 multiline
                 onChangeText={setQuestion}
                 placeholder="Question for review"
-                placeholderTextColor="#7D8794"
+                placeholderTextColor={t.colors.textTertiary}
                 style={[styles.input, styles.multi]}
                 textAlignVertical="top"
                 value={question}
@@ -556,7 +560,7 @@ export function ProfessionalsScreen({
                           keyboardType="phone-pad"
                           onChangeText={setPaymentPhone}
                           placeholder="M-Pesa phone e.g. 0712 345 678"
-                          placeholderTextColor="#7D8794"
+                          placeholderTextColor={t.colors.textTertiary}
                           style={styles.input}
                           value={paymentPhone}
                         />
@@ -590,122 +594,128 @@ function ConsentSwitch({
   onValueChange: (value: boolean) => void;
   value: boolean;
 }) {
+  const t = useTheme();
+  const styles = useMemo(() => makeStyles(t), [t]);
   return (
     <View style={styles.switchRow}>
       <Text style={styles.switchLabel}>{label}</Text>
       <Switch
         onValueChange={onValueChange}
-        thumbColor={value ? maliPrime.colors.surface : maliPrime.colors.surfaceAlt}
-        trackColor={{ false: maliPrime.colors.surfaceSubtle, true: maliPrime.colors.emerald }}
+        thumbColor={value ? t.colors.surface : t.colors.surfaceAlt}
+        trackColor={{ false: t.colors.surfaceMuted, true: t.colors.emerald }}
         value={value}
       />
     </View>
   );
 }
 
-const styles = StyleSheet.create({
-  modeRow: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 18 },
-  modeButton: {
-    backgroundColor: maliPrime.colors.surface,
-    borderColor: maliPrime.colors.border,
-    borderRadius: maliPrime.radius.pill,
-    borderWidth: 1,
-    paddingHorizontal: 12,
-    paddingVertical: 10
-  },
-  modeButtonActive: { backgroundColor: maliPrime.colors.primary, borderColor: maliPrime.colors.primary },
-  modeText: { color: maliPrime.colors.textSecondary, fontSize: 13, fontWeight: "900" },
-  modeTextActive: { color: maliPrime.colors.surface },
-  groupTitle: { color: maliPrime.colors.textPrimary, fontSize: 14, fontWeight: "900", marginTop: 16 },
-  pillRow: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 8 },
-  pill: {
-    backgroundColor: maliPrime.colors.surface,
-    borderColor: maliPrime.colors.border,
-    borderRadius: maliPrime.radius.pill,
-    borderWidth: 1,
-    paddingHorizontal: 12,
-    paddingVertical: 10
-  },
-  pillActive: { backgroundColor: maliPrime.colors.primary, borderColor: maliPrime.colors.primary },
-  pillText: { color: maliPrime.colors.textSecondary, fontSize: 13, fontWeight: "700", textTransform: "capitalize" },
-  pillTextActive: { color: maliPrime.colors.surface },
-  filterRow: { gap: 0, marginTop: 8 },
-  list: { gap: 12, marginTop: 14 },
-  card: {
-    backgroundColor: maliPrime.colors.surface,
-    borderColor: maliPrime.colors.border,
-    borderRadius: maliPrime.radius.lg,
-    borderWidth: 1,
-    marginTop: 14,
-    padding: 16,
-    ...maliPrime.shadow
-  },
-  cardHeader: { alignItems: "center", flexDirection: "row", gap: 10, justifyContent: "space-between" },
-  cardTitle: { color: maliPrime.colors.textPrimary, flex: 1, fontSize: 16, fontWeight: "900" },
-  badge: {
-    backgroundColor: "#E9F8F1",
-    borderRadius: maliPrime.radius.pill,
-    color: maliPrime.colors.emerald,
-    fontSize: 11,
-    fontWeight: "900",
-    overflow: "hidden",
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    textTransform: "uppercase"
-  },
-  meta: { color: maliPrime.colors.textSecondary, fontSize: 12, lineHeight: 18, marginTop: 5 },
-  cardCopy: { color: maliPrime.colors.textSecondary, fontSize: 14, lineHeight: 21, marginTop: 8 },
-  form: { gap: 10, marginTop: 16 },
-  input: {
-    backgroundColor: maliPrime.colors.surface,
-    borderColor: maliPrime.colors.border,
-    borderRadius: maliPrime.radius.md,
-    borderWidth: 1,
-    color: maliPrime.colors.textPrimary,
-    fontSize: 15,
-    minHeight: 50,
-    paddingHorizontal: 14
-  },
-  multi: { minHeight: 104, paddingTop: 14 },
-  switchRow: {
-    alignItems: "center",
-    borderTopColor: maliPrime.colors.border,
-    borderTopWidth: 1,
-    flexDirection: "row",
-    justifyContent: "space-between",
-    marginTop: 12,
-    paddingTop: 12
-  },
-  switchLabel: { color: maliPrime.colors.textPrimary, flex: 1, fontSize: 14, fontWeight: "800", paddingRight: 12 },
-  primaryButton: {
-    alignItems: "center",
-    backgroundColor: maliPrime.colors.primary,
-    borderRadius: maliPrime.radius.md,
-    justifyContent: "center",
-    marginTop: 16,
-    minHeight: 50,
-    paddingHorizontal: 14
-  },
-  primaryText: { color: maliPrime.colors.surface, fontSize: 14, fontWeight: "700", textAlign: "center" },
-  secondaryButton: {
-    alignItems: "center",
-    backgroundColor: maliPrime.colors.surfaceAlt,
-    borderRadius: maliPrime.radius.md,
-    justifyContent: "center",
-    marginTop: 14,
-    minHeight: 46
-  },
-  secondaryText: { color: maliPrime.colors.textPrimary, fontSize: 13, fontWeight: "700" },
-  error: { color: maliPrime.colors.danger, fontSize: 13, lineHeight: 19, marginTop: 10 },
-  status: { color: maliPrime.colors.emerald, fontSize: 13, fontWeight: "900", lineHeight: 19, marginTop: 10 },
-  empty: { color: maliPrime.colors.textSecondary, fontSize: 14, marginTop: 12 },
-  responseBox: { backgroundColor: maliPrime.colors.surfaceAlt, borderRadius: maliPrime.radius.md, marginTop: 12, padding: 12 },
-  offerBox: {
-    borderTopColor: maliPrime.colors.border,
-    borderTopWidth: 1,
-    marginTop: 10,
-    paddingTop: 10
-  },
-  responseTitle: { color: maliPrime.colors.textPrimary, fontSize: 13, fontWeight: "700" },
-  disabled: { backgroundColor: maliPrime.colors.textTertiary }
-});
+function makeStyles(t: Theme) {
+  const c = t.colors;
+  const r = t.radius;
+  return StyleSheet.create({
+    modeRow: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 18 },
+    modeButton: {
+      backgroundColor: c.surface,
+      borderColor: c.border,
+      borderRadius: r.pill,
+      borderWidth: 1,
+      paddingHorizontal: 12,
+      paddingVertical: 10
+    },
+    modeButtonActive: { backgroundColor: c.primary, borderColor: c.primary },
+    modeText: { color: c.textSecondary, fontSize: 13, fontWeight: "900" },
+    modeTextActive: { color: c.onPrimary },
+    groupTitle: { color: c.textPrimary, fontSize: 14, fontWeight: "900", marginTop: 16 },
+    pillRow: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 8 },
+    pill: {
+      backgroundColor: c.surface,
+      borderColor: c.border,
+      borderRadius: r.pill,
+      borderWidth: 1,
+      paddingHorizontal: 12,
+      paddingVertical: 10
+    },
+    pillActive: { backgroundColor: c.primary, borderColor: c.primary },
+    pillText: { color: c.textSecondary, fontSize: 13, fontWeight: "700", textTransform: "capitalize" },
+    pillTextActive: { color: c.onPrimary },
+    filterRow: { gap: 0, marginTop: 8 },
+    list: { gap: 12, marginTop: 14 },
+    card: {
+      backgroundColor: c.surface,
+      borderColor: c.border,
+      borderRadius: r.lg,
+      borderWidth: 1,
+      marginTop: 14,
+      padding: 16,
+      ...t.shadow("card")
+    },
+    cardHeader: { alignItems: "center", flexDirection: "row", gap: 10, justifyContent: "space-between" },
+    cardTitle: { color: c.textPrimary, flex: 1, fontSize: 16, fontWeight: "900" },
+    badge: {
+      backgroundColor: c.emeraldSoft,
+      borderRadius: r.pill,
+      color: c.emerald,
+      fontSize: 11,
+      fontWeight: "900",
+      overflow: "hidden",
+      paddingHorizontal: 8,
+      paddingVertical: 4,
+      textTransform: "uppercase"
+    },
+    meta: { color: c.textSecondary, fontSize: 12, lineHeight: 18, marginTop: 5 },
+    cardCopy: { color: c.textSecondary, fontSize: 14, lineHeight: 21, marginTop: 8 },
+    form: { gap: 10, marginTop: 16 },
+    input: {
+      backgroundColor: c.surface,
+      borderColor: c.border,
+      borderRadius: r.md,
+      borderWidth: 1,
+      color: c.textPrimary,
+      fontSize: 15,
+      minHeight: 50,
+      paddingHorizontal: 14
+    },
+    multi: { minHeight: 104, paddingTop: 14 },
+    switchRow: {
+      alignItems: "center",
+      borderTopColor: c.border,
+      borderTopWidth: 1,
+      flexDirection: "row",
+      justifyContent: "space-between",
+      marginTop: 12,
+      paddingTop: 12
+    },
+    switchLabel: { color: c.textPrimary, flex: 1, fontSize: 14, fontWeight: "800", paddingRight: 12 },
+    primaryButton: {
+      alignItems: "center",
+      backgroundColor: c.primary,
+      borderRadius: r.md,
+      justifyContent: "center",
+      marginTop: 16,
+      minHeight: 50,
+      paddingHorizontal: 14
+    },
+    primaryText: { color: c.onPrimary, fontSize: 14, fontWeight: "700", textAlign: "center" },
+    secondaryButton: {
+      alignItems: "center",
+      backgroundColor: c.surfaceAlt,
+      borderRadius: r.md,
+      justifyContent: "center",
+      marginTop: 14,
+      minHeight: 46
+    },
+    secondaryText: { color: c.textPrimary, fontSize: 13, fontWeight: "700" },
+    error: { color: c.danger, fontSize: 13, lineHeight: 19, marginTop: 10 },
+    status: { color: c.emerald, fontSize: 13, fontWeight: "900", lineHeight: 19, marginTop: 10 },
+    empty: { color: c.textSecondary, fontSize: 14, marginTop: 12 },
+    responseBox: { backgroundColor: c.surfaceAlt, borderRadius: r.md, marginTop: 12, padding: 12 },
+    offerBox: {
+      borderTopColor: c.border,
+      borderTopWidth: 1,
+      marginTop: 10,
+      paddingTop: 10
+    },
+    responseTitle: { color: c.textPrimary, fontSize: 13, fontWeight: "700" },
+    disabled: { backgroundColor: c.textTertiary }
+  });
+}

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import type {
   BillingEntitlementSnapshot,
@@ -6,7 +6,8 @@ import type {
   OneOffPackApiResponse,
   PesaRouteApiClient
 } from "../api/client";
-import { PremiumCard, maliPrime, maliPrimeText } from "../components/maliprime";
+import { PremiumCard, useMaliText } from "../components/maliprime";
+import { useTheme, type Theme } from "../theme/ThemeProvider";
 import type { AuthCredentials } from "../types";
 import { CheckoutScreen, type CheckoutItem } from "./CheckoutScreen";
 
@@ -139,6 +140,9 @@ export function PricingScreen({
   onRefreshEntitlements: () => Promise<void>;
   onRequestAuth: () => void;
 }) {
+  const t = useTheme();
+  const styles = useMemo(() => makeStyles(t), [t]);
+  const mt = useMaliText();
   const [plans, setPlans] = useState<BillingPlanApiResponse[]>(fallbackPlans);
   const [packs, setPacks] = useState<OneOffPackApiResponse[]>(fallbackPacks);
   const [checkoutItem, setCheckoutItem] = useState<CheckoutItem | null>(null);
@@ -203,8 +207,8 @@ export function PricingScreen({
 
   return (
     <View>
-      <Text style={maliPrimeText.title}>Pricing</Text>
-      <Text style={maliPrimeText.subtitle}>
+      <Text style={mt.title}>Pricing</Text>
+      <Text style={mt.subtitle}>
         Pay for PesaRoute learning access only. PesaRoute payments are never for investment execution.
       </Text>
 
@@ -281,6 +285,8 @@ function PlanCard({
   plan: BillingPlanApiResponse;
   purchased: boolean;
 }) {
+  const t = useTheme();
+  const styles = useMemo(() => makeStyles(t), [t]);
   return (
     <View style={styles.card}>
       <View style={styles.cardHeader}>
@@ -303,61 +309,65 @@ function PlanCard({
   );
 }
 
-const styles = StyleSheet.create({
-  devTitle: { color: "#A86500", fontSize: 14, fontWeight: "900" },
-  devCopy: { color: "#7A5B22", fontSize: 13, lineHeight: 19, marginTop: 5 },
-  statusCard: {
-    backgroundColor: "#E9F8F1",
-    borderColor: "#C9EDDD",
-    borderRadius: maliPrime.radius.lg,
-    borderWidth: 1,
-    marginTop: 14,
-    padding: 14
-  },
-  sectionTitle: { color: maliPrime.colors.textPrimary, fontSize: 18, fontWeight: "900", marginTop: 22 },
-  list: { gap: 12, marginTop: 12 },
-  card: {
-    backgroundColor: maliPrime.colors.surface,
-    borderColor: maliPrime.colors.border,
-    borderRadius: maliPrime.radius.lg,
-    borderWidth: 1,
-    padding: 16,
-    ...maliPrime.shadow
-  },
-  cardHeader: { alignItems: "center", flexDirection: "row", gap: 10, justifyContent: "space-between" },
-  cardTitle: { color: maliPrime.colors.textPrimary, flex: 1, fontSize: 16, fontWeight: "900" },
-  badge: {
-    backgroundColor: maliPrime.colors.surfaceAlt,
-    borderRadius: maliPrime.radius.pill,
-    color: maliPrime.colors.textPrimary,
-    fontSize: 11,
-    fontWeight: "900",
-    overflow: "hidden",
-    paddingHorizontal: 8,
-    paddingVertical: 4
-  },
-  cardCopy: { color: maliPrime.colors.textSecondary, fontSize: 14, lineHeight: 21, marginTop: 8 },
-  meta: { color: maliPrime.colors.textSecondary, fontSize: 12, lineHeight: 18, marginTop: 6, textTransform: "capitalize" },
-  featureList: { gap: 6, marginTop: 12 },
-  feature: { color: maliPrime.colors.textSecondary, fontSize: 13, lineHeight: 19, textTransform: "capitalize" },
-  primaryButton: {
-    alignItems: "center",
-    backgroundColor: maliPrime.colors.primary,
-    borderRadius: maliPrime.radius.md,
-    justifyContent: "center",
-    marginTop: 14,
-    minHeight: 46
-  },
-  primaryText: { color: maliPrime.colors.surface, fontSize: 13, fontWeight: "700" },
-  secondaryButton: {
-    alignItems: "center",
-    backgroundColor: maliPrime.colors.surfaceAlt,
-    borderRadius: maliPrime.radius.md,
-    justifyContent: "center",
-    marginTop: 14,
-    minHeight: 44
-  },
-  secondaryText: { color: maliPrime.colors.textPrimary, fontSize: 13, fontWeight: "700" },
-  status: { color: maliPrime.colors.emerald, fontSize: 13, fontWeight: "700", lineHeight: 19, marginTop: 12 },
-  error: { color: maliPrime.colors.danger, fontSize: 13, lineHeight: 19, marginTop: 12 }
-});
+function makeStyles(t: Theme) {
+  const c = t.colors;
+  const r = t.radius;
+  return StyleSheet.create({
+    devTitle: { color: c.amber, fontSize: 14, fontWeight: "900" },
+    devCopy: { color: c.amber, fontSize: 13, lineHeight: 19, marginTop: 5 },
+    statusCard: {
+      backgroundColor: c.emeraldSoft,
+      borderColor: c.border,
+      borderRadius: r.lg,
+      borderWidth: 1,
+      marginTop: 14,
+      padding: 14
+    },
+    sectionTitle: { color: c.textPrimary, fontSize: 18, fontWeight: "900", marginTop: 22 },
+    list: { gap: 12, marginTop: 12 },
+    card: {
+      backgroundColor: c.surface,
+      borderColor: c.border,
+      borderRadius: r.lg,
+      borderWidth: 1,
+      padding: 16,
+      ...t.shadow("card")
+    },
+    cardHeader: { alignItems: "center", flexDirection: "row", gap: 10, justifyContent: "space-between" },
+    cardTitle: { color: c.textPrimary, flex: 1, fontSize: 16, fontWeight: "900" },
+    badge: {
+      backgroundColor: c.surfaceAlt,
+      borderRadius: r.pill,
+      color: c.textPrimary,
+      fontSize: 11,
+      fontWeight: "900",
+      overflow: "hidden",
+      paddingHorizontal: 8,
+      paddingVertical: 4
+    },
+    cardCopy: { color: c.textSecondary, fontSize: 14, lineHeight: 21, marginTop: 8 },
+    meta: { color: c.textSecondary, fontSize: 12, lineHeight: 18, marginTop: 6, textTransform: "capitalize" },
+    featureList: { gap: 6, marginTop: 12 },
+    feature: { color: c.textSecondary, fontSize: 13, lineHeight: 19, textTransform: "capitalize" },
+    primaryButton: {
+      alignItems: "center",
+      backgroundColor: c.primary,
+      borderRadius: r.md,
+      justifyContent: "center",
+      marginTop: 14,
+      minHeight: 46
+    },
+    primaryText: { color: c.onPrimary, fontSize: 13, fontWeight: "700" },
+    secondaryButton: {
+      alignItems: "center",
+      backgroundColor: c.surfaceAlt,
+      borderRadius: r.md,
+      justifyContent: "center",
+      marginTop: 14,
+      minHeight: 44
+    },
+    secondaryText: { color: c.textPrimary, fontSize: 13, fontWeight: "700" },
+    status: { color: c.emerald, fontSize: 13, fontWeight: "700", lineHeight: 19, marginTop: 12 },
+    error: { color: c.danger, fontSize: 13, lineHeight: 19, marginTop: 12 }
+  });
+}
