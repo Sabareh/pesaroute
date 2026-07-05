@@ -75,7 +75,7 @@ const ALLOCATION: Array<[string, string, string]> = [
 
 const FOOTER_COLS: Array<{ title: string; links: Array<[string, string]> }> = [
   { title: "Product", links: [["Learn", "/learn"], ["Simulate", "/simulate"], ["Marketplace", "/marketplace"], ["Land", "/land-decision-safety"], ["Professionals", "/professional/dashboard"]] },
-  { title: "Company", links: [["About", "/"], ["Trust & safety", "/land/before-you-pay"], ["Pricing", "/pricing"], ["Contact", "/professional/dashboard"]] },
+  { title: "Company", links: [["About", "/"], ["Advertise", "/advertise"], ["Trust & safety", "/land/before-you-pay"], ["Pricing", "/pricing"], ["Contact", "/professional/dashboard"]] },
   { title: "Legal", links: [["Terms", "/terms"], ["Privacy", "/terms"], ["Disclosures", "/terms"]] }
 ];
 

@@ -245,10 +245,17 @@ export function AppFrame({ children }: { children: ReactNode }) {
   }, [pathname]);
 
   // Standalone shells that ship their own chrome and must NOT use the app frame:
-  //  - "/"            the emerald marketing landing page
+  //  - "/"            the marketing landing page
+  //  - "/advertise"   the advertiser / partner marketing page
   //  - "/professional" the verified-professional portal (its own pro top-nav + sidebar)
   // (Hooks above run unconditionally before this early return.)
-  if (pathname === "/" || pathname === "/professional" || pathname.startsWith("/professional/")) {
+  if (
+    pathname === "/" ||
+    pathname === "/advertise" ||
+    pathname.startsWith("/advertise/") ||
+    pathname === "/professional" ||
+    pathname.startsWith("/professional/")
+  ) {
     return <>{children}</>;
   }
 
