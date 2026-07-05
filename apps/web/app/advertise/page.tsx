@@ -109,6 +109,14 @@ export default function AdvertisePage() {
     return () => io.disconnect();
   }, []);
 
+  // Pre-fill the enquiry when arriving from a county context (e.g. the Land map
+  // "Become a partner" button links to /advertise?county=Kiambu).
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const county = new URLSearchParams(window.location.search).get("county");
+    if (county) setForm((f) => ({ ...f, counties: county }));
+  }, []);
+
   function togglePlacement(id: string) {
     setSelected((cur) => {
       if (cur.includes(id)) return cur.length === 1 ? cur : cur.filter((x) => x !== id); // keep at least one

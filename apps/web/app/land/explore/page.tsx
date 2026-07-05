@@ -353,7 +353,7 @@ export default function LandExplorePage() {
                   <span className="text-lg font-bold text-textPrimary">KES 4,500<span className="text-xs font-medium text-textTertiary">/mo</span></span>
                 </div>
               </div>
-              <button type="button" className="mt-3.5 w-full rounded-full bg-primary py-3 text-center text-sm font-semibold text-white transition hover:bg-primaryDark">Become a partner →</button>
+              <Link href={`/advertise?county=${encodeURIComponent(selectedName)}`} className="mt-3.5 block w-full rounded-full bg-primary py-3 text-center text-sm font-semibold text-white transition hover:bg-primaryDark">Become a partner →</Link>
             </>
           )}
         </div>
