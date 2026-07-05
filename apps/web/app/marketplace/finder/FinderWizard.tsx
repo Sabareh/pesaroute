@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 
-import { ErrorState, PageBanner, PremiumCard, TrustBadge } from "../../components/maliprime";
+import { ErrorState, FilterChip, PageBanner, PremiumCard, TrustBadge } from "../../components/maliprime";
 import { postFinder } from "../../lib/api";
 import { NoAdviceNote } from "../_components";
 
@@ -42,9 +42,6 @@ type Result = {
   disclaimer: string;
 };
 
-const chip = (active: boolean) =>
-  `rounded-full border px-3 py-1.5 text-xs transition ${active ? "border-primary bg-primary text-white" : "border-border hover:border-borderStrong"}`;
-
 export function FinderWizard() {
   const [answers, setAnswers] = useState<Record<string, string>>({ goal: "first_investment" });
   const [result, setResult] = useState<Result | null>(null);
@@ -78,9 +75,9 @@ export function FinderWizard() {
               <p className="text-sm font-medium text-textPrimary">{q.label}</p>
               <div className="mt-2 flex flex-wrap gap-2">
                 {q.options.map((o) => (
-                  <button key={o.value} type="button" onClick={() => setAnswers((a) => ({ ...a, [q.key]: o.value }))} className={chip(answers[q.key] === o.value)}>
+                  <FilterChip key={o.value} active={answers[q.key] === o.value} onClick={() => setAnswers((a) => ({ ...a, [q.key]: o.value }))}>
                     {o.label}
-                  </button>
+                  </FilterChip>
                 ))}
               </div>
             </div>

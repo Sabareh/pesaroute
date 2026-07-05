@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 
-import { EmptyState, LoadingState, PageBanner, PremiumCard } from "../../components/maliprime";
+import { EmptyState, FilterChip, Input, LoadingState, PageBanner, PremiumCard } from "../../components/maliprime";
 import { getMarketplaceCompare, getMarketplaceProducts, type MarketplaceProduct } from "../../lib/api";
 import { NoAdviceNote } from "../_components";
 
@@ -72,19 +72,14 @@ export function CompareBuilder({ initialSlugs }: { initialSlugs: string[] }) {
         <p className="text-xs uppercase text-textTertiary">Select products (2-5)</p>
         <div className="mt-2 flex flex-wrap gap-2">
           {options.map((o) => (
-            <button
-              key={o.slug}
-              type="button"
-              onClick={() => toggle(o.slug)}
-              className={`rounded-full border px-3 py-1.5 text-xs transition ${slugs.includes(o.slug) ? "border-primary bg-primary text-white" : "border-border hover:border-borderStrong"}`}
-            >
+            <FilterChip key={o.slug} active={slugs.includes(o.slug)} onClick={() => toggle(o.slug)}>
               {o.name}
-            </button>
+            </FilterChip>
           ))}
         </div>
         <div className="mt-3 flex items-center gap-2">
           <label className="text-xs uppercase text-textTertiary">Amount for net-after-tax (MMF)</label>
-          <input value={amount} inputMode="numeric" onChange={(e) => setAmount(e.target.value)} placeholder="100000" className="w-32 rounded-lg border border-border bg-surface px-3 py-1.5 text-sm focus:border-borderStrong focus:outline-none" />
+          <Input value={amount} inputMode="numeric" aria-label="Amount (KES)" onChange={(e) => setAmount(e.target.value)} placeholder="100000" className="w-32" />
         </div>
       </PremiumCard>
 

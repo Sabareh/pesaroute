@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 
+import { EmptyState, LoadingState } from "../../components/maliprime";
 import { useAuth } from "../../lib/auth";
 import { getConsultationContext, getProfessionalLeads, type ConsultationContext, type ConsultationLead } from "../../lib/api";
 import { labelCategory, SCOPE_META } from "../shared";
@@ -130,9 +131,9 @@ export default function ScopedContextPage() {
       </div>
 
       {!ready || loading ? (
-        <p className="rounded-2xl border border-border bg-surface p-6 text-sm text-textSecondary shadow-card">Loading scoped context…</p>
+        <LoadingState label="Loading scoped context..." />
       ) : !isAuthenticated ? (
-        <p className="rounded-2xl border border-border bg-surface p-6 text-sm text-textSecondary shadow-card">Sign in as a verified professional to view granted context.</p>
+        <EmptyState title="Sign in required" body="Sign in as a verified professional to view granted context." />
       ) : (
         <div className="grid max-w-[1040px] gap-3.5 sm:grid-cols-2">
           {cards.map((c) => (

@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 
+import { EmptyState, Input, LoadingState, Textarea } from "../components/maliprime";
 import { useAuth } from "../lib/auth";
 import {
   getConsultationContext,
@@ -152,9 +153,9 @@ export default function ProfessionalLeadsPage() {
       </div>
 
       {!ready || loading ? (
-        <p className="rounded-2xl border border-border bg-surface p-6 text-sm text-textSecondary shadow-card">Loading your leads…</p>
+        <LoadingState label="Loading your leads..." />
       ) : !isAuthenticated ? (
-        <p className="rounded-2xl border border-border bg-surface p-6 text-sm text-textSecondary shadow-card">Sign in as a verified professional to see qualified leads.</p>
+        <EmptyState title="Sign in required" body="Sign in as a verified professional to see qualified leads." />
       ) : (
         <div className="grid items-start gap-4 lg:grid-cols-[0.92fr_1.08fr]">
           {/* lead list */}
@@ -164,7 +165,7 @@ export default function ProfessionalLeadsPage() {
               <span className="rounded-full border border-border bg-surface px-2.5 py-1 text-xs font-semibold text-textSecondary">Newest first</span>
             </div>
             {leads.length === 0 ? (
-              <p className="rounded-2xl border border-border bg-surface p-6 text-sm text-textSecondary shadow-card">No qualified leads yet. New review requests that match your specialties will appear here.</p>
+              <EmptyState title="No qualified leads yet" body="Review requests matching your specialties will appear here." />
             ) : (
               <div className="flex flex-col gap-2.5">
                 {leads.map((l) => {
@@ -202,7 +203,7 @@ export default function ProfessionalLeadsPage() {
           {/* lead detail */}
           <div className="rounded-[18px] border border-border bg-surface shadow-card lg:sticky lg:top-4">
             {!selected ? (
-              <p className="p-6 text-sm text-textSecondary">Select a lead to see its scoped context.</p>
+              <EmptyState title="Select a lead" body="Choose a lead to see its scoped context." />
             ) : (
               <>
                 <div className="border-b border-border p-5">
@@ -245,12 +246,12 @@ export default function ProfessionalLeadsPage() {
                   {/* response composer */}
                   <p className="mt-[18px] text-xs font-semibold uppercase tracking-[0.04em] text-textTertiary">Send a scoped offer</p>
                   <label className="sr-only" htmlFor="pro-response">Response message</label>
-                  <textarea
+                  <Textarea
                     id="pro-response"
                     value={message}
                     onChange={(e) => setMessage(e.target.value)}
                     placeholder="Write a response based only on the review request and shared context…"
-                    className="mt-2.5 min-h-[88px] w-full resize-y rounded-xl border border-border bg-surface p-3 text-[13.5px] leading-[1.5] text-textPrimary focus:border-primary/50 focus:outline-none"
+                    className="mt-2.5"
                   />
                   <div className="mt-2.5 grid grid-cols-2 gap-2.5">
                     <ComposerField label="Proposed fee (KES)" value={fee} onChange={setFee} />
@@ -286,7 +287,7 @@ export default function ProfessionalLeadsPage() {
       {/* accepted reviews */}
       <h2 className="mt-2 text-[17px] font-semibold tracking-[-0.01em] text-textPrimary">Accepted reviews</h2>
       {consultations.length === 0 ? (
-        <p className="rounded-2xl border border-border bg-surface p-5 text-sm text-textSecondary shadow-card">No accepted reviews yet. When a user selects your offer and pays, it appears here.</p>
+        <EmptyState title="No accepted reviews yet" body="When a user selects your offer and pays, it appears here." />
       ) : (
         <div className="grid gap-3.5 sm:grid-cols-2">
           {consultations.map((c) => {
@@ -325,11 +326,7 @@ function ComposerField({ label, value, onChange }: { label: string; value: strin
   return (
     <label className="block">
       <span className="mb-1.5 block text-[11px] font-semibold text-textTertiary">{label}</span>
-      <input
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        className="w-full rounded-[10px] border border-border bg-surface px-3 py-2.5 text-[13.5px] font-semibold text-textPrimary focus:border-primary/50 focus:outline-none"
-      />
+      <Input value={value} onChange={(e) => onChange(e.target.value)} />
     </label>
   );
 }

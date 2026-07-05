@@ -1,6 +1,14 @@
 import Link from "next/link";
 import Image from "next/image";
-import type { ComponentType, ReactNode } from "react";
+import { forwardRef } from "react";
+import type {
+  ButtonHTMLAttributes,
+  ComponentType,
+  InputHTMLAttributes,
+  ReactNode,
+  SelectHTMLAttributes,
+  TextareaHTMLAttributes
+} from "react";
 
 type IconType = ComponentType<{ className?: string; "aria-hidden"?: boolean }>;
 
@@ -361,6 +369,67 @@ export function LoadingState({ label = "Loading..." }: { label?: string }) {
 
 export function ErrorState({ message }: { message: string }) {
   return <p className="rounded-lg border border-danger/15 bg-danger/[0.06] px-4 py-3 text-sm font-medium text-danger">{message}</p>;
+}
+
+// Shared form primitives — token-Tailwind styling so every input/select/textarea
+// gets the same focus ring, borders, and disabled treatment across the app.
+const controlBase =
+  "w-full rounded-control border border-border bg-surface px-3 py-2 text-sm text-textPrimary placeholder:text-textTertiary transition focus:border-primary/50 focus:outline-none focus-visible:ring-4 focus-visible:ring-accent/25 disabled:opacity-60";
+
+export const Input = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputElement>>(function Input(
+  { className = "", ...props },
+  ref
+) {
+  return <input ref={ref} className={`${controlBase} ${className}`} {...props} />;
+});
+
+export const Select = forwardRef<HTMLSelectElement, SelectHTMLAttributes<HTMLSelectElement>>(function Select(
+  { className = "", children, ...props },
+  ref
+) {
+  return (
+    <select ref={ref} className={`${controlBase} ${className}`} {...props}>
+      {children}
+    </select>
+  );
+});
+
+export const Textarea = forwardRef<HTMLTextAreaElement, TextareaHTMLAttributes<HTMLTextAreaElement>>(function Textarea(
+  { className = "", ...props },
+  ref
+) {
+  return <textarea ref={ref} className={`${controlBase} min-h-[88px] resize-y ${className}`} {...props} />;
+});
+
+export function Field({ label, hint, children, className }: { label: string; hint?: string; children: ReactNode; className?: string }) {
+  return (
+    <label className={"block " + (className || "")}>
+      <span className="mb-1.5 block text-[13px] font-semibold text-textSecondary">{label}</span>
+      {children}
+      {hint ? <span className="mt-1 block text-xs text-textTertiary">{hint}</span> : null}
+    </label>
+  );
+}
+
+export function FilterChip({
+  active,
+  children,
+  className = "",
+  ...props
+}: { active?: boolean; children: ReactNode } & ButtonHTMLAttributes<HTMLButtonElement>) {
+  return (
+    <button
+      type="button"
+      className={
+        "rounded-pill border px-3.5 py-[7px] text-[13px] font-semibold transition focus:outline-none focus-visible:ring-4 focus-visible:ring-accent/25 " +
+        (active ? "border-primary bg-primary text-white" : "border-border text-textSecondary hover:border-borderStrong") +
+        (className ? ` ${className}` : "")
+      }
+      {...props}
+    >
+      {children}
+    </button>
+  );
 }
 
 export function SectionHeader({ eyebrow, title, body }: { body?: string; eyebrow?: string; title: string }) {

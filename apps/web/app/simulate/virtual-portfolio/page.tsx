@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { AppShell, AppleLikeNav, PageBanner, PageShell, PremiumCard, TrustBadge } from "../../components/maliprime";
+import { AppShell, AppleLikeNav, Input, PageBanner, PageShell, PremiumCard, Select, TrustBadge } from "../../components/maliprime";
 import { useAuth } from "../../lib/auth";
 import {
   addVirtualPosition,
@@ -135,13 +135,13 @@ export default function VirtualPortfolioPage() {
                     <div className="mt-3 grid gap-3 sm:grid-cols-2">
                       <label className="block sm:col-span-2">
                         <span className="text-xs font-semibold uppercase text-textTertiary">Product</span>
-                        <select value={slug} onChange={(e) => setSlug(e.target.value)} className="mt-1.5 w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-textPrimary">
+                        <Select value={slug} onChange={(e) => setSlug(e.target.value)} className="mt-1.5">
                           {products.map((p) => (
                             <option key={p.id} value={p.slug}>
                               {p.name} {p.provider?.name ? `- ${p.provider.name}` : ""}
                             </option>
                           ))}
-                        </select>
+                        </Select>
                       </label>
                       <Field label="Allocation (KES)" value={allocation} onChange={setAllocation} type="number" />
                       <Field label="Timeline (months)" value={timeline} onChange={setTimeline} type="number" />
@@ -220,13 +220,13 @@ function Field({ label, value, onChange, type = "text", placeholder }: { label: 
   return (
     <label className="block">
       <span className="text-xs font-semibold uppercase text-textTertiary">{label}</span>
-      <input
+      <Input
         type={type}
         inputMode={type === "number" ? "decimal" : undefined}
         value={value}
         placeholder={placeholder}
         onChange={(e) => onChange(e.target.value)}
-        className="mt-1.5 w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm font-medium text-textPrimary focus:border-borderStrong focus:outline-none"
+        className="mt-1.5"
       />
     </label>
   );

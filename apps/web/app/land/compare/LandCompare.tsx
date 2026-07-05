@@ -2,13 +2,11 @@
 
 import { useState } from "react";
 
-import { ErrorState, PremiumCard, TrustBadge } from "../../components/maliprime";
+import { ErrorState, Field, Input, PremiumCard, TrustBadge } from "../../components/maliprime";
 import { postLandCompare, type LandCompareResult } from "../../lib/api";
 
 const SCENARIOS = ["conservative", "neutral", "optimistic"];
 
-const inputClass =
-  "w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-textPrimary focus:border-borderStrong focus:outline-none";
 const labelClass = "text-xs font-semibold uppercase text-textTertiary";
 
 export function LandCompare() {
@@ -46,22 +44,18 @@ export function LandCompare() {
     <div className="flex flex-col gap-5">
       <PremiumCard>
         <div className="grid gap-4 sm:grid-cols-2">
-          <label className="flex flex-col gap-1">
-            <span className={labelClass}>Land price (KES)</span>
-            <input className={inputClass} value={landPrice} inputMode="numeric" onChange={(e) => setLandPrice(e.target.value)} />
-          </label>
-          <label className="flex flex-col gap-1">
-            <span className={labelClass}>Holding period (years)</span>
-            <input className={inputClass} value={years} inputMode="numeric" onChange={(e) => setYears(e.target.value)} />
-          </label>
-          <label className="flex flex-col gap-1">
-            <span className={labelClass}>Transaction cost estimate (KES, optional)</span>
-            <input className={inputClass} value={txCost} inputMode="numeric" onChange={(e) => setTxCost(e.target.value)} />
-          </label>
-          <label className="flex flex-col gap-1">
-            <span className={labelClass}>Liquidity need (optional)</span>
-            <input className={inputClass} value={liquidityNeed} onChange={(e) => setLiquidityNeed(e.target.value)} placeholder="e.g. need access in 1 year" />
-          </label>
+          <Field label="Land price (KES)">
+            <Input value={landPrice} inputMode="numeric" onChange={(e) => setLandPrice(e.target.value)} />
+          </Field>
+          <Field label="Holding period (years)">
+            <Input value={years} inputMode="numeric" onChange={(e) => setYears(e.target.value)} />
+          </Field>
+          <Field label="Transaction cost estimate (KES, optional)">
+            <Input value={txCost} inputMode="numeric" onChange={(e) => setTxCost(e.target.value)} />
+          </Field>
+          <Field label="Liquidity need (optional)">
+            <Input value={liquidityNeed} onChange={(e) => setLiquidityNeed(e.target.value)} placeholder="e.g. need access in 1 year" />
+          </Field>
         </div>
         <div className="mt-4 flex flex-col gap-2">
           <span className={labelClass}>Appreciation scenario (educational)</span>

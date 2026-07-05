@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { ArrowRight, Search, Star } from "lucide-react";
 
-import { EmptyState, LoadingState } from "../../components/maliprime";
+import { EmptyState, FilterChip, LoadingState } from "../../components/maliprime";
 import { getMarketplaceProducts, type MarketplaceProduct } from "../../lib/api";
 import { Microeducation, NoAdviceNote } from "../_components";
 
@@ -150,21 +150,11 @@ export function MarketplaceBrowser() {
         {/* LEFT: filters + grid */}
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
-            {TYPE_FILTERS.map((t) => {
-              const active = type === t.value;
-              return (
-                <button
-                  key={t.value}
-                  type="button"
-                  onClick={() => setType(t.value)}
-                  className={`rounded-full border px-3.5 py-[7px] text-[13px] font-semibold transition ${
-                    active ? "border-primary bg-primary text-white" : "border-border text-textSecondary hover:border-borderStrong"
-                  }`}
-                >
-                  {t.label}
-                </button>
-              );
-            })}
+            {TYPE_FILTERS.map((t) => (
+              <FilterChip key={t.value} active={type === t.value} onClick={() => setType(t.value)}>
+                {t.label}
+              </FilterChip>
+            ))}
             <span className="ml-auto text-[13px] font-medium text-textSecondary">{count} results</span>
           </div>
 
