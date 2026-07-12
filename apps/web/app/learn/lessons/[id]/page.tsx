@@ -20,7 +20,6 @@ import {
   Sparkles,
   X
 } from "lucide-react";
-import { BrandLockup } from "../../../components/BrandLockup";
 import { useAuth } from "../../../lib/auth";
 import { learningApi, type CourseDetail, type LessonDetail, type LessonSummary, type StructuredBlock } from "../../../lib/learning";
 import { PremiumGate } from "../../ui";
@@ -422,8 +421,9 @@ function SlideScreen({
                 {step.variant === "premium" && step.items.length ? <PremiumList items={step.items} /> : null}
               </div>
               <div className="relative z-10 mt-6 flex flex-none items-center justify-between gap-4 border-t border-border pt-4">
-                <div className="opacity-35 grayscale">
-                  <BrandLockup fixedLight markSize={28} textClassName="text-[22px]" />
+                <div className="opacity-45 grayscale">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src="/brand/pesaroute-logo.png?v=4" alt="PesaRoute" className="h-9 w-auto" />
                 </div>
                 <div className="hidden text-right sm:block">
                   <p className="text-caption uppercase text-ink3">Learning slide</p>
@@ -897,12 +897,6 @@ function SlidePattern() {
       <div className="absolute -right-8 top-8 h-[250px] w-[250px] rounded-full border border-accent/12" />
       <div className="absolute bottom-12 right-14 h-32 w-32 rounded-full border border-accent/20" />
       <div className="absolute bottom-4 right-28 h-20 w-20 rounded-full border border-accent/25" />
-      <div className="absolute bottom-[118px] right-4 h-px w-[360px] rotate-[-18deg] bg-accent/10" />
-      <div className="absolute bottom-[92px] right-0 h-px w-[410px] rotate-[-18deg] bg-accent/10" />
-      <div className="absolute bottom-[66px] right-0 h-px w-[460px] rotate-[-18deg] bg-accent/10" />
-      <span className="absolute bottom-6 left-1/2 -translate-x-1/2 select-none whitespace-nowrap text-[72px] font-semibold leading-none tracking-normal text-ink/[0.045] sm:text-[108px]">
-        PesaRoute
-      </span>
     </div>
   );
 }
