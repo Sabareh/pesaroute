@@ -34,9 +34,9 @@ function CheckGlyph({ className }: { className?: string }) {
 function Stat({ label, value, tone = "accent" }: { label: string; value: string; tone?: "accent" | "amber" | "info" }) {
   const dot = tone === "amber" ? "text-amber" : tone === "info" ? "text-sky" : "text-primary";
   return (
-    <div className="rounded-2xl border border-border bg-surface px-[18px] py-4 shadow-card">
+    <div className="rounded-lg border border-border bg-surface px-[18px] py-4 shadow-card">
       <p className="text-xs font-semibold text-textTertiary">{label}</p>
-      <p className={`mt-2 text-2xl font-bold tracking-[-0.02em] ${dot === "text-primary" ? "text-textPrimary" : "text-textPrimary"}`}>{value}</p>
+      <p className={`mt-2 text-2xl font-bold ${dot === "text-primary" ? "text-textPrimary" : "text-textPrimary"}`}>{value}</p>
     </div>
   );
 }
@@ -161,7 +161,7 @@ export default function ProfessionalLeadsPage() {
           {/* lead list */}
           <div>
             <div className="mb-2.5 flex items-center justify-between">
-              <h2 className="text-[17px] font-semibold tracking-[-0.01em] text-textPrimary">Qualified leads</h2>
+              <h2 className="text-[17px] font-semibold text-textPrimary">Qualified leads</h2>
               <span className="rounded-full border border-border bg-surface px-2.5 py-1 text-xs font-semibold text-textSecondary">Newest first</span>
             </div>
             {leads.length === 0 ? (
@@ -177,7 +177,7 @@ export default function ProfessionalLeadsPage() {
                       key={l.id}
                       type="button"
                       onClick={() => setSelectedId(l.id)}
-                      className={`pr-card-hover block w-full rounded-2xl border bg-surface p-[18px] text-left shadow-card transition ${active ? "border-primary" : "border-border"}`}
+                      className={`pr-card-hover block w-full rounded-lg border bg-surface p-[18px] text-left shadow-card transition ${active ? "border-primary" : "border-border"}`}
                     >
                       <div className="flex items-center justify-between gap-2.5">
                         <span className="text-[13px] font-semibold text-textPrimary">Lead #{l.id}</span>
@@ -186,7 +186,7 @@ export default function ProfessionalLeadsPage() {
                           <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${amt.hidden ? "bg-surfaceSubtle text-textTertiary" : "bg-primary/10 text-primary"}`}>{amt.text}</span>
                         </div>
                       </div>
-                      <h3 className="mt-3 text-base font-semibold tracking-[-0.01em] text-textPrimary">{labelCategory(l.category)}</h3>
+                      <h3 className="mt-3 text-base font-semibold text-textPrimary">{labelCategory(l.category)}</h3>
                       {l.user_question ? <p className="mt-1.5 text-[13px] leading-[1.5] text-textSecondary">{l.user_question}</p> : null}
                       <div className="mt-3 flex flex-wrap gap-1.5">
                         <Chip>{labelTimeline(l.timeline)}</Chip>
@@ -201,7 +201,7 @@ export default function ProfessionalLeadsPage() {
           </div>
 
           {/* lead detail */}
-          <div className="rounded-[18px] border border-border bg-surface shadow-card lg:sticky lg:top-4">
+          <div className="rounded-lg border border-border bg-surface shadow-card lg:sticky lg:top-4">
             {!selected ? (
               <EmptyState title="Select a lead" body="Choose a lead to see its scoped context." />
             ) : (
@@ -213,7 +213,7 @@ export default function ProfessionalLeadsPage() {
                     </span>
                     <span className="rounded-full bg-accent/[0.12] px-2.5 py-1 text-[11px] font-semibold text-primary">{grantLabel}</span>
                   </div>
-                  <h2 className="mt-3 text-[21px] font-semibold tracking-[-0.02em] text-textPrimary">{labelCategory(selected.category)}</h2>
+                  <h2 className="mt-3 text-[21px] font-semibold text-textPrimary">{labelCategory(selected.category)}</h2>
                   <p className="mt-2 text-[13.5px] leading-[1.55] text-textSecondary">
                     {selected.user_question || "The user's full question unlocks for the professional they select."}
                   </p>
@@ -285,7 +285,7 @@ export default function ProfessionalLeadsPage() {
       )}
 
       {/* accepted reviews */}
-      <h2 className="mt-2 text-[17px] font-semibold tracking-[-0.01em] text-textPrimary">Accepted reviews</h2>
+      <h2 className="mt-2 text-[17px] font-semibold text-textPrimary">Accepted reviews</h2>
       {consultations.length === 0 ? (
         <EmptyState title="No accepted reviews yet" body="When a user selects your offer and pays, it appears here." />
       ) : (
@@ -293,7 +293,7 @@ export default function ProfessionalLeadsPage() {
           {consultations.map((c) => {
             const isPaid = c.status === "paid" || c.status === "scheduled" || c.status === "completed";
             return (
-              <div key={c.id} className="flex items-center justify-between gap-3.5 rounded-2xl border border-border bg-surface p-[18px] shadow-card">
+              <div key={c.id} className="flex items-center justify-between gap-3.5 rounded-lg border border-border bg-surface p-[18px] shadow-card">
                 <div>
                   <div className="flex items-center gap-2">
                     <p className="text-sm font-semibold text-textPrimary">Request #{c.id}</p>

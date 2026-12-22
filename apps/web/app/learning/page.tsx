@@ -152,8 +152,8 @@ export default function LearningPage() {
       <section className="border-b border-border bg-surfaceInk px-5 py-16 text-white sm:px-8 sm:py-24">
         <div className="mx-auto grid max-w-7xl gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:items-end">
           <div>
-            <TrustBadge className="border-white/20 bg-white/10 text-white">Phase 2.6 learning loop</TrustBadge>
-            <h1 className="mt-6 max-w-4xl text-5xl font-semibold leading-[1.03] tracking-[-0.045em] sm:text-6xl">
+            <TrustBadge className="text-white/70">Phase 2.6 learning loop</TrustBadge>
+            <h1 className="mt-6 max-w-4xl text-5xl font-semibold leading-[1.03] sm:text-6xl">
               Learn, simulate, reflect, then decide what to ask next.
             </h1>
             <p className="mt-6 max-w-2xl text-lg leading-8 text-white/72">
@@ -180,7 +180,7 @@ export default function LearningPage() {
             ].map(([label, value]) => (
               <div className="rounded-lg border border-white/10 bg-white/[0.07] p-5" key={label}>
                 <p className="text-xs font-semibold uppercase text-white/52">{label}</p>
-                <p className="mt-3 text-xl font-semibold tracking-[-0.01em]">{value}</p>
+                <p className="mt-3 text-xl font-semibold">{value}</p>
               </div>
             ))}
           </div>
@@ -198,7 +198,7 @@ export default function LearningPage() {
             {detailedLessons.map((lesson) => (
               <PremiumCard key={lesson.title}>
                 <TrustBadge tone="muted">Reviewed lesson sample</TrustBadge>
-                <h2 className="mt-4 text-2xl font-semibold tracking-[-0.02em]">{lesson.title}</h2>
+                <h2 className="mt-4 text-2xl font-semibold">{lesson.title}</h2>
                 <p className="mt-3 text-sm leading-6 text-textSecondary">{lesson.summary}</p>
                 <div className="mt-5 rounded-lg border border-border bg-surfaceSubtle p-4">
                   <p className="text-xs font-semibold uppercase text-textTertiary">Kenyan scenario</p>
@@ -260,7 +260,7 @@ export default function LearningPage() {
               <PremiumCard key={step.title}>
                 <step.icon className="h-5 w-5 text-textTertiary" aria-hidden />
                 <p className="mt-5 text-xs font-semibold uppercase text-textTertiary">Step {index + 1}</p>
-                <h2 className="mt-3 text-xl font-semibold tracking-[-0.015em]">{step.title}</h2>
+                <h2 className="mt-3 text-xl font-semibold">{step.title}</h2>
                 <p className="mt-3 text-sm leading-6 text-textSecondary">{step.body}</p>
               </PremiumCard>
             ))}
@@ -279,7 +279,7 @@ export default function LearningPage() {
             {tracks.map(([title, access, body]) => (
               <PremiumCard key={title}>
                 <div className="flex items-start justify-between gap-4">
-                  <h3 className="text-lg font-semibold tracking-[-0.01em]">{title}</h3>
+                  <h3 className="text-lg font-semibold">{title}</h3>
                   <TrustBadge tone={access === "Free" ? "emerald" : "amber"}>{access}</TrustBadge>
                 </div>
                 <p className="mt-3 text-sm leading-6 text-textSecondary">{body}</p>
@@ -293,7 +293,7 @@ export default function LearningPage() {
         <section className="grid gap-4 py-8 lg:grid-cols-[1fr_1fr]">
           <PremiumCard>
             <FileText className="h-5 w-5 text-textTertiary" aria-hidden />
-            <h2 className="mt-4 text-2xl font-semibold tracking-[-0.02em]">Private reflection stays part of the route.</h2>
+            <h2 className="mt-4 text-2xl font-semibold">Private reflection stays part of the route.</h2>
             <p className="mt-3 text-sm leading-6 text-textSecondary">
               Journal entries can link back to a lesson, course, or track. Users can keep entries local-only or sync them
               after login.
@@ -301,7 +301,7 @@ export default function LearningPage() {
           </PremiumCard>
           <PremiumCard>
             <ShieldCheck className="h-5 w-5 text-textTertiary" aria-hidden />
-            <h2 className="mt-4 text-2xl font-semibold tracking-[-0.02em]">QA language stays serious.</h2>
+            <h2 className="mt-4 text-2xl font-semibold">QA language stays serious.</h2>
             <div className="mt-4 grid gap-2">
               {qaNotes.map((note) => (
                 <p className="rounded-lg border border-border bg-surfaceSubtle px-4 py-3 text-sm font-medium text-textSecondary" key={note}>

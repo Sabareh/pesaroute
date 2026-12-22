@@ -1,3 +1,4 @@
+from django.db.models import Count
 from rest_framework import serializers
 
 from learning.models import (
@@ -186,6 +187,7 @@ class LearningTrackDetailSerializer(serializers.ModelSerializer):
 class LearningCourseDetailSerializer(serializers.ModelSerializer):
     track = LearningTrackListSerializer(read_only=True)
     lessons = LearningLessonSummarySerializer(many=True, read_only=True)
+    practice_sets = serializers.SerializerMethodField()
 
     class Meta:
         model = LearningCourse
@@ -200,7 +202,14 @@ class LearningCourseDetailSerializer(serializers.ModelSerializer):
             "is_premium",
             "status",
             "lessons",
+            "practice_sets",
         ]
+
+    def get_practice_sets(self, course):
+        practice_sets = course.practice_sets.filter(status=PracticeSet.Status.PUBLISHED).annotate(
+            question_count=Count("questions", distinct=True)
+        )
+        return PracticeSetListSerializer(practice_sets, many=True, context=self.context).data
 
 
 class LearningResourceSerializer(serializers.ModelSerializer):
@@ -427,10 +436,26 @@ class PracticeSetListSerializer(serializers.ModelSerializer):
     locked = serializers.SerializerMethodField()
     question_count = serializers.IntegerField(read_only=True)
     track_slug = serializers.CharField(source="track.slug", read_only=True, default=None)
+    course_slug = serializers.CharField(source="course.slug", read_only=True, default=None)
 
     class Meta:
         model = PracticeSet
-        fields = ["id", "title", "slug", "description", "kind", "track", "track_slug", "is_premium", "order", "xp_reward", "question_count", "locked"]
+        fields = [
+            "id",
+            "title",
+            "slug",
+            "description",
+            "kind",
+            "track",
+            "track_slug",
+            "course",
+            "course_slug",
+            "is_premium",
+            "order",
+            "xp_reward",
+            "question_count",
+            "locked",
+        ]
 
     def get_locked(self, obj):
         request = self.context.get("request")

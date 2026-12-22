@@ -125,10 +125,10 @@ function makeStyles(t: Theme) {
   const c = t.colors;
   const r = t.radius;
   return StyleSheet.create({
-    eyebrow: { color: c.amber, fontSize: 13, fontWeight: "700", textTransform: "uppercase" },
-    title: { color: c.textPrimary, fontSize: 32, fontWeight: "700", lineHeight: 40, marginTop: 10 },
+    eyebrow: { color: c.amber, fontSize: 13, fontWeight: "600", textTransform: "uppercase" },
+    title: { color: c.textPrimary, fontSize: 32, fontWeight: "600", lineHeight: 40, marginTop: 10 },
     copy: { color: c.textSecondary, fontSize: 16, lineHeight: 24, marginTop: 12 },
-    groupTitle: { color: c.textPrimary, fontSize: 15, fontWeight: "700", marginTop: 20 },
+    groupTitle: { color: c.textPrimary, fontSize: 15, fontWeight: "600", marginTop: 20 },
     pillRow: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 10 },
     pill: {
       backgroundColor: c.surface,
@@ -139,7 +139,7 @@ function makeStyles(t: Theme) {
       paddingVertical: 10
     },
     pillActive: { backgroundColor: c.primary, borderColor: c.primary },
-    pillText: { color: c.textSecondary, fontSize: 13, fontWeight: "700" },
+    pillText: { color: c.textSecondary, fontSize: 13, fontWeight: "600" },
     pillTextActive: { color: c.onPrimary },
     switchRow: {
       alignItems: "center",
@@ -154,7 +154,7 @@ function makeStyles(t: Theme) {
       padding: 14
     },
     switchText: { flex: 1 },
-    switchTitle: { color: c.textPrimary, fontSize: 15, fontWeight: "700" },
+    switchTitle: { color: c.textPrimary, fontSize: 15, fontWeight: "600" },
     switchCopy: { color: c.textSecondary, fontSize: 13, lineHeight: 19, marginTop: 4 },
     error: { color: c.amber, fontSize: 13, lineHeight: 19, marginTop: 10 },
     primaryButton: {
@@ -165,7 +165,7 @@ function makeStyles(t: Theme) {
       marginTop: 20,
       minHeight: 52
     },
-    primaryText: { color: c.onPrimary, fontSize: 15, fontWeight: "700" },
+    primaryText: { color: c.onPrimary, fontSize: 15, fontWeight: "600" },
     secondaryButton: {
       alignItems: "center",
       backgroundColor: c.surfaceAlt,
@@ -174,7 +174,7 @@ function makeStyles(t: Theme) {
       marginTop: 10,
       minHeight: 48
     },
-    secondaryText: { color: c.textPrimary, fontSize: 13, fontWeight: "700" },
+    secondaryText: { color: c.textPrimary, fontSize: 13, fontWeight: "600" },
     disabled: { backgroundColor: c.textTertiary }
   });
 }

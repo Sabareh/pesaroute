@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 
 import { AppShell, AppleLikeNav, PageBanner, PageShell, PremiumCard, PrimaryButton, SecondaryButton } from "../../components/maliprime";
+import { siteImages } from "../../lib/siteAssets";
 
 export const metadata: Metadata = {
   title: "Before paying a land deposit in Kenya | PesaRoute",
@@ -23,7 +24,7 @@ const STEPS = [
   },
   {
     title: "Use a qualified advocate",
-    body: "An advocate should review the title, the search, and the sale agreement before any money moves. This is not where you cut costs."
+    body: "Ask a qualified advocate to review the title, the search and your sale agreement before you pay."
   },
   {
     title: "Get a surveyor to confirm boundaries",
@@ -41,10 +42,10 @@ export default function BeforeYouPayPage() {
       <AppleLikeNav />
       <PageShell>
         <div className="flex flex-col gap-6">
-          <PageBanner accent="amber" badge="Public guide" art="shield"
-            eyebrow="Public guide"
+          <PageBanner accent="amber" art="shield"
             title="Before paying a land deposit in Kenya"
-            description="Most land losses happen because money moved before verification. Here is what to check first - and who to involve. This is educational information, not legal advice."
+            description="Prepare your questions about ownership, boundaries, the agreement and your deposit before you pay. Use this guide alongside independent professional checks. It is educational information, not legal advice."
+            visual={siteImages.land}
           >
             <div className="flex flex-wrap gap-3">
               <PrimaryButton href="/land/checklist">Open the full checklist</PrimaryButton>
@@ -52,20 +53,23 @@ export default function BeforeYouPayPage() {
             </div>
           </PageBanner>
 
-          <div className="flex flex-col gap-3">
+          <ol className="flex flex-col gap-3">
             {STEPS.map((step, index) => (
-              <PremiumCard key={step.title}>
-                <h3 className="text-base font-semibold text-textPrimary">
-                  {index + 1}. {step.title}
-                </h3>
-                <p className="mt-2 text-sm text-textSecondary">{step.body}</p>
-              </PremiumCard>
+              <li key={step.title}><PremiumCard>
+                <div className="flex items-start gap-3">
+                  <span className="w-6 shrink-0 pt-0.5 text-right text-sm font-semibold tabular-nums text-textTertiary">{index + 1}.</span>
+                  <div className="min-w-0">
+                    <h2 className="text-base font-semibold leading-6 text-textPrimary">{step.title}</h2>
+                    <p className="mt-3 max-w-[70ch] text-sm leading-6 text-textSecondary">{step.body}</p>
+                  </div>
+                </div>
+              </PremiumCard></li>
             ))}
-          </div>
+          </ol>
 
           <PremiumCard>
-            <h3 className="text-base font-semibold text-textPrimary">Important</h3>
-            <ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-textSecondary">
+            <h2 className="text-base font-semibold text-textPrimary">Who confirms ownership?</h2>
+            <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-6 text-textSecondary">
               <li>PesaRoute does not verify land ownership or replace the official land registry.</li>
               <li>PesaRoute does not provide legal advice or guarantee a land deal is safe.</li>
               <li>Official verification happens through Ardhisasa / the Ministry of Lands and a qualified advocate.</li>

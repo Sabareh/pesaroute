@@ -37,8 +37,9 @@ export default function SourcesPage() {
       <p className="text-caption font-semibold uppercase tracking-[0.08em] text-primary">Trust</p>
       <h1 className="mt-2 text-title font-bold text-textPrimary">Sources</h1>
       <p className="mt-3 text-body text-textSecondary">
-        PesaRoute does not invent numbers. Every rate, fee, and term in the catalog is tied to a citable reference so
-        users know what to verify before making a decision.
+        Inspect the source and date attached to each catalog figure. Some records have missing or outdated evidence;
+        their presence in the catalog does not establish that they have been independently verified. Calculator assumptions
+        and generated Land examples are illustrative, not published market observations.
       </p>
 
       {SOURCE_GROUPS.map((group) => (

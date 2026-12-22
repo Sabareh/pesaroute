@@ -55,10 +55,10 @@ export default function StartPage() {
       <JsonLd data={faqJsonLd(FAQ_ITEMS)} />
 
       {/* hero */}
-      <section style={{ background: `linear-gradient(180deg,${M.PAPER} 0%,#fff 80%)` }}>
+      <section style={{ background: M.PAPER }}>
         <div className="mx-auto max-w-[900px] px-5 pb-14 pt-[54px] text-center sm:px-8 lg:pt-[64px]">
           <Eyebrow>Start here</Eyebrow>
-          <h1 className="mt-4 text-[36px] font-extrabold leading-[1.08] tracking-[-0.03em] sm:text-[48px]">
+          <h1 className="mt-4 text-[36px] font-semibold leading-[1.08] sm:text-[48px]">
             I have money. <span style={{ color: M.ACCENT }}>Where should I start?</span>
           </h1>
           <p className="mx-auto mt-4 max-w-[560px] text-[16.5px] leading-[1.6]" style={{ color: M.INK2 }}>
@@ -75,7 +75,7 @@ export default function StartPage() {
                 <Link
                   key={r.id}
                   href={`/marketplace/finder?range=${r.id}`}
-                  className="rounded-full border border-[rgba(11,18,32,0.14)] bg-white px-3.5 py-2 text-[13.5px] font-bold transition-colors hover:border-[#0C8A57] hover:text-[#0C8A57]"
+                  className="rounded-full border border-[#E3E8EE] bg-white px-3.5 py-2 text-[13.5px] font-medium transition-colors hover:border-[#533AFD] hover:text-[#533AFD]"
                   style={{ color: M.INK2 }}
                 >
                   {r.label}
@@ -91,7 +91,7 @@ export default function StartPage() {
                   key={label}
                   href={href}
                   className="rounded-full px-3.5 py-2 text-[13.5px] font-bold transition-opacity hover:opacity-85"
-                  style={{ color: M.ACCENT, background: "rgba(12,138,87,0.10)" }}
+                  style={{ color: M.ACCENT, background: "rgba(83,58,253,0.10)" }}
                 >
                   {label}
                 </Link>
@@ -110,12 +110,12 @@ export default function StartPage() {
         <div className="mx-auto max-w-[1000px] px-5 py-[70px] sm:px-8">
           <div className="text-center">
             <Eyebrow>What happens next</Eyebrow>
-            <h2 className="mt-3 text-[28px] font-extrabold tracking-[-0.025em] sm:text-[34px]">Your amount, walked through the route.</h2>
+            <h2 className="mt-3 text-[28px] font-semibold sm:text-[34px]">Your amount, walked through the route.</h2>
           </div>
           <div className="mt-9 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {ROUTE_STEPS.map(([title, body], i) => (
               <div key={title} className="rounded-[16px] border border-[rgba(11,18,32,0.1)] bg-white p-5">
-                <span className="flex h-8 w-8 items-center justify-center rounded-full text-[13px] font-extrabold" style={{ color: M.ACCENT, background: "rgba(12,138,87,0.10)" }}>
+                <span className="flex h-8 w-8 items-center justify-center rounded-full text-[13px] font-semibold" style={{ color: M.ACCENT, background: "rgba(83,58,253,0.10)" }}>
                   {i + 1}
                 </span>
                 <h3 className="mt-3 text-[15.5px] font-bold">{title}</h3>
@@ -133,7 +133,7 @@ export default function StartPage() {
         <div className="mx-auto grid max-w-[1100px] gap-12 px-5 py-[70px] sm:px-8 lg:grid-cols-[0.9fr_1.1fr]">
           <div>
             <Eyebrow>Plan privately</Eyebrow>
-            <h2 className="mt-3 text-[28px] font-extrabold tracking-[-0.025em] sm:text-[32px]">Your money stays your business.</h2>
+            <h2 className="mt-3 text-[28px] font-semibold sm:text-[32px]">Your money stays your business.</h2>
             <p className="mt-4 max-w-[400px] text-[15px] leading-[1.6]" style={{ color: M.INK2 }}>
               Learn and simulate without exposing your wealth: ranges instead of exact amounts, no PINs or passwords ever,
               and nothing shared with anyone unless you explicitly grant it.
@@ -148,7 +148,7 @@ export default function StartPage() {
             </div>
           </div>
           <div>
-            <h2 className="mb-4 text-[20px] font-extrabold tracking-[-0.02em]">Common questions</h2>
+            <h2 className="mb-4 text-[20px] font-semibold">Common questions</h2>
             <Faq items={FAQ_ITEMS} />
           </div>
         </div>

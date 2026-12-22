@@ -5,6 +5,7 @@ import { useState } from "react";
 
 import { PremiumCard, TrustBadge } from "../components/maliprime";
 import type { MarketplaceProduct } from "../lib/api";
+import { loanFacts } from "./loanPresentation";
 
 type Tone = "primary" | "emerald" | "amber" | "danger" | "muted";
 
@@ -47,6 +48,7 @@ export function MarketplaceCard({
   onToggleCompare?: () => void;
 }) {
   const isSacco = SACCO_TYPES.has(product.product_type);
+  const isLoan = product.product_type === "loan";
   return (
     <PremiumCard>
       <div className="flex items-start justify-between gap-3">
@@ -62,11 +64,17 @@ export function MarketplaceCard({
         <FreshnessBadge status={product.freshness_status} />
         <SourceBadge confidence={product.source_confidence} />
         {product.mpesa_paybill_available ? <TrustBadge tone="emerald">M-Pesa</TrustBadge> : null}
-        <TrustBadge tone={product.risk_level === "low" ? "muted" : "amber"}>{product.risk_level.replace(/_/g, " ")} risk</TrustBadge>
-        <TrustBadge tone={product.liquidity_level === "high" ? "emerald" : "muted"}>{product.liquidity_level} liquidity</TrustBadge>
+        {!isLoan ? <>
+          <TrustBadge tone={product.risk_level === "low" ? "muted" : "amber"}>{product.risk_level.replace(/_/g, " ")} risk</TrustBadge>
+          <TrustBadge tone={product.liquidity_level === "high" ? "emerald" : "muted"}>{product.liquidity_level} liquidity</TrustBadge>
+        </> : null}
       </div>
 
-      {isSacco ? (
+      {isLoan && product.loan_terms ? (
+        <dl className="mt-3 grid grid-cols-2 gap-3 text-sm">
+          {loanFacts(product.loan_terms).slice(0, 5).map((fact) => <Field key={fact.key} label={fact.label} value={fact.value} />)}
+        </dl>
+      ) : isSacco ? (
         <dl className="mt-3 grid grid-cols-2 gap-2 text-sm">
           <Field label="Dividend" value={product.dividend_rate_latest ? `${product.dividend_rate_latest}%` : "-"} />
           <Field label="Deposit interest" value={product.interest_on_deposits_latest ? `${product.interest_on_deposits_latest}%` : "-"} />
@@ -101,9 +109,9 @@ export function MarketplaceCard({
         <Link href={`/marketplace/products/${product.slug}`} className="rounded-full border border-border px-3 py-1.5 text-xs hover:border-borderStrong">
           Details
         </Link>
-        <Link href={`/simulate/${product.slug}`} className="rounded-full border border-border px-3 py-1.5 text-xs hover:border-borderStrong">
+        {!isLoan ? <Link href={`/simulate/${product.slug}`} className="rounded-full border border-border px-3 py-1.5 text-xs hover:border-borderStrong">
           Simulate
-        </Link>
+        </Link> : null}
         {onToggleCompare ? (
           <button
             type="button"

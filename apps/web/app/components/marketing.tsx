@@ -1,37 +1,34 @@
 import Link from "next/link";
+import { Search } from "lucide-react";
 import type { ReactNode } from "react";
+
+import { BrandLogo } from "./BrandLogo";
+import { StandaloneMobileNav } from "./StandaloneMobileNav";
+import { SITE_NAV_ITEMS } from "./siteNavigation";
 
 // Shared kit for standalone marketing/acquisition pages (/start, /mmf, /land, …).
 // Server-renderable on purpose: no hooks, FAQ uses native <details>, so landers
-// ship as static HTML with metadata. Palette = MaliPrime Kenya literals
-// (fixed-light marketing surfaces, like the homepage).
+// ship as static HTML with metadata. The fixed-light palette follows the
+// Stripe-led product-infrastructure system defined in DESIGN.md.
 export const M = {
-  FONT: "'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif",
-  ACCENT: "#0C8A57",
-  BRIGHT: "#0FA36B",
-  DEEP: "#064E3B",
-  CHARCOAL: "#0B1220",
-  INK: "#0B1220",
-  INK2: "#4D5A57",
-  INK3: "#74807C",
+  FONT: "var(--font-sans)",
+  ACCENT: "#533AFD",
+  BRIGHT: "#0C8A57",
+  DEEP: "#1C1E54",
+  CHARCOAL: "#0D253D",
+  INK: "#0D253D",
+  INK2: "#425466",
+  INK3: "#697386",
   RED: "#C1121F",
-  GOLD: "#C49A3A",
-  PAPER: "#F8F7F2"
+  GOLD: "#F5A623",
+  PAPER: "#F6F9FC"
 } as const;
 
 export const brandBtn =
-  "inline-flex items-center justify-center gap-2 rounded-[10px] bg-[#0C8A57] font-bold text-white transition-colors hover:bg-[#0A6E46]";
+  "pr-action inline-flex items-center justify-center gap-2 rounded-full bg-[#533AFD] font-semibold text-white transition-colors hover:bg-[#4434D4]";
 
 export const outlineBtn =
-  "inline-flex items-center justify-center gap-2.5 rounded-[10px] border-[1.5px] border-[rgba(11,18,32,0.16)] bg-white font-bold transition-colors hover:border-[rgba(11,18,32,0.32)]";
-
-const NAV_LINKS: Array<[string, string]> = [
-  ["Learn", "/learn"],
-  ["Simulate", "/simulate"],
-  ["Markets", "/marketplace"],
-  ["Land", "/land"],
-  ["Pricing", "/pricing"]
-];
+  "pr-action inline-flex items-center justify-center gap-2.5 rounded-full border border-[#A8C3DE] bg-white font-semibold text-[#533AFD] transition-colors hover:border-[#533AFD]";
 
 export const TRUST_ITEMS = [
   "No M-Pesa PIN",
@@ -60,7 +57,7 @@ export function TrustStrip({ tone = "light" }: { tone?: "light" | "dark" }) {
 
 export function Eyebrow({ children }: { children: ReactNode }) {
   return (
-    <p className="text-[12.5px] font-bold uppercase tracking-[0.1em]" style={{ color: M.ACCENT }}>
+    <p className="text-[12.5px] font-semibold uppercase" style={{ color: M.ACCENT }}>
       {children}
     </p>
   );
@@ -70,8 +67,8 @@ export function Faq({ items }: { items: Array<[string, string]> }) {
   return (
     <div className="flex flex-col gap-3">
       {items.map(([q, a], i) => (
-        <details key={q} open={i === 0} className="group rounded-[14px] border border-[rgba(11,18,32,0.1)] bg-white">
-          <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-[16px] text-[15px] font-bold [&::-webkit-details-marker]:hidden">
+        <details key={q} open={i === 0} className="group rounded-xl border border-[#E3E8EE] bg-white">
+          <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-[16px] text-[15px] font-medium [&::-webkit-details-marker]:hidden">
             {q}
             <span className="text-[18px] leading-none transition-transform group-open:rotate-45" style={{ color: M.INK3 }} aria-hidden>
               +
@@ -89,36 +86,35 @@ export function Faq({ items }: { items: Array<[string, string]> }) {
 export function MarketingShell({ children }: { children: ReactNode }) {
   return (
     <div className="min-h-screen bg-white" style={{ fontFamily: M.FONT, color: M.INK }}>
-      <link rel="preconnect" href="https://fonts.googleapis.com" />
-      <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-      <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-
-      <header className="sticky top-0 z-50 border-b border-[rgba(11,18,32,0.08)] bg-white">
-        <div className="mx-auto flex h-16 max-w-[1200px] items-center gap-5 px-5 sm:px-8">
-          <Link href="/" className="flex items-center" aria-label="PesaRoute home">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/brand/pesaroute-logo.png?v=4" alt="PesaRoute" className="h-8 w-auto" />
+      <header className="sticky top-0 z-50 border-b border-[#E3E8EE] bg-white/95 backdrop-blur">
+        <div className="mx-auto flex h-16 max-w-[1280px] items-center gap-5 border-x border-[#E3E8EE] px-5 sm:px-8">
+          <Link href="/" className="flex min-h-11 items-center" aria-label="PesaRoute home">
+            <BrandLogo className="h-8 w-auto" priority />
           </Link>
-          <nav className="ml-4 hidden items-center gap-[26px] lg:flex" aria-label="Main">
-            {NAV_LINKS.map(([label, href]) => (
-              <Link key={label} href={href} className="text-[14.5px] font-semibold transition-colors hover:text-[#0C8A57]" style={{ color: "#3C4858" }}>
-                {label}
+          <nav className="mx-auto hidden h-full items-center gap-1 lg:flex" aria-label="Main">
+            {SITE_NAV_ITEMS.map((item) => (
+              <Link key={item.label} href={item.href} className="pr-site-nav-link inline-flex h-full min-h-11 items-center px-3 text-[14px] font-medium transition-colors hover:text-[#533AFD]" style={{ color: M.INK2 }}>
+                {item.label}
               </Link>
             ))}
           </nav>
-          <div className="ml-auto">
-            <Link href="/learn" className={`${brandBtn} whitespace-nowrap px-5 py-[11px] text-[14.5px]`}>
+          <div className="ml-auto flex items-center gap-3">
+            <Link href="/marketplace/products" aria-label="Search products" title="Search products" className="hidden h-11 w-11 items-center justify-center rounded-md border border-[#D7DEE7] text-[#425466] transition-colors hover:border-[#533AFD] hover:text-[#533AFD] sm:inline-flex">
+              <Search className="h-[18px] w-[18px]" aria-hidden />
+            </Link>
+            <Link href="/learn" className={`${brandBtn} hidden whitespace-nowrap px-5 py-[11px] text-[14.5px] sm:inline-flex`}>
               Start free
             </Link>
           </div>
+          <StandaloneMobileNav actions={[{ href: "/learn", label: "Start free", primary: true }]} />
         </div>
       </header>
 
       <main>{children}</main>
 
       <footer style={{ background: M.CHARCOAL, color: "rgba(255,255,255,0.72)" }}>
-        <div className="mx-auto flex max-w-[1200px] flex-wrap items-center justify-between gap-6 px-5 pb-8 pt-12 sm:px-8">
-          <span className="text-[18px] font-extrabold tracking-[-0.02em]">
+        <div className="mx-auto flex max-w-[1280px] flex-wrap items-center justify-between gap-6 border-x border-white/10 px-5 pb-8 pt-12 sm:px-8">
+          <span className="text-[18px] font-semibold">
             <span className="text-white">Pesa</span>
             <span style={{ color: M.BRIGHT }}>Route</span>
           </span>

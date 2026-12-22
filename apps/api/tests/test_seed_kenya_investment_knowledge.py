@@ -3,7 +3,7 @@ from django.core.management import call_command
 
 from catalog.models import ProductCategory, ProductPassport
 from knowledge.models import DataSource, Regulator, SourceRecord
-from learning.models import LearningLesson, LearningResource, LearningTrack
+from learning.models import LearningContentSource, LearningCourse, LearningLesson, LearningResource, LearningTrack
 
 
 @pytest.mark.django_db
@@ -69,3 +69,29 @@ def test_public_apis_return_seeded_source_linked_content(client):
     source_response = client.get(f"/api/knowledge/sources/{cma_source.id}/")
     assert source_response.status_code == 200
     assert source_response.json()["slug"] == "cma-licensee-register"
+
+
+@pytest.mark.django_db
+def test_money_market_fund_track_has_a_complete_multi_course_curriculum():
+    call_command("seed_kenya_investment_knowledge")
+
+    track = LearningTrack.objects.get(slug="money-market-funds")
+    courses = LearningCourse.objects.filter(track=track).order_by("order")
+
+    assert list(courses.values_list("title", flat=True)) == [
+        "Money Market Funds: Start Here",
+        "How MMFs Work in Kenya",
+        "Compare MMFs Like a Careful Buyer",
+        "Build Your Short-Term Cash System",
+        "Review Your MMF Plan With Confidence",
+    ]
+    assert list(courses.values_list("estimated_minutes", flat=True)) == [45, 48, 52, 50, 45]
+    assert sum(courses.values_list("estimated_minutes", flat=True)) == track.estimated_minutes
+    assert LearningLesson.objects.filter(course__track=track).count() == 25
+
+    verification_lesson = LearningLesson.objects.get(
+        course__track=track,
+        slug="verify-the-manager-scheme-and-documents",
+    )
+    assert verification_lesson.content_sources.filter(organization="Capital Markets Authority Kenya").exists()
+    assert LearningContentSource.objects.filter(title="How Money Market Funds Work in Kenya").exists()

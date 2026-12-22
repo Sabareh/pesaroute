@@ -5,6 +5,7 @@ import { useState } from "react";
 
 import { ErrorState, FilterChip, PageBanner, PremiumCard, TrustBadge } from "../../components/maliprime";
 import { postFinder } from "../../lib/api";
+import { siteImages } from "../../lib/siteAssets";
 import { NoAdviceNote } from "../_components";
 
 type Question = { key: string; label: string; options: Array<{ value: string; label: string }> };
@@ -66,6 +67,7 @@ export function FinderWizard() {
         eyebrow="Product Finder"
         title="What should I understand for my goal?"
         description="This gives you products to understand and options to compare - never a recommendation to invest."
+        visual={siteImages.marketplace}
       />
 
       <PremiumCard>
@@ -95,7 +97,7 @@ export function FinderWizard() {
           {result.route_to_land_safety ? (
             <PremiumCard className="border-amber/20 bg-amber/[0.06]">
               <p className="text-sm font-semibold text-amber">Land needs a safety workflow, not just a price comparison.</p>
-              <Link href="/land-decision-safety" className="mt-2 inline-block text-sm text-accent">Open Land Decision Safety</Link>
+              <Link href="/land" className="mt-2 inline-block text-sm text-accent">Open Land overview</Link>
             </PremiumCard>
           ) : null}
 

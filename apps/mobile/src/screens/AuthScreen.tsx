@@ -66,11 +66,10 @@ export function AuthScreen({ onDone }: { onDone?: () => void }) {
   if (mode === "welcome") {
     return (
       <View>
-        <Text style={mt.eyebrow}>Privacy-first investing education</Text>
-        <Text style={[mt.title, styles.titleSpacing]}>Jifunze first. Move money elsewhere.</Text>
+        <Text style={mt.title}>Compare before you commit.</Text>
         <Text style={[mt.subtitle, styles.copySpacing]}>
-          Use PesaRoute anonymously for learning, routes, simulators, and scam checks. Create an account only when you
-          want to sync private journal or portfolio mirror data.
+          Define what your money must do, compare two to four products, and keep the evidence gaps and questions in one
+          brief. You can begin without an account.
         </Text>
 
         <Pressable accessibilityRole="button" onPress={handleContinueAnonymously} style={styles.primaryButton}>
@@ -92,9 +91,8 @@ export function AuthScreen({ onDone }: { onDone?: () => void }) {
 
   return (
     <View>
-      <Text style={mt.eyebrow}>{isRegister ? "Create account" : "Welcome back"}</Text>
-      <Text style={[mt.title, styles.titleSpacing]}>{isRegister ? "Save privately when ready" : "Log in to sync private notes"}</Text>
-      <Text style={[mt.subtitle, styles.copySpacing]}>Enter your PesaRoute account details to sync private notes.</Text>
+      <Text style={mt.title}>{isRegister ? "Create your PesaRoute account" : "Welcome back"}</Text>
+      <Text style={[mt.subtitle, styles.copySpacing]}>Sync your brief, shortlist, learning progress, and private notes across devices.</Text>
 
       <View style={styles.form}>
         <TextInput
@@ -166,7 +164,6 @@ function makeStyles(t: Theme) {
   const c = t.colors;
   const r = t.radius;
   return StyleSheet.create({
-    titleSpacing: { marginTop: 10 },
     copySpacing: { marginTop: 12 },
     form: { gap: 10, marginTop: 20 },
     input: {
@@ -184,23 +181,25 @@ function makeStyles(t: Theme) {
     primaryButton: {
       alignItems: "center",
       backgroundColor: c.primary,
-      borderRadius: r.md,
+      borderRadius: r.pill,
       justifyContent: "center",
       marginTop: 18,
       minHeight: 52,
       paddingHorizontal: 14
     },
-    primaryText: { color: c.onPrimary, fontSize: 15, fontWeight: "700" },
+    primaryText: { color: c.onPrimary, fontSize: 15, fontWeight: "600" },
     secondaryButton: {
       alignItems: "center",
       backgroundColor: c.surfaceAlt,
-      borderRadius: r.md,
+      borderColor: c.border,
+      borderRadius: r.pill,
+      borderWidth: 1,
       flex: 1,
       justifyContent: "center",
       minHeight: 48,
       paddingHorizontal: 12
     },
-    secondaryText: { color: c.textPrimary, fontSize: 13, fontWeight: "700", textAlign: "center" },
+    secondaryText: { color: c.textPrimary, fontSize: 13, fontWeight: "600", textAlign: "center" },
     disabled: { backgroundColor: c.textTertiary }
   });
 }

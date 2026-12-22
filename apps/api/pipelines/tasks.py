@@ -90,6 +90,15 @@ def scan_catalog_freshness() -> dict:
     now = timezone.now()
     counts = {"fresh": 0, "acceptable": 0, "stale": 0, "unknown": 0}
     for product in InvestmentProduct.objects.prefetch_related("rate_snapshots").all():
+        if product.product_type == InvestmentProduct.ProductType.LOAN:
+            from planning.loan_catalog import loan_freshness
+
+            label = loan_freshness(product.loan_terms.get("checked_on"))
+            if product.freshness_status != label:
+                product.freshness_status = label
+                product.save(update_fields=["freshness_status", "updated_at"])
+            counts[label] += 1
+            continue
         current = product.rate_snapshots.filter(is_current=True).order_by("-snapshot_date").first()
         if not current:
             label = InvestmentProduct.FreshnessStatus.UNKNOWN
@@ -107,3 +116,25 @@ def scan_catalog_freshness() -> dict:
         counts[label] += 1
     logger.info("scan_catalog_freshness: %s", counts)
     return counts
+
+
+@shared_task(name="pipelines.tasks.refresh_loan_products")
+def refresh_loan_products() -> list:
+    from pipelines.connectors.loans import refresh_loans
+
+    results = refresh_loans(scheduled=True)
+    for result in results:
+        if result["status"] == "failed":
+            logger.error("Loan source refresh failed: %s", result)
+    return results
+
+
+@shared_task(name="pipelines.tasks.refresh_land_market")
+def refresh_land_market() -> list:
+    from land.market_pipeline import refresh_land_market as refresh
+
+    results = refresh(publish=True, scheduled=True)
+    for result in results:
+        if result["status"] in {"failed", "needs_review"}:
+            logger.warning("Land source requires attention: %s", result)
+    return results

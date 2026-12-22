@@ -4,9 +4,9 @@
 // By default it is theme-adaptive: the shield/route strokes and the wordmark
 // resolve the --c-primary / --c-textPrimary tokens, so it works on the app's light
 // AND dark surfaces (a white-background raster logo cannot). Pass `fixedLight` on
-// the standalone marketing surfaces (the homepage) that stay light regardless of
-// the saved theme, so it never flips to dark colours on a white nav. The wordmark
-// inherits the surrounding font (Manrope on the homepage, the app font elsewhere).
+// the standalone marketing surfaces that stay light regardless of the saved
+// theme, so it never flips to dark colours on a white nav. The wordmark inherits
+// the product's fast system font stack.
 
 export function BrandLockup({
   markSize = 26,
@@ -17,8 +17,8 @@ export function BrandLockup({
   textClassName?: string;
   fixedLight?: boolean;
 }) {
-  const brand = fixedLight ? "#0C8A57" : "rgb(var(--c-primary))";
-  const ink = fixedLight ? "#0B1220" : "rgb(var(--c-textPrimary))";
+  const brand = fixedLight ? "#533AFD" : "rgb(var(--c-primary))";
+  const ink = fixedLight ? "#0D253D" : "rgb(var(--c-textPrimary))";
   return (
     <span className="inline-flex items-center gap-2">
       <svg width={markSize} height={Math.round((markSize * 60) / 52)} viewBox="0 0 52 60" fill="none" aria-hidden>
@@ -27,7 +27,7 @@ export function BrandLockup({
         <path d="M14.5 49 L23 49 L21 41 L16.5 41 Z" style={{ fill: ink }} />
         <circle cx="30.5" cy="15" r="4.6" fill="none" style={{ stroke: brand }} strokeWidth="2.6" />
       </svg>
-      <span className={`${textClassName} font-extrabold leading-none tracking-[-0.02em]`} style={{ color: ink }}>
+      <span className={`${textClassName} font-semibold leading-none`} style={{ color: ink }}>
         Pesa<span style={{ color: brand }}>Route</span>
       </span>
     </span>

@@ -2,6 +2,43 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Short spatial continuity for local workspace changes; inputs are never remounted. */
+.pr-motion-panels > [role="tabpanel"]:not([hidden]) {
+  animation: pr-panel-arrive 240ms cubic-bezier(.16,1,.3,1);
+}
+.pr-result-change { animation: pr-result-change 220ms ease-out; }
+.pr-calculation-segment { transition: transform 500ms cubic-bezier(.16,1,.3,1); }
+@keyframes pr-panel-arrive {
+  from { opacity: .75; transform: translateX(10px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes pr-result-change {
+  from { opacity: .6; }
+  to { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pr-motion-panels > [role="tabpanel"]:not([hidden]), .pr-result-change { animation: none; }
+  .pr-calculation-segment { transition: none; }
+}
+
+.pr-page-title { font-size: 28px; line-height: 1.2; font-weight: 800; letter-spacing: 0; color: rgb(var(--c-ink)); text-wrap: balance; }
+.pr-section-title { font-size: 24px; line-height: 1.25; font-weight: 500; letter-spacing: 0; color: rgb(var(--c-ink)); }
+.pr-page-container { width: 100%; max-width: 1280px; margin-inline: auto; padding-inline: 20px; }
+.pr-diagonal-section { position: relative; isolation: isolate; margin-block: 88px; padding-block: 56px; }
+.pr-diagonal-section::before { content: ""; position: absolute; z-index: -1; inset: 0; background: var(--diagonal-surface, rgb(var(--c-surfaceSubtle))); transform: skewY(-6deg) translateZ(0); }
+.pr-diagonal-section::after { content: ""; position: absolute; top: -8px; right: 7%; width: 152px; height: 10px; background: #32d8cb; box-shadow: 72px -10px 0 #8063f3; transform: skewY(-6deg); pointer-events: none; }
+.pr-diagonal-dark { --diagonal-surface: #0a2540; }
+.pr-home-expressive-title { font-size: 40px; line-height: 1.06; font-weight: 800; letter-spacing: 0; text-wrap: balance; }
+@media (min-width: 640px) { .pr-home-expressive-title { font-size: 56px; } }
+@media (min-width: 1024px) { .pr-home-expressive-title { font-size: 64px; } }
+@media (min-width: 1536px) { .pr-home-expressive-title { font-size: 72px; } }
+.pr-diagonal-cool { --diagonal-surface: #eaf7f6; }
+.dark .pr-diagonal-cool { --diagonal-surface: #11383b; }
+@media (max-width: 639px) { .pr-diagonal-section { margin-block: 44px; padding-block: 28px; } .pr-diagonal-section::after { width: 82px; right: 20%; height: 7px; box-shadow: 48px -7px 0 #8063f3; } }
+@media (min-width: 640px) { .pr-page-container { padding-inline: 32px; } }
+@media (min-width: 1024px) { .pr-page-container { padding-inline: 48px; } }
+@media (min-width: 640px) { .pr-page-title { font-size: 40px; line-height: 1.12; } .pr-section-title { font-size: 28px; } }
+
 /*
   PesaRoute "MaliPrime Liquid" theme tokens.
 
@@ -45,35 +82,56 @@
 */
 :root {
   color-scheme: light;
+  --font-sans: "Inter Variable", Inter, "Segoe UI", sans-serif;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --duration-control: 220ms;
+  --duration-composition: 400ms;
+  --shadow-overlay: inset 0 1px 0 rgb(255 255 255 / 0.1), 0 50px 100px -20px rgb(50 50 93 / 0.25), 0 30px 60px -30px rgb(0 0 0 / 0.3);
+  --shadow-action: 0 4px 8px -2px rgb(50 50 93 / 0.18), 0 2px 4px -1px rgb(10 37 64 / 0.12);
 
   /* ---- Canonical "MaliPrime Kenya" tokens (single source of truth) ----
      Primary is Kenya Green (#0C8A57) on warm paper white; charcoal-black
      carries authority; red is strictly risk/destructive; gold is capped to
      Premium/Verified. See docs/pesaroute-kenyan-design-direction.md. */
-  --c-page: 248 247 242; /* #F8F7F2 warm paper background behind all panels */
+  --c-page: 246 249 252; /* #F6F9FC cool civic canvas */
   --c-surface: 255 255 255; /* #FFFFFF cards, panels, navbar, inputs */
-  --c-surfaceSubtle: 241 244 242; /* #F1F4F2 insets, hover fills, tracks */
-  --c-surfaceMuted: 234 239 234; /* #EAEFEA quietest surface / disabled */
-  --c-ink: 11 18 32; /* #0B1220 primary text, headings, icons */
-  --c-ink2: 77 90 87; /* #4D5A57 secondary / body copy (green-warmed) */
-  --c-ink3: 116 128 124; /* #74807C tertiary, captions, eyebrows */
-  --c-primary: 12 138 87; /* #0C8A57 Kenya Green - CTAs (white text), links, active */
-  --c-primaryStrong: 10 110 70; /* #0A6E46 hover / pressed CTA */
-  --c-accent: 15 163 107; /* #0FA36B bright green - rings, badges, tiles (non-text) */
-  --c-emerald: 12 138 87; /* success/positive = the primary green family */
+  --c-surfaceSubtle: 238 243 247; /* #EEF3F7 insets, hover fills, tracks */
+  --c-surfaceMuted: 230 237 243; /* #E6EDF3 quietest surface / disabled */
+  --c-ink: 10 37 64; /* #0A2540 primary text, headings, icons */
+  --c-ink2: 66 84 102; /* #425466 secondary / body copy */
+  --c-ink3: 105 115 134; /* #697386 tertiary, captions, metadata */
+  --c-primary: 83 58 253; /* #533AFD indigo - CTAs, links, active navigation */
+  --c-primaryStrong: 68 52 212; /* #4434D4 hover / pressed CTA */
+  --c-primaryText: 83 58 253; /* accessible indigo text on light surfaces */
+  --c-primarySoft: 233 231 255; /* #E9E7FF selected and learning context */
+  --c-accent: 102 94 253; /* #665EFD supporting indigo signal */
+  --c-emerald: 8 122 77; /* #087A4D accessible success text on light surfaces */
   --c-greenSoft: 231 244 236; /* #E7F4EC success / brand tint background */
-  --c-deepGreen: 6 78 59; /* #064E3B forest bands, footer alt surfaces */
+  --c-deepGreen: 28 30 84; /* #1C1E54 brand-dark product bands */
   --c-warning: 161 98 7; /* #A16207 caution, medium-risk (text-safe amber) */
   --c-amberSoft: 254 243 199; /* #FEF3C7 caution tint background */
   --c-danger: 193 18 31; /* #C1121F Kenya Red - risk flags, destructive ONLY */
   --c-dangerSoft: 253 232 232; /* #FDE8E8 error tint background */
   --c-gold: 196 154 58; /* #C49A3A Premium badge + Verified seal ONLY */
   --c-info: 2 132 199; /* #0284C7 informational accents & secondary links */
-  --c-violet: 109 93 251; /* #6D5DFB learning / XP accent */
-  --c-surfaceInk: 11 18 32; /* #0B1220 charcoal-black sidebar, banners, hero bands */
+  --c-infoSoft: 232 245 252; /* #E8F5FC source and explanation context */
+  --c-violet: 83 58 253; /* #533AFD learning / XP / brand accent */
+  --c-surfaceInk: 28 30 84; /* #1C1E54 Stripe-led authority chrome */
 
-  --c-border: #e4e7e2; /* #E4E7E2 warm hairline dividers */
-  --c-borderStrong: #c9d0cb; /* #C9D0CB emphasized dividers */
+  /* ---- Simulation workflow: wayfinding, never recommendation ---- */
+  --c-stagePlan: 154 74 16; /* #9A4A10 warm planning and assumptions */
+  --c-stagePlanSoft: 255 247 237; /* #FFF7ED */
+  --c-stageSimulate: 8 122 77; /* #087A4D calculations and retained outcomes */
+  --c-stageSimulateSoft: 231 244 236; /* #E7F4EC */
+  --c-stageResearch: 2 132 199; /* #0284C7 sources and evidence */
+  --c-stageResearchSoft: 232 245 252; /* #E8F5FC */
+  --c-stageCompare: 83 58 253; /* #533AFD selected comparison context */
+  --c-stageCompareSoft: 233 231 255; /* #E9E7FF */
+  --c-stageReview: 71 85 105; /* #475569 retained record and reflection */
+  --c-stageReviewSoft: 241 245 249; /* #F1F5F9 */
+
+  --c-border: #e3e8ee; /* Stripe hairline */
+  --c-borderStrong: #a8c3de; /* emphasized input / structural divider */
 
   /* ---- Legacy aliases -> canonical (no new colours, just indirection) ---- */
   --c-background: var(--c-page);
@@ -98,9 +156,9 @@
   --c-purpleAccent: var(--c-violet);
 
   /* ---- Elevation: two shadows only ---- */
-  --shadow-card: 0 1px 0 rgba(17, 17, 15, 0.04); /* hairline lift - all cards */
+  --shadow-card: none; /* cards are flat and structured by hairlines */
   --shadow-soft: 0 16px 40px rgba(17, 17, 15, 0.08); /* hero, modals, popovers */
-  --shadow-subtle: var(--shadow-card);
+  --shadow-subtle: none;
 
   /* ---- Dark surface (sidebar + banner) - one navy in both themes ---- */
   --c-sidebarBg: var(--c-surfaceInk);
@@ -116,30 +174,46 @@
 
 html.dark {
   color-scheme: dark;
+  --shadow-overlay: inset 0 1px 0 rgb(255 255 255 / 0.1), 0 40px 80px -20px rgb(0 0 0 / 0.6), 0 20px 40px -20px rgb(0 0 0 / 0.5);
+  --shadow-action: 0 4px 10px -2px rgb(0 0 0 / 0.4);
 
   /* ---- Canonical tokens, dark-tuned: deep night + green signal ----
      Green appears as accents/CTAs only - never large fills, never neon. */
-  --c-page: 7 17 31; /* #07111F deep night */
-  --c-surface: 13 27 46; /* #0D1B2E */
-  --c-surfaceSubtle: 18 35 58; /* #12233A */
-  --c-surfaceMuted: 24 43 69; /* #182B45 */
+  --c-page: 5 20 36; /* #051424 deep navy canvas */
+  --c-surface: 10 37 64; /* #0A2540 */
+  --c-surfaceSubtle: 16 48 78; /* #10304E */
+  --c-surfaceMuted: 23 59 92; /* #173B5C */
   --c-ink: 248 250 252; /* #F8FAFC */
-  --c-ink2: 182 194 210; /* #B6C2D2 */
-  --c-ink3: 135 149 168; /* #8795A8 */
-  --c-primary: 18 164 98; /* #12A462 Kenya Green on night - fills + green text */
-  --c-primaryStrong: 14 138 82; /* #0E8A52 hover / pressed */
-  --c-accent: 24 199 122; /* #18C77A bright signal - rings, badges (non-text) */
+  --c-ink2: 190 203 216; /* #BECBD8 */
+  --c-ink3: 143 161 179; /* #8FA1B3 */
+  --c-primary: 83 58 253; /* #533AFD button fill keeps white labels accessible */
+  --c-primaryStrong: 68 52 212; /* #4434D4 pressed button fill */
+  --c-primaryText: 169 159 255; /* #A99FFF accessible indigo text on night */
+  --c-primarySoft: 37 35 82; /* selected and learning context on night */
+  --c-accent: 145 132 255; /* supporting indigo signal */
   --c-emerald: 24 199 122; /* #18C77A success accents on night */
   --c-greenSoft: 15 47 37; /* #0F2F25 success tint on night */
-  --c-deepGreen: 6 78 59; /* #064E3B forest bands (fixed) */
+  --c-deepGreen: 28 30 84; /* #1C1E54 brand-dark band */
   --c-warning: 251 191 36; /* #FBBF24 */
   --c-amberSoft: 58 42 10; /* #3A2A0A caution tint on night */
   --c-danger: 248 113 113; /* #F87171 risk/destructive only */
   --c-dangerSoft: 58 17 20; /* #3A1114 error tint on night */
   --c-gold: 217 180 92; /* #D9B45C Premium/Verified on night */
   --c-info: 56 189 248; /* #38BDF8 */
-  --c-violet: 139 124 255; /* #8B7CFF */
-  --c-surfaceInk: 11 18 32; /* #0B1220 charcoal chrome (fixed) */
+  --c-infoSoft: 11 52 74; /* source and explanation context on night */
+  --c-violet: 145 132 255; /* brand indigo on night */
+  --c-surfaceInk: 13 20 50; /* deep indigo chrome */
+
+  --c-stagePlan: 251 146 60; /* #FB923C */
+  --c-stagePlanSoft: 55 31 14; /* warm night planning surface */
+  --c-stageSimulate: 24 199 122; /* #18C77A */
+  --c-stageSimulateSoft: 15 47 37; /* #0F2F25 */
+  --c-stageResearch: 56 189 248; /* #38BDF8 */
+  --c-stageResearchSoft: 11 52 74; /* source context on night */
+  --c-stageCompare: 169 159 255; /* #A99FFF */
+  --c-stageCompareSoft: 37 35 82; /* selected comparison context on night */
+  --c-stageReview: 203 213 225; /* #CBD5E1 */
+  --c-stageReviewSoft: 30 41 59; /* #1E293B */
 
   --c-border: #24364f; /* #24364F */
   --c-borderStrong: #38506d; /* #38506D */
@@ -147,9 +221,9 @@ html.dark {
   /* Aliases inherit from :root (they reference canonical vars, which are
      re-declared above) - no need to repeat them here. */
 
-  --shadow-card: 0 1px 0 rgba(0, 0, 0, 0.4);
+  --shadow-card: none;
   --shadow-soft: 0 24px 60px rgba(0, 0, 0, 0.5);
-  --shadow-subtle: 0 0 0 1px rgba(255, 255, 255, 0.04);
+  --shadow-subtle: none;
 }
 
 * {
@@ -159,26 +233,63 @@ html.dark {
 body {
   margin: 0;
   background: rgb(var(--c-background));
+  caret-color: rgb(var(--c-primary));
   color: rgb(var(--c-textPrimary));
-  font-family:
-    -apple-system,
-    BlinkMacSystemFont,
-    "SF Pro Display",
-    "SF Pro Text",
-    Inter,
-    Geist,
-    "Segoe UI",
-    Roboto,
-    Helvetica,
-    Arial,
-    sans-serif;
+  font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-kerning: normal;
+  letter-spacing: 0;
+  font-feature-settings: "ss01" 1;
+  font-variant-numeric: tabular-nums;
   text-rendering: geometricPrecision;
+}
+
+html {
+  scrollbar-color: rgb(var(--c-ink3)) rgb(var(--c-surfaceSubtle));
+  scrollbar-width: thin;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: rgb(var(--c-surfaceSubtle));
+}
+
+::-webkit-scrollbar-thumb {
+  border: 3px solid rgb(var(--c-surfaceSubtle));
+  border-radius: 999px;
+  background: rgb(var(--c-ink3));
+}
+
+.scrollbar-none {
+  scrollbar-width: none;
+}
+
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+}
+
+.pr-learn-deferred-row {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 7rem;
+}
+
+@media print {
+  .pr-learn-deferred-row {
+    content-visibility: visible;
+    contain-intrinsic-size: none;
+  }
 }
 
 a {
   color: inherit;
   text-decoration: none;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
 }
 
 button,
@@ -193,8 +304,147 @@ select {
 }
 
 :focus-visible {
-  outline: 3px solid rgb(var(--c-accent) / 0.3);
+  outline: 3px solid rgb(var(--c-primary));
   outline-offset: 3px;
+  box-shadow: 0 0 0 1px rgb(var(--c-surface));
+}
+
+/* Primary fills stay saturated in dark mode; small indigo text uses a lighter
+   companion so action labels and selected states retain AA contrast. */
+html.dark .text-primary {
+  color: rgb(var(--c-primaryText));
+}
+
+html.dark .hover\:text-primary:hover,
+html.dark .group:hover .group-hover\:text-primary {
+  color: rgb(var(--c-primaryText));
+}
+
+html.dark .border-primary,
+html.dark .hover\:border-primary:hover,
+html.dark .group:hover .group-hover\:border-primary {
+  border-color: rgb(var(--c-primaryText));
+}
+
+html.dark :focus-visible {
+  outline-color: rgb(var(--c-primaryText));
+}
+
+.pr-content-frame {
+  min-height: calc(100vh - 4rem);
+}
+
+/* Homepage typography roles. Fixed breakpoint steps keep the editorial scale
+   predictable while preserving browser zoom and user text settings. */
+.pr-home {
+  font-kerning: normal;
+  font-optical-sizing: auto;
+}
+
+.pr-home h1,
+.pr-home h2,
+.pr-home h3 {
+  letter-spacing: 0;
+  text-wrap: balance;
+}
+
+.pr-home p,
+.pr-home li {
+  text-wrap: pretty;
+}
+
+.pr-home .tabular-nums {
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.pr-type-hero {
+  font-size: 46px;
+  font-weight: 800;
+  line-height: 1.02;
+}
+
+.pr-type-hero-lede {
+  font-size: 16px;
+  line-height: 1.62;
+}
+
+.pr-type-section {
+  font-size: 38px;
+  font-weight: 400;
+  line-height: 1.08;
+}
+
+.pr-type-feature {
+  font-size: 32px;
+  font-weight: 400;
+  line-height: 1.08;
+}
+
+.pr-type-step {
+  font-size: 24px;
+  font-weight: 400;
+  line-height: 1.15;
+}
+
+.pr-type-cta-title {
+  font-size: 36px;
+  font-weight: 400;
+  line-height: 1.1;
+}
+
+.pr-type-body {
+  font-size: 16px;
+  line-height: 1.65;
+}
+
+.pr-type-small {
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.pr-type-caption {
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+@media (min-width: 640px) {
+  .pr-type-hero {
+    font-size: 62px;
+  }
+
+  .pr-type-hero-lede {
+    font-size: 18px;
+  }
+
+  .pr-type-section {
+    font-size: 48px;
+  }
+
+  .pr-type-feature {
+    font-size: 42px;
+  }
+
+  .pr-type-step {
+    font-size: 30px;
+  }
+
+  .pr-type-cta-title {
+    font-size: 44px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .pr-type-hero {
+    font-size: 72px;
+  }
+}
+
+@media (min-width: 1280px) {
+  .pr-content-frame {
+    margin-inline: auto;
+    max-width: 1280px;
+    border-inline: 1px solid var(--c-border);
+  }
 }
 
 /* Landing page: FX ticker marquee + card hover lift (light-fixed marketing). */
@@ -228,39 +478,133 @@ select {
   box-shadow: 0 12px 30px rgba(17, 17, 15, 0.07);
 }
 
-/* PesaRoute brand gradient - used sparingly on hero borders/accents. */
+/* Solid brand accent keeps the interface calm and avoids decorative gradients. */
 .pr-gradient {
-  background-image: linear-gradient(135deg, rgb(var(--c-accent)), rgb(var(--c-violet)));
+  background-color: rgb(var(--c-primary));
 }
 
 .pr-gradient-text {
-  background-image: linear-gradient(135deg, rgb(var(--c-accent)), rgb(var(--c-violet)));
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  color: rgb(var(--c-primary));
 }
 
-/* Homepage entrance + scroll-reveal animations (disabled under reduced motion). */
-@keyframes pr-fade-up {
+/* Shared motion language: controls acknowledge intent and mobile navigation
+   opens from the header it belongs to. */
+.pr-action {
+  transform: translateY(0);
+  transition:
+    transform var(--duration-control) var(--ease-out),
+    background-color var(--duration-control) var(--ease-out),
+    border-color var(--duration-control) var(--ease-out),
+    box-shadow var(--duration-control) var(--ease-out),
+    color var(--duration-control) var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .pr-action:not(:disabled):not([aria-disabled="true"]):hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-action);
+  }
+}
+.pr-action:not(:disabled):not([aria-disabled="true"]):active {
+  transform: translateY(0);
+  box-shadow: none;
+}
+.pr-action svg {
+  transition: transform var(--duration-control) var(--ease-out);
+}
+.pr-action:not(:disabled):not([aria-disabled="true"]):hover svg {
+  transform: translateX(2px);
+}
+.pr-site-nav-link {
+  position: relative;
+  transition-duration: var(--duration-control);
+  transition-timing-function: var(--ease-out);
+}
+.pr-site-nav-link::after {
+  content: "";
+  position: absolute;
+  inset-inline: 12px;
+  bottom: 0;
+  height: 2px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform var(--duration-control) var(--ease-out);
+}
+.pr-site-nav-link:is(:hover, :focus-visible, [aria-current="page"])::after {
+  transform: scaleX(1);
+}
+.pr-overlay-surface {
+  box-shadow: var(--shadow-overlay);
+}
+.pr-dialog-backdrop {
+  background: rgb(10 37 64 / 0.32);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+@media (prefers-reduced-transparency: reduce) {
+  .pr-dialog-backdrop {
+    background: rgb(10 37 64 / 0.7);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pr-site-nav-link::after {
+    transition: none;
+  }
+  .pr-action:not(:disabled):not([aria-disabled="true"]):hover,
+  .pr-action:not(:disabled):not([aria-disabled="true"]):active,
+  .pr-action:not(:disabled):not([aria-disabled="true"]):hover svg {
+    transform: none;
+  }
+}
+.pr-nav-trigger > svg {
+  transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.pr-nav-trigger[data-open="true"] > svg {
+  transform: rotate(90deg);
+}
+
+@keyframes pr-mobile-nav-item-in {
   from {
     opacity: 0;
-    transform: translateY(18px);
+    transform: translateX(-6px);
   }
   to {
     opacity: 1;
     transform: none;
   }
 }
-@keyframes pr-slide-right {
-  from {
-    opacity: 0;
-    transform: translateX(30px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
+.pr-mobile-nav-backdrop {
+  transition: opacity 140ms ease-out;
 }
+.pr-app-mobile-nav-panel {
+  transform-origin: top;
+  transition:
+    opacity 160ms ease-out,
+    transform 260ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.pr-mobile-nav-panel .pr-mobile-nav-link,
+.pr-app-mobile-nav-panel[data-open="true"] .pr-mobile-nav-link {
+  animation: pr-mobile-nav-item-in 240ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.pr-mobile-nav-link:nth-child(2) {
+  animation-delay: 35ms !important;
+}
+.pr-mobile-nav-link:nth-child(3) {
+  animation-delay: 70ms !important;
+}
+.pr-mobile-nav-link:nth-child(4) {
+  animation-delay: 105ms !important;
+}
+.pr-mobile-nav-link:nth-child(5) {
+  animation-delay: 140ms !important;
+}
+.pr-mobile-nav-link:nth-child(n + 6) {
+  animation-delay: 175ms !important;
+}
+
+/* Homepage scroll-reveal animations (disabled under reduced motion). */
 @keyframes pr-pulse-dot {
   0%,
   100% {
@@ -271,26 +615,6 @@ select {
     opacity: 0.35;
     transform: scale(0.65);
   }
-}
-.pr-anim {
-  opacity: 0;
-  animation: pr-fade-up 0.62s cubic-bezier(0.2, 0.7, 0.2, 1) both;
-}
-.pr-anim-d1 {
-  animation-delay: 0.06s;
-}
-.pr-anim-d2 {
-  animation-delay: 0.13s;
-}
-.pr-anim-d3 {
-  animation-delay: 0.2s;
-}
-.pr-anim-d4 {
-  animation-delay: 0.27s;
-}
-.pr-anim-card {
-  opacity: 0;
-  animation: pr-slide-right 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) 0.16s both;
 }
 .pr-pulse {
   animation: pr-pulse-dot 1.8s ease-in-out infinite;
@@ -306,14 +630,496 @@ select {
   opacity: 1;
   transform: none;
 }
+
+/* The public homepage uses one composed entrance at the hero. The rest of the
+   page is immediately readable instead of repeating scroll effects. */
+.pr-home .pr-reveal {
+  opacity: 1;
+  transform: none;
+  transition: none;
+}
+
+@keyframes pr-home-media-settle {
+  from {
+    transform: scale(1.035);
+    filter: saturate(0.82);
+  }
+  to {
+    transform: scale(1);
+    filter: saturate(1);
+  }
+}
+
+@keyframes pr-home-copy-rise {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes pr-home-rail-reveal {
+  from {
+    opacity: 0;
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    opacity: 1;
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+.pr-home-hero-media {
+  animation: pr-home-media-settle 1.1s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.pr-home-hero-copy {
+  animation: pr-home-copy-rise 0.72s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.pr-home-hero-copy-1 {
+  animation-delay: 0.08s;
+}
+
+.pr-home-hero-copy-2 {
+  animation-delay: 0.18s;
+}
+
+.pr-home-hero-copy-3 {
+  animation-delay: 0.28s;
+}
+
+.pr-home-hero-rail {
+  animation: pr-home-rail-reveal 0.62s 0.26s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@keyframes pr-home-cinematic-pan {
+  from {
+    object-position: 68% 46%;
+  }
+  to {
+    object-position: 68% 56%;
+  }
+}
+
+@supports (animation-timeline: view()) {
+  .pr-cinematic-hero .pr-home-hero-media {
+    animation-name: pr-home-media-settle, pr-home-cinematic-pan;
+    animation-duration: 1.1s, 1s;
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1), linear;
+    animation-fill-mode: both, both;
+    animation-timeline: auto, view();
+    animation-range: normal, exit 0% exit 100%;
+  }
+}
+
+@keyframes pr-choice-confirm {
+  from {
+    transform: scale(0.965);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+.pr-hero-range-choice {
+  background: rgba(7, 19, 29, 0.34);
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.pr-hero-range-choice[aria-pressed="true"] {
+  animation: pr-choice-confirm 180ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  background: #fff;
+  color: #1c1e54;
+}
+
+.pr-hero-range-choice:hover:not([aria-pressed="true"]) {
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+}
+
+.pr-evidence-row:focus-visible {
+  outline: 3px solid #533afd;
+  outline-offset: -3px;
+  box-shadow: none;
+}
+
+.pr-hero-range-choice:focus-visible,
+.pr-evidence-lens-tab:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: -4px;
+  box-shadow: inset 0 0 0 3px #533afd;
+}
+
+.pr-range-feedback,
+.pr-evidence-insight,
+.pr-route-profile,
+.pr-journey-active {
+  animation: pr-state-confirm 0.22s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.pr-evidence-lens-tab {
+  transition:
+    background-color 180ms ease,
+    color 180ms ease;
+}
+
+.pr-evidence-row {
+  transition:
+    background-color 0.18s ease,
+    color 0.18s ease;
+}
+
+.pr-evidence-row:hover:not([aria-pressed="true"]) {
+  background: #f6f9fc;
+}
+.pr-evidence-row[aria-pressed="true"] > span:last-child {
+  animation: pr-choice-confirm 200ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes pr-state-confirm {
+  from {
+    opacity: 0.6;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* The live route redraws when the visitor changes their range. The learning
+   journey then carries the same line language through the page. */
+@keyframes pr-route-trace-y {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes pr-route-stop-arrive {
+  from {
+    opacity: 0;
+    transform: scale(0.55);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes pr-simulator-fill-in {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.pr-live-route::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: 32px;
+  bottom: 32px;
+  left: 15px;
+  width: 1px;
+  background: #533afd;
+  transform-origin: top;
+  animation: pr-route-trace-y 640ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.pr-live-route-stop > span {
+  animation: pr-route-stop-arrive 240ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.pr-live-route-stop:nth-child(2) > span {
+  animation-delay: 100ms;
+}
+
+.pr-live-route-stop:nth-child(3) > span {
+  animation-delay: 200ms;
+}
+
+.pr-live-route-stop:nth-child(4) > span {
+  animation-delay: 300ms;
+}
+
+.pr-journey-progress-fill {
+  height: 100%;
+  transition: transform 520ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.pr-journey-progress-stop {
+  transition:
+    border-color 220ms ease,
+    background-color 220ms ease;
+}
+
+.pr-journey-step {
+  scroll-margin-top: 6rem;
+  transition: background-color 260ms ease;
+}
+
+.pr-simulator-fill {
+  transform-origin: left;
+}
+.pr-simulator-bars.is-motion-armed .pr-simulator-fill {
+  transform: scaleX(0);
+}
+.pr-simulator-bars.is-motion-visible .pr-simulator-fill {
+  animation: pr-simulator-fill-in 620ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.pr-simulator-bars.is-motion-visible > :nth-child(2) .pr-simulator-fill {
+  animation-delay: 90ms;
+}
+.pr-simulator-bars.is-motion-visible > :nth-child(3) .pr-simulator-fill {
+  animation-delay: 180ms;
+}
+
+/* Lesson player: each authored slide enters once, then holds still so the
+   content remains the focus. The keyed slide surface remounts on every step. */
+@keyframes pr-presentation-enter {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.pr-presentation-slide {
+  animation: pr-presentation-enter 0.32s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.pr-presentation-eyebrow,
+.pr-presentation-title,
+.pr-presentation-copy,
+.pr-presentation-content,
+.pr-presentation-footer {
+  opacity: 0;
+  animation: pr-presentation-enter 0.42s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.pr-presentation-eyebrow {
+  animation-delay: 0.05s;
+}
+.pr-presentation-title {
+  animation-delay: 0.11s;
+}
+.pr-presentation-copy {
+  animation-delay: 0.17s;
+}
+.pr-presentation-content {
+  animation-delay: 0.22s;
+}
+.pr-presentation-footer {
+  animation-delay: 0.28s;
+}
+
+/* Teaching visuals occupy the spare slide canvas. Image labels and diagram
+   nodes arrive once as an explanation, then remain still for reading. */
+@keyframes pr-lesson-visual-enter {
+  from {
+    opacity: 0;
+    transform: translateX(18px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes pr-lesson-visual-node-enter {
+  from {
+    opacity: 0;
+    transform: scale(0.72);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.pr-lesson-visual {
+  position: relative;
+  min-height: 220px;
+  overflow: hidden;
+  border: 1px solid rgb(var(--c-border));
+  border-radius: 8px;
+  background: rgb(var(--c-surfaceSubtle));
+  box-shadow: 0 12px 28px rgba(11, 18, 32, 0.08);
+  animation: pr-lesson-visual-enter 0.56s cubic-bezier(0.2, 0.7, 0.2, 1) 0.16s both;
+}
+@media (min-width: 1024px) {
+  .pr-lesson-visual {
+    min-height: 280px;
+  }
+}
+.pr-lesson-visual-chip {
+  position: relative;
+  z-index: 2;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 4px;
+  background: rgba(11, 18, 32, 0.78);
+  padding: 5px 8px;
+  color: white;
+  font-size: 11px;
+  font-weight: 700;
+  animation: pr-lesson-visual-node-enter 0.36s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.pr-lesson-visual-chip-1 {
+  animation-delay: 0.32s;
+}
+.pr-lesson-visual-chip-2 {
+  animation-delay: 0.42s;
+}
+.pr-lesson-visual-chip-3 {
+  animation-delay: 0.52s;
+}
+.pr-lesson-visual-diagram {
+  align-items: center;
+  justify-content: center;
+  color: rgb(var(--c-primary));
+}
+.pr-lesson-visual-halo,
+.pr-lesson-visual-path {
+  position: absolute;
+  border: 1px solid rgb(var(--c-primary) / 0.22);
+}
+.pr-lesson-visual-halo {
+  width: 190px;
+  height: 190px;
+  border-radius: 999px;
+}
+.pr-lesson-visual-path {
+  width: 228px;
+  height: 128px;
+  border-radius: 50%;
+  border-style: dashed;
+}
+.pr-lesson-visual-core {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  width: 72px;
+  height: 72px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgb(var(--c-primary) / 0.2);
+  border-radius: 999px;
+  background: rgb(var(--c-greenSoft));
+  animation: pr-lesson-visual-node-enter 0.4s cubic-bezier(0.2, 0.7, 0.2, 1) 0.26s both;
+}
+.pr-lesson-visual-node {
+  position: absolute;
+  z-index: 2;
+  display: flex;
+  min-width: 84px;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid rgb(var(--c-border));
+  border-radius: 5px;
+  background: rgb(var(--c-surface));
+  padding: 7px 8px;
+  box-shadow: var(--shadow-card);
+  color: rgb(var(--c-ink));
+  animation: pr-lesson-visual-node-enter 0.36s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.pr-lesson-visual-node span {
+  display: flex;
+  width: 18px;
+  height: 18px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: rgb(var(--c-greenSoft));
+  color: rgb(var(--c-primary));
+  font-size: 10px;
+  font-weight: 700;
+}
+.pr-lesson-visual-node p {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 700;
+}
+.pr-lesson-visual-node-1 {
+  top: 34px;
+  left: 24px;
+  animation-delay: 0.38s;
+}
+.pr-lesson-visual-node-2 {
+  right: 20px;
+  bottom: 68px;
+  animation-delay: 0.48s;
+}
+.pr-lesson-visual-node-3 {
+  bottom: 30px;
+  left: 38px;
+  animation-delay: 0.58s;
+}
 @media (prefers-reduced-motion: reduce) {
-  .pr-anim,
-  .pr-anim-card,
   .pr-pulse,
-  .pr-reveal {
+  .pr-reveal,
+  .pr-home-hero-media,
+  .pr-home-hero-copy,
+  .pr-home-hero-rail,
+  .pr-range-feedback,
+  .pr-evidence-insight,
+  .pr-route-profile,
+  .pr-journey-active,
+  .pr-presentation-slide,
+  .pr-presentation-eyebrow,
+  .pr-presentation-title,
+  .pr-presentation-copy,
+  .pr-presentation-content,
+  .pr-presentation-footer,
+  .pr-lesson-visual,
+  .pr-lesson-visual-chip,
+  .pr-lesson-visual-core,
+  .pr-lesson-visual-node {
     animation: none !important;
     opacity: 1 !important;
     transform: none !important;
+    transition: none !important;
+  }
+
+  .pr-action,
+  .pr-action:hover,
+  .pr-action:active,
+  .pr-action svg,
+  .pr-action:hover svg,
+  .pr-nav-trigger > svg,
+  .pr-nav-trigger[data-open="true"] > svg {
+    transform: none !important;
+  }
+  .pr-mobile-nav-backdrop {
+    transition: opacity 100ms linear !important;
+  }
+  .pr-app-mobile-nav-panel {
+    transform: none !important;
+    transition: opacity 100ms linear !important;
+  }
+  .pr-mobile-nav-link,
+  .pr-hero-range-choice[aria-pressed="true"],
+  .pr-evidence-row[aria-pressed="true"] > span:last-child {
+    animation: none !important;
+    transform: none !important;
+  }
+  .pr-live-route::before,
+  .pr-live-route-stop > span,
+  .pr-simulator-fill {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  .pr-journey-progress-fill,
+  .pr-journey-progress-stop,
+  .pr-journey-step,
+  .pr-evidence-lens-tab {
     transition: none !important;
   }
 }

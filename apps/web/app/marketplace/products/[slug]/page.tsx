@@ -3,9 +3,11 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { AppShell, AppleLikeNav, PageShell, PremiumCard } from "../../../components/maliprime";
-import { getMarketplaceProduct } from "../../../lib/api";
+import { getMarketplaceProduct, type LoanTerms } from "../../../lib/api";
+import { safeExternalUrl } from "../../../lib/urls";
 import { FreshnessBadge, Microeducation, NoAdviceNote, SourceBadge } from "../../_components";
 import { ProductActions } from "./ProductActions";
+import { loanFacts } from "../../loanPresentation";
 
 type PageProps = { params: Promise<{ slug: string }> };
 
@@ -35,6 +37,8 @@ export default async function ProductDetailPage({ params }: PageProps) {
   if (!product) notFound();
   const p = product as Record<string, unknown>;
   const isSacco = p.product_type === "sacco_deposit" || p.product_type === "sacco_share_capital";
+  const isLoan = p.product_type === "loan";
+  const loanTerms = p.loan_terms as LoanTerms | null;
   const rate = p.current_rate as Record<string, unknown> | null;
   const fees = (p.fees as Array<Record<string, unknown>>) ?? [];
   const sources = (p.sources as Array<Record<string, unknown>>) ?? [];
@@ -57,7 +61,20 @@ export default async function ProductDetailPage({ params }: PageProps) {
 
           <div className="grid gap-4 lg:grid-cols-3">
             <div className="flex flex-col gap-4 lg:col-span-2">
-              <PremiumCard>
+              {isLoan ? (
+                <section className="border-y border-border py-5">
+                  <h2 className="text-xl font-semibold text-textPrimary">Borrowing terms</h2>
+                  <p className="mt-2 text-sm leading-6 text-textSecondary">Published limits are not approval. PesaRoute does not arrange credit or accept loan applications.</p>
+                  <dl className="mt-4 divide-y divide-border">
+                    {loanTerms ? loanFacts(loanTerms).map((fact) => (
+                      <div key={fact.key} className="grid gap-1 py-3 sm:grid-cols-[180px_minmax(0,1fr)] sm:gap-5">
+                        <dt className="text-sm font-semibold text-textPrimary">{fact.label}</dt>
+                        <dd className="min-w-0 break-words text-sm leading-6 text-textSecondary">{fact.value}</dd>
+                      </div>
+                    )) : <p className="text-sm text-amber">Loan terms unavailable. Check the provider source before proceeding.</p>}
+                  </dl>
+                </section>
+              ) : <PremiumCard>
                 <h3 className="text-base font-semibold text-textPrimary">Latest rate and source</h3>
                 {rate ? (
                   <p className="mt-2 text-sm text-textSecondary">
@@ -88,7 +105,7 @@ export default async function ProductDetailPage({ params }: PageProps) {
                     </ul>
                   </div>
                 ) : null}
-              </PremiumCard>
+              </PremiumCard>}
 
               {isSacco && p.membership_eligibility ? (
                 <PremiumCard><h3 className="text-base font-semibold text-textPrimary">Membership eligibility</h3><p className="mt-2 text-sm text-textSecondary">{String(p.membership_eligibility)}</p></PremiumCard>
@@ -103,13 +120,20 @@ export default async function ProductDetailPage({ params }: PageProps) {
                 <PremiumCard>
                   <h3 className="text-base font-semibold text-textPrimary">Sources and last verified</h3>
                   <ul className="mt-2 text-sm text-accent">
-                    {sources.map((s, i) => <li key={i}><a href={String(s.url)} target="_blank" rel="noreferrer" className="hover:underline">{String(s.title)}</a></li>)}
+                    {sources.map((s, i) => {
+                      const href = safeExternalUrl(s.url);
+                      return (
+                        <li key={i} className="break-words">
+                          {href ? <a href={href} target="_blank" rel="noopener noreferrer" className="hover:underline">{String(s.title)}</a> : <span className="text-textSecondary">{String(s.title)}</span>}
+                        </li>
+                      );
+                    })}
                   </ul>
                   {p.last_verified_at ? <p className="mt-1 text-xs text-textTertiary">Last verified: {String(p.last_verified_at).slice(0, 10)}</p> : null}
                 </PremiumCard>
               ) : null}
 
-              <Microeducation />
+              {isLoan ? <List title="Documents the lender may request" items={p.documents_needed} /> : <Microeducation />}
             </div>
 
             <div className="flex flex-col gap-4">

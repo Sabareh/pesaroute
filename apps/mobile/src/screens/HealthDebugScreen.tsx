@@ -85,7 +85,7 @@ function makeStyles(t: Theme) {
   const c = t.colors;
   const r = t.radius;
   return StyleSheet.create({
-    title: { color: c.textPrimary, fontSize: 30, fontWeight: "700", lineHeight: 36 },
+    title: { color: c.textPrimary, fontSize: 30, fontWeight: "600", lineHeight: 36 },
     copy: { color: c.textSecondary, fontSize: 16, lineHeight: 24, marginTop: 10 },
     card: {
       backgroundColor: c.surface,
@@ -96,10 +96,10 @@ function makeStyles(t: Theme) {
       padding: 16,
       ...t.shadow("card")
     },
-    label: { color: c.textPrimary, fontSize: 15, fontWeight: "700" },
-    value: { color: c.textPrimary, fontSize: 14, fontWeight: "700", lineHeight: 20, marginTop: 6 },
+    label: { color: c.textPrimary, fontSize: 15, fontWeight: "600" },
+    value: { color: c.textPrimary, fontSize: 14, fontWeight: "600", lineHeight: 20, marginTop: 6 },
     meta: { color: c.textSecondary, fontSize: 13, lineHeight: 19, marginTop: 6 },
-    success: { color: c.emerald, fontSize: 13, fontWeight: "700", marginTop: 10 },
+    success: { color: c.emerald, fontSize: 13, fontWeight: "600", marginTop: 10 },
     error: { color: c.amber, fontSize: 13, lineHeight: 19, marginTop: 8 },
     primaryButton: {
       alignItems: "center",
@@ -111,7 +111,7 @@ function makeStyles(t: Theme) {
       minHeight: 46,
       paddingHorizontal: 12
     },
-    primaryText: { color: c.onPrimary, fontSize: 13, fontWeight: "700" },
+    primaryText: { color: c.onPrimary, fontSize: 13, fontWeight: "600" },
     secondaryButton: {
       alignItems: "center",
       backgroundColor: c.surfaceAlt,
@@ -122,6 +122,6 @@ function makeStyles(t: Theme) {
       minHeight: 46,
       paddingHorizontal: 12
     },
-    secondaryText: { color: c.textPrimary, fontSize: 13, fontWeight: "700" }
+    secondaryText: { color: c.textPrimary, fontSize: 13, fontWeight: "600" }
   });
 }

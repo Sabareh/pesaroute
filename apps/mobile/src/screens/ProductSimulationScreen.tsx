@@ -1,4 +1,4 @@
-﻿import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Pressable, StyleSheet, Switch, Text, TextInput, View } from "react-native";
 import type { BillingEntitlementSnapshot, PesaRouteApiClient } from "../api/client";
 import {
@@ -1496,9 +1496,9 @@ function makeStyles(t: Theme) {
     spacer: { height: 12 },
     spacerSm: { height: 8 },
     backRow: { paddingVertical: 4 },
-    backText: { color: c.textSecondary, fontSize: 14, fontWeight: "700" },
+    backText: { color: c.textSecondary, fontSize: 14, fontWeight: "600" },
     filterBar: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
-    lockTitle: { color: c.amber, fontSize: 14, fontWeight: "900" },
+    lockTitle: { color: c.amber, fontSize: 14, fontWeight: "600" },
     lockCopy: { color: c.textSecondary, fontSize: 13, lineHeight: 19, marginTop: 5 },
     categoryGrid: { gap: 12 },
     categoryCard: {
@@ -1509,9 +1509,9 @@ function makeStyles(t: Theme) {
       padding: sp.lg,
       ...t.shadow("card")
     },
-    categoryTitle: { color: c.textPrimary, fontSize: 16, fontWeight: "900" },
+    categoryTitle: { color: c.textPrimary, fontSize: 16, fontWeight: "600" },
     categoryBlurb: { color: c.textSecondary, fontSize: 13, lineHeight: 19, marginTop: 6 },
-    categoryMeta: { color: c.textPrimary, fontSize: 12, fontWeight: "700", marginTop: 10 },
+    categoryMeta: { color: c.textPrimary, fontSize: 12, fontWeight: "600", marginTop: 10 },
     toolGrid: { gap: 10 },
     toolCard: {
       backgroundColor: c.surface,
@@ -1521,11 +1521,11 @@ function makeStyles(t: Theme) {
       padding: sp.lg,
       ...t.shadow("card")
     },
-    toolTitle: { color: c.textPrimary, fontSize: 15, fontWeight: "900" },
+    toolTitle: { color: c.textPrimary, fontSize: 15, fontWeight: "600" },
     toolBody: { color: c.textSecondary, fontSize: 13, lineHeight: 19, marginTop: 6 },
-    toolMeta: { color: c.primary, fontSize: 12, fontWeight: "900", marginTop: 10 },
+    toolMeta: { color: c.primary, fontSize: 12, fontWeight: "600", marginTop: 10 },
     footerNote: { color: c.textTertiary, fontSize: 12, lineHeight: 18, marginTop: 4 },
-    groupTitle: { color: c.textPrimary, fontSize: 14, fontWeight: "900", marginTop: 8 },
+    groupTitle: { color: c.textPrimary, fontSize: 14, fontWeight: "600", marginTop: 8 },
     chipRow: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
     chip: {
       backgroundColor: c.surface,
@@ -1536,11 +1536,11 @@ function makeStyles(t: Theme) {
       paddingVertical: 9
     },
     chipActive: { backgroundColor: c.primary, borderColor: c.primary },
-    chipText: { color: c.textSecondary, fontSize: 13, fontWeight: "700", textTransform: "capitalize" },
+    chipText: { color: c.textSecondary, fontSize: 13, fontWeight: "600", textTransform: "capitalize" },
     chipTextActive: { color: c.onPrimary },
     field: { gap: 6 },
     formStack: { gap: 10 },
-    fieldLabel: { color: c.textSecondary, fontSize: 12, fontWeight: "900", textTransform: "uppercase" },
+    fieldLabel: { color: c.textSecondary, fontSize: 12, fontWeight: "600", textTransform: "uppercase" },
     input: {
       backgroundColor: c.surface,
       borderColor: c.border,
@@ -1548,7 +1548,7 @@ function makeStyles(t: Theme) {
       borderWidth: 1,
       color: c.textPrimary,
       fontSize: 16,
-      fontWeight: "700",
+      fontWeight: "600",
       minHeight: 50,
       paddingHorizontal: 14
     },
@@ -1562,15 +1562,15 @@ function makeStyles(t: Theme) {
       marginTop: 8,
       padding: 14
     },
-    switchLabel: { color: c.textPrimary, fontSize: 14, fontWeight: "800" },
+    switchLabel: { color: c.textPrimary, fontSize: 14, fontWeight: "600" },
     list: { gap: 12 },
-    cardTitle: { color: c.textPrimary, fontSize: 16, fontWeight: "900" },
-    cardLabel: { color: c.textPrimary, fontSize: 12, fontWeight: "900", marginTop: 10, textTransform: "uppercase" },
+    cardTitle: { color: c.textPrimary, fontSize: 16, fontWeight: "600" },
+    cardLabel: { color: c.textPrimary, fontSize: 12, fontWeight: "600", marginTop: 10, textTransform: "uppercase" },
     cardMeta: { color: c.textSecondary, fontSize: 13, lineHeight: 19, marginTop: 5 },
-    rateValue: { color: c.primary, fontSize: 17, fontWeight: "900", lineHeight: 24, marginTop: 8 },
-    rateMeta: { color: c.textSecondary, fontSize: 12, fontWeight: "700" },
-    rateUnavailable: { color: c.amber, fontSize: 13, fontWeight: "700", lineHeight: 19, marginTop: 8 },
-    staleNote: { color: c.danger, fontSize: 12, fontWeight: "700", lineHeight: 18, marginTop: 8 },
+    rateValue: { color: c.primary, fontSize: 17, fontWeight: "600", lineHeight: 24, marginTop: 8 },
+    rateMeta: { color: c.textSecondary, fontSize: 12, fontWeight: "600" },
+    rateUnavailable: { color: c.amber, fontSize: 13, fontWeight: "600", lineHeight: 19, marginTop: 8 },
+    staleNote: { color: c.danger, fontSize: 12, fontWeight: "600", lineHeight: 18, marginTop: 8 },
     badgeRow: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 10 },
     cardActions: { alignItems: "center", flexDirection: "row", gap: 10, marginTop: 14 },
     cardActionMain: { flex: 1 },
@@ -1584,15 +1584,15 @@ function makeStyles(t: Theme) {
       paddingHorizontal: 16
     },
     compareToggleActive: { backgroundColor: c.surfaceAlt, borderColor: c.primary },
-    compareToggleText: { color: c.textSecondary, fontSize: 13, fontWeight: "800" },
+    compareToggleText: { color: c.textSecondary, fontSize: 13, fontWeight: "600" },
     compareToggleTextActive: { color: c.primary },
-    resultValue: { color: c.emerald, fontSize: 24, fontWeight: "900", marginTop: 6 },
+    resultValue: { color: c.emerald, fontSize: 24, fontWeight: "600", marginTop: 6 },
     resultRow: { flexDirection: "row", justifyContent: "space-between", marginTop: 10 },
     resultMetaLabel: { color: c.textSecondary, fontSize: 13 },
-    resultMetaValue: { color: c.textPrimary, fontSize: 13, fontWeight: "800" },
+    resultMetaValue: { color: c.textPrimary, fontSize: 13, fontWeight: "600" },
     bullet: { color: c.textSecondary, fontSize: 13, lineHeight: 20, marginTop: 4 },
-    estimateStamp: { color: c.textSecondary, fontSize: 12, fontWeight: "800", lineHeight: 18, marginBottom: 10, marginTop: 6 },
-    statusText: { color: c.emerald, fontSize: 13, fontWeight: "800", lineHeight: 19, marginBottom: 8 },
+    estimateStamp: { color: c.textSecondary, fontSize: 12, fontWeight: "600", lineHeight: 18, marginBottom: 10, marginTop: 6 },
+    statusText: { color: c.emerald, fontSize: 13, fontWeight: "600", lineHeight: 19, marginBottom: 8 },
     disclaimer: { color: c.textTertiary, fontSize: 12, lineHeight: 18, marginTop: 8 },
     compareGrid: { marginTop: 10 },
     compareRow: {
@@ -1603,6 +1603,6 @@ function makeStyles(t: Theme) {
       paddingVertical: 8
     },
     compareLabel: { color: c.textSecondary, fontSize: 13 },
-    compareValue: { color: c.textPrimary, fontSize: 13, fontWeight: "800", textAlign: "right", flex: 1, marginLeft: 12 }
+    compareValue: { color: c.textPrimary, fontSize: 13, fontWeight: "600", textAlign: "right", flex: 1, marginLeft: 12 }
   });
 }

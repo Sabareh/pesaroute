@@ -1,6 +1,10 @@
 import { Ionicons } from "@expo/vector-icons";
+import { TopicArt } from "../components/TopicArt";
+import { MoneyLessonVisual } from "../components/MoneyLessonVisual";
+import { GlobalLearning } from "../components/GlobalLearning";
+import { DiagonalSection } from "../components/DiagonalSection";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { Pressable, StyleSheet, Text, TextInput, useWindowDimensions, View } from "react-native";
 import type {
   BillingEntitlementSnapshot,
   LearningCourseApiResponse,
@@ -16,7 +20,6 @@ import type {
 import {
   EmptyState,
   ErrorState,
-  HeroCard,
   LoadingState,
   PremiumCard,
   PrimaryButton,
@@ -211,6 +214,8 @@ export function LearnScreen({
   const t = useTheme();
   const styles = useMemo(() => makeStyles(t), [t]);
   const mt = useMaliText();
+  const { width, fontScale } = useWindowDimensions();
+  const wrapPanelTabs = width < 380 || fontScale > 1.15;
   const [tracks, setTracks] = useState<LearningTrackApiResponse[]>(mockLearningTracks);
   const [resources, setResources] = useState<LearningResourceApiResponse[]>(mockLearningResources);
   const [progress, setProgress] = useState<LearningProgressApiResponse>(mockLearningProgress);
@@ -440,7 +445,7 @@ export function LearnScreen({
 
   function renderHeader() {
     return (
-      <HeroCard>
+      <DiagonalSection size="overview" position={panels.findIndex((item) => item.key === panel) / (panels.length - 1)}>
         <View style={styles.heroTopRow}>
           <TrustBadge tone={source === "api" ? "emerald" : "muted"}>{source === "api" ? "Updated learning" : "Offline-ready learning"}</TrustBadge>
           <TrustBadge tone="muted">No execution</TrustBadge>
@@ -454,13 +459,13 @@ export function LearnScreen({
           <Metric label="Streak" value={`${homeSummary?.streak?.current_streak_days ?? progress.streak.current_streak_days}d`} />
           <Metric label="Done" value={String(progressSummary?.completed_lessons.length ?? completedLessons.size)} />
         </View>
-      </HeroCard>
+      </DiagonalSection>
     );
   }
 
   function renderPanelTabs() {
     return (
-      <View style={styles.panelTabs}>
+      <View style={[styles.panelTabs, wrapPanelTabs && styles.panelTabsWrapped]}>
         {panels.map((item) => (
           <Pressable
             accessibilityRole="button"
@@ -472,7 +477,12 @@ export function LearnScreen({
               setSelectedLesson(null);
               setSelectedResource(null);
             }}
-            style={[styles.panelTab, panel === item.key && styles.panelTabActive]}
+            style={[
+              styles.panelTab,
+              wrapPanelTabs && styles.panelTabWrapped,
+              wrapPanelTabs && { minWidth: Math.max(96, 68 * fontScale) },
+              panel === item.key && styles.panelTabActive
+            ]}
           >
             <Text style={[styles.panelTabText, panel === item.key && styles.panelTabTextActive]}>{item.label}</Text>
           </Pressable>
@@ -486,6 +496,7 @@ export function LearnScreen({
       <View style={styles.stack}>
         {continueTrack ? (
           <PremiumCard>
+            <TopicArt subject={continueTrack.title} />
             <Text style={styles.eyebrow}>Continue learning</Text>
             <Text style={styles.cardTitle}>{continueTrack.title}</Text>
             <Text style={styles.cardBody}>{continueTrack.description}</Text>
@@ -495,6 +506,9 @@ export function LearnScreen({
             </PrimaryButton>
           </PremiumCard>
         ) : null}
+
+        <MoneyLessonVisual />
+        <GlobalLearning />
 
         <PremiumCard tone="alt">
           <Text style={styles.eyebrow}>Daily money challenge</Text>
@@ -581,6 +595,7 @@ export function LearnScreen({
           </View>
           <Text style={styles.trackTitle}>{track.title}</Text>
           <Text style={styles.cardBody}>{track.description}</Text>
+          <TopicArt subject={track.title} />
           <ProgressLine value={progressForTrack(track, progress)} />
         </PremiumCard>
 
@@ -877,6 +892,8 @@ export function LearnScreen({
         </PremiumCard>
 
         {renderStructuredContent(lesson, lesson)}
+        <TopicArt subject={`${selectedTrack?.title ?? ""} ${lesson.title}`} />
+        {/return|fees|tax|net outcome|maturity|timeline|liquid|emergency|buffer/i.test(lesson.title) ? <MoneyLessonVisual key={lesson.id} subject={lesson.title} /> : null}
         {renderContentSources(lesson)}
 
         {lesson.lesson_type === "quiz" ? (
@@ -1228,6 +1245,7 @@ function TrackCard({
   const styles = useMemo(() => makeStyles(t), [t]);
   return (
     <Pressable accessibilityRole="button" onPress={onPress} style={({ pressed }) => [styles.trackCard, pressed && styles.pressed]}>
+      <TopicArt subject={track.title} />
       <View style={styles.rowBetween}>
         <TrustBadge tone={track.is_premium ? "amber" : "muted"}>{track.is_premium ? "Premium" : track.level}</TrustBadge>
         <Text style={styles.metaText}>{formatMinutes(track.estimated_minutes)}</Text>
@@ -1260,8 +1278,8 @@ function makeStyles(t: Theme) {
       paddingHorizontal: 10,
       paddingVertical: 12
     },
-    metricValue: { color: c.textPrimary, fontSize: 18, fontWeight: "900" },
-    metricLabel: { color: c.textSecondary, fontSize: 11, fontWeight: "800", marginTop: 4, textTransform: "uppercase" },
+    metricValue: { color: c.textPrimary, fontSize: 18, fontWeight: "600" },
+    metricLabel: { color: c.textSecondary, fontSize: 11, fontWeight: "600", marginTop: 4, textTransform: "uppercase" },
     panelTabs: {
       backgroundColor: c.surface,
       borderColor: c.border,
@@ -1270,20 +1288,22 @@ function makeStyles(t: Theme) {
       flexDirection: "row",
       padding: 3
     },
-    panelTab: { alignItems: "center", borderRadius: r.sm, flex: 1, paddingVertical: 10 },
+    panelTab: { alignItems: "center", justifyContent: "center", borderRadius: r.sm, flex: 1, minHeight: 48, minWidth: 48, paddingHorizontal: 2, paddingVertical: 10 },
+    panelTabsWrapped: { flexWrap: "wrap", gap: 8 },
+    panelTabWrapped: { flexBasis: "30%", flexGrow: 1, flexShrink: 0 },
     panelTabActive: { backgroundColor: c.textPrimary },
-    panelTabText: { color: c.textSecondary, fontSize: 12, fontWeight: "800" },
+    panelTabText: { color: c.textSecondary, fontSize: 12, fontWeight: "600", textAlign: "center" },
     panelTabTextActive: { color: c.surface },
     eyebrow: {
       color: c.textTertiary,
       fontSize: 11,
-      fontWeight: "900",
+      fontWeight: "600",
       letterSpacing: 0,
       textTransform: "uppercase"
     },
-    cardTitle: { color: c.textPrimary, fontSize: 18, fontWeight: "900", lineHeight: 24, marginTop: 8 },
+    cardTitle: { color: c.textPrimary, fontSize: 18, fontWeight: "600", lineHeight: 24, marginTop: 8 },
     cardBody: { color: c.textSecondary, fontSize: 14, lineHeight: 21, marginTop: 8 },
-    sectionTitle: { color: c.textPrimary, fontSize: 17, fontWeight: "900", marginBottom: 4 },
+    sectionTitle: { color: c.textPrimary, fontSize: 17, fontWeight: "600", marginBottom: 4 },
     sectionCopy: { color: c.textSecondary, fontSize: 14, lineHeight: 20, marginBottom: 4 },
     quickGrid: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
     quickAction: {
@@ -1298,7 +1318,7 @@ function makeStyles(t: Theme) {
       minHeight: 50,
       paddingHorizontal: 12
     },
-    quickText: { color: c.textPrimary, fontSize: 13, fontWeight: "800" },
+    quickText: { color: c.textPrimary, fontSize: 13, fontWeight: "600" },
     searchInput: {
       backgroundColor: c.surface,
       borderColor: c.border,
@@ -1319,7 +1339,7 @@ function makeStyles(t: Theme) {
       paddingVertical: 9
     },
     filterChipActive: { backgroundColor: c.textPrimary, borderColor: c.textPrimary },
-    filterText: { color: c.textSecondary, fontSize: 12, fontWeight: "800" },
+    filterText: { color: c.textSecondary, fontSize: 12, fontWeight: "600" },
     filterTextActive: { color: c.surface },
     trackCard: {
       backgroundColor: c.surface,
@@ -1332,14 +1352,14 @@ function makeStyles(t: Theme) {
       ...t.shadow("card")
     },
     rowBetween: { alignItems: "center", flexDirection: "row", gap: 12, justifyContent: "space-between" },
-    metaText: { color: c.textSecondary, fontSize: 12, fontWeight: "800", textTransform: "capitalize" },
-    trackTitle: { color: c.textPrimary, fontSize: 21, fontWeight: "900", lineHeight: 27, marginTop: 10 },
+    metaText: { color: c.textSecondary, fontSize: 12, fontWeight: "600", textTransform: "capitalize" },
+    trackTitle: { color: c.textPrimary, fontSize: 21, fontWeight: "600", lineHeight: 27, marginTop: 10 },
     progressWrap: { gap: 6, marginTop: 12 },
     progressTrack: { backgroundColor: c.surfaceAlt, borderRadius: r.pill, height: 8, overflow: "hidden" },
     progressFill: { backgroundColor: c.textPrimary, borderRadius: r.pill, height: "100%" },
-    progressText: { color: c.textSecondary, fontSize: 11, fontWeight: "800" },
+    progressText: { color: c.textSecondary, fontSize: 11, fontWeight: "600" },
     backButton: { alignItems: "center", flexDirection: "row", gap: 6, paddingVertical: 4 },
-    backText: { color: c.textPrimary, fontSize: 14, fontWeight: "900" },
+    backText: { color: c.textPrimary, fontSize: 14, fontWeight: "600" },
     courseBlock: { gap: 8 },
     lessonList: { gap: 9 },
     lessonRow: {
@@ -1364,12 +1384,12 @@ function makeStyles(t: Theme) {
     },
     lessonIconDone: { backgroundColor: c.textPrimary },
     lessonText: { flex: 1 },
-    lessonTitle: { color: c.textPrimary, fontSize: 14, fontWeight: "900", lineHeight: 19 },
-    lessonMeta: { color: c.textSecondary, fontSize: 12, fontWeight: "700", marginTop: 4, textTransform: "capitalize" },
-    lessonScreenTitle: { color: c.textPrimary, fontSize: 25, fontWeight: "900", lineHeight: 31, marginTop: 10 },
+    lessonTitle: { color: c.textPrimary, fontSize: 14, fontWeight: "600", lineHeight: 19 },
+    lessonMeta: { color: c.textSecondary, fontSize: 12, fontWeight: "600", marginTop: 4, textTransform: "capitalize" },
+    lessonScreenTitle: { color: c.textPrimary, fontSize: 25, fontWeight: "600", lineHeight: 31, marginTop: 10 },
     lessonBody: { color: c.textPrimary, fontSize: 16, lineHeight: 25 },
     structuredStack: { gap: 10 },
-    structuredHeading: { color: c.textPrimary, fontSize: 22, fontWeight: "900", lineHeight: 28, marginTop: 2 },
+    structuredHeading: { color: c.textPrimary, fontSize: 22, fontWeight: "600", lineHeight: 28, marginTop: 2 },
     contentPanel: {
       backgroundColor: c.surface,
       borderColor: c.border,
@@ -1378,7 +1398,7 @@ function makeStyles(t: Theme) {
       gap: 9,
       padding: 15
     },
-    contentPanelTitle: { color: c.textPrimary, fontSize: 15, fontWeight: "900", lineHeight: 20 },
+    contentPanelTitle: { color: c.textPrimary, fontSize: 15, fontWeight: "600", lineHeight: 20 },
     contentPanelText: { color: c.textSecondary, fontSize: 14, lineHeight: 21 },
     definitionPanel: {
       backgroundColor: c.surfaceAlt,
@@ -1395,7 +1415,7 @@ function makeStyles(t: Theme) {
       gap: 8,
       padding: 15
     },
-    takeawayText: { color: c.surface, fontSize: 15, fontWeight: "800", lineHeight: 22 },
+    takeawayText: { color: c.surface, fontSize: 15, fontWeight: "600", lineHeight: 22 },
     checkList: { gap: 9 },
     checkItem: { alignItems: "flex-start", flexDirection: "row", gap: 10 },
     checkDot: {
@@ -1413,7 +1433,7 @@ function makeStyles(t: Theme) {
       gap: 8,
       paddingVertical: 9
     },
-    tableCell: { color: c.textSecondary, flex: 1, fontSize: 12, fontWeight: "700", lineHeight: 18 },
+    tableCell: { color: c.textSecondary, flex: 1, fontSize: 12, fontWeight: "600", lineHeight: 18 },
     disclaimerPanel: {
       backgroundColor: c.surfaceAlt,
       borderColor: c.border,
@@ -1433,7 +1453,7 @@ function makeStyles(t: Theme) {
     },
     sourcesHeader: { alignItems: "center", flexDirection: "row", gap: 12, justifyContent: "space-between" },
     metaRow: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-    sourceNote: { color: c.textTertiary, fontSize: 12, fontWeight: "700", lineHeight: 18 },
+    sourceNote: { color: c.textTertiary, fontSize: 12, fontWeight: "600", lineHeight: 18 },
     sourceList: { gap: 8 },
     sourceItem: {
       backgroundColor: c.surfaceAlt,
@@ -1441,7 +1461,7 @@ function makeStyles(t: Theme) {
       paddingHorizontal: 11,
       paddingVertical: 10
     },
-    sourceTitle: { color: c.textPrimary, fontSize: 13, fontWeight: "900", lineHeight: 18 },
+    sourceTitle: { color: c.textPrimary, fontSize: 13, fontWeight: "600", lineHeight: 18 },
     sourceOrg: { color: c.textSecondary, fontSize: 12, lineHeight: 18, marginTop: 2 },
     answerList: { gap: 9, marginTop: 14 },
     answerButton: {
@@ -1453,9 +1473,9 @@ function makeStyles(t: Theme) {
     },
     answerSelected: { borderColor: c.borderStrong },
     answerCorrect: { backgroundColor: c.textPrimary, borderColor: c.textPrimary },
-    answerText: { color: c.textPrimary, fontSize: 14, fontWeight: "800", lineHeight: 20 },
+    answerText: { color: c.textPrimary, fontSize: 14, fontWeight: "600", lineHeight: 20 },
     answerCorrectText: { color: c.surface },
-    feedbackText: { color: c.textSecondary, fontSize: 14, fontWeight: "700", lineHeight: 21, marginTop: 12 },
+    feedbackText: { color: c.textSecondary, fontSize: 14, fontWeight: "600", lineHeight: 21, marginTop: 12 },
     flashcard: {
       backgroundColor: c.surfaceAlt,
       borderColor: c.border,
@@ -1464,9 +1484,9 @@ function makeStyles(t: Theme) {
       minHeight: 160,
       padding: 16
     },
-    flashcardText: { color: c.textPrimary, fontSize: 22, fontWeight: "900", lineHeight: 29, marginTop: 16 },
+    flashcardText: { color: c.textPrimary, fontSize: 22, fontWeight: "600", lineHeight: 29, marginTop: 16 },
     twoButtons: { gap: 10, marginTop: 14 },
-    statusText: { color: c.textSecondary, fontSize: 13, fontWeight: "700", lineHeight: 20 },
+    statusText: { color: c.textSecondary, fontSize: 13, fontWeight: "600", lineHeight: 20 },
     resourceRow: {
       alignItems: "center",
       backgroundColor: c.surface,
@@ -1478,8 +1498,8 @@ function makeStyles(t: Theme) {
       padding: 14
     },
     resourceText: { flex: 1 },
-    resourceTitle: { color: c.textPrimary, fontSize: 15, fontWeight: "900" },
-    resourceMeta: { color: c.textSecondary, fontSize: 12, fontWeight: "800", marginTop: 4 },
+    resourceTitle: { color: c.textPrimary, fontSize: 15, fontWeight: "600" },
+    resourceMeta: { color: c.textSecondary, fontSize: 12, fontWeight: "600", marginTop: 4 },
     sheet: {
       backgroundColor: c.surface,
       borderColor: c.borderStrong,
@@ -1488,7 +1508,7 @@ function makeStyles(t: Theme) {
       padding: 16,
       ...t.shadow("card")
     },
-    sheetTitle: { color: c.textPrimary, fontSize: 22, fontWeight: "900", lineHeight: 28, marginBottom: 12, marginTop: 10 },
+    sheetTitle: { color: c.textPrimary, fontSize: 22, fontWeight: "600", lineHeight: 28, marginBottom: 12, marginTop: 10 },
     libraryRow: {
       alignItems: "center",
       backgroundColor: c.surface,
@@ -1502,9 +1522,9 @@ function makeStyles(t: Theme) {
       padding: 14
     },
     libraryText: { flex: 1 },
-    libraryTitle: { color: c.textPrimary, fontSize: 14, fontWeight: "900" },
+    libraryTitle: { color: c.textPrimary, fontSize: 14, fontWeight: "600" },
     libraryMeta: { color: c.textSecondary, fontSize: 12, lineHeight: 18, marginTop: 4 },
-    libraryPercent: { color: c.textPrimary, fontSize: 15, fontWeight: "900" },
+    libraryPercent: { color: c.textPrimary, fontSize: 15, fontWeight: "600" },
     smallMuted: { color: c.textSecondary, fontSize: 13, lineHeight: 19, marginTop: 6 },
     pressed: { opacity: 0.76 }
   });

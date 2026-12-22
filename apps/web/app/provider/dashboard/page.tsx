@@ -10,7 +10,6 @@ import {
 import {
   AppShell,
   AppleLikeNav,
-  EditorialImage,
   EmptyState,
   PageBanner,
   PageShell,
@@ -46,28 +45,22 @@ export default function ProviderDashboardPage() {
     <AppShell>
       <AppleLikeNav />
       <PageShell>
-        <div className="grid gap-6 border-b border-border pb-7 lg:grid-cols-[1fr_360px] lg:items-end">
+        <div>
           <PageBanner accent="green" badge="Provider" art="layers"
             eyebrow="Provider portal"
             title="Manage educational product passports with clear disclosures."
             description="Providers can prepare public education pages without execution links, paid rankings, or unlabelled sponsorship."
-          />
-          <div className="grid gap-3">
-            <EditorialImage
-              alt="A phone and desk scene representing product passport publishing."
-              className="hidden lg:block"
-              imgClassName="aspect-[4/3]"
-              src="/images/provider-passport-desk.jpg"
-            />
+          >
             <TrustBadge tone="muted">Sponsored content must be clearly labelled.</TrustBadge>
-          </div>
+          </PageBanner>
         </div>
 
-        <section className="mt-6 grid gap-4 md:grid-cols-4">
+        <p className="mt-6 text-sm text-textSecondary">Prototype workspace. Counts below are sample data, not your account activity.</p>
+        <section className="mt-3 grid grid-cols-2 gap-4 md:grid-cols-4">
           {stats.map(([label, value]) => (
             <PremiumCard key={label}>
               <p className="text-xs font-semibold uppercase tracking-[0.12em] text-textTertiary">{label}</p>
-              <p className="mt-3 text-xl font-semibold tracking-[-0.01em] text-textPrimary">{value}</p>
+              <p className="mt-3 text-xl font-semibold text-textPrimary">{value}</p>
             </PremiumCard>
           ))}
         </section>
@@ -80,7 +73,7 @@ export default function ProviderDashboardPage() {
               className="rounded-lg border border-border bg-surface p-5 shadow-card transition hover:border-borderStrong"
             >
               <card.icon className="h-5 w-5 text-textTertiary" aria-hidden />
-              <h2 className="mt-4 text-xl font-semibold tracking-[-0.01em] text-textPrimary">{card.title}</h2>
+              <h2 className="mt-4 text-xl font-semibold text-textPrimary">{card.title}</h2>
               <p className="mt-2 text-sm leading-6 text-textSecondary">{card.body}</p>
             </Link>
           ))}
@@ -89,14 +82,14 @@ export default function ProviderDashboardPage() {
         <section className="mt-6 grid gap-4 lg:grid-cols-3">
           <PremiumCard>
             <BarChart3 className="h-5 w-5 text-textTertiary" aria-hidden />
-            <h2 className="mt-4 text-lg font-semibold tracking-[-0.01em]">Analytics placeholder</h2>
+            <h2 className="mt-4 text-lg font-semibold">Analytics placeholder</h2>
             <p className="mt-2 text-sm leading-6 text-textSecondary">
               Future analytics should show educational engagement without exposing user portfolio, journal, or account data.
             </p>
           </PremiumCard>
           <PremiumCard>
             <Megaphone className="h-5 w-5 text-textTertiary" aria-hidden />
-            <h2 className="mt-4 text-lg font-semibold tracking-[-0.01em]">Sponsored education placeholder</h2>
+            <h2 className="mt-4 text-lg font-semibold">Sponsored education placeholder</h2>
             <p className="mt-2 text-sm leading-6 text-textSecondary">
               Sponsored content can be prepared only with clear labels and no implied recommendation or guaranteed return.
             </p>

@@ -6,6 +6,7 @@ from decimal import Decimal, InvalidOperation
 from django.db.models import Case, Count, DecimalField, IntegerField, OuterRef, Subquery, When
 from django.utils import timezone
 from rest_framework import generics, status
+from rest_framework.pagination import PageNumberPagination
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -69,7 +70,14 @@ def _owned_product(slug):
     )
 
 
+class MarketplaceProductPagination(PageNumberPagination):
+    page_size = 20
+    page_size_query_param = "page_size"
+    max_page_size = 60
+
+
 class MarketplaceProductListView(generics.ListAPIView):
+    pagination_class = MarketplaceProductPagination
     permission_classes = [AllowAny]
     serializer_class = MarketplaceProductCardSerializer
 
@@ -101,6 +109,14 @@ class MarketplaceProductListView(generics.ListAPIView):
             value = params.get(param)
             if value:
                 qs = qs.filter(**{field: value})
+
+        if params.get("product_types"):
+            valid_types = {value for value, _label in PT.choices}
+            requested_types = {
+                value.strip() for value in params["product_types"].split(",") if value.strip() in valid_types
+            }
+            if requested_types:
+                qs = qs.filter(product_type__in=requested_types)
 
         if params.get("category"):
             qs = qs.filter(category__slug=params["category"])
@@ -182,6 +198,14 @@ class MarketplaceProductListView(generics.ListAPIView):
     def list(self, request, *args, **kwargs):
         response = super().list(request, *args, **kwargs)
         params = request.query_params
+        if isinstance(response.data, dict):
+            type_counts = (
+                InvestmentProduct.objects.filter(published_status=InvestmentProduct.PublishedStatus.PUBLISHED)
+                .values("product_type")
+                .annotate(count=Count("id"))
+                .order_by()
+            )
+            response.data["facets"] = {"product_types": {row["product_type"]: row["count"] for row in type_counts}}
         is_land = params.get("product_type") == PT.LAND_DUE_DILIGENCE or (params.get("category") or "").startswith(
             "land"
         )

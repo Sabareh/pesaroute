@@ -7,6 +7,7 @@ from decimal import Decimal
 
 from django.core.management.base import BaseCommand
 from django.db import transaction
+from django.db.models import F, Q
 from django.utils import timezone
 from django.utils.text import slugify
 
@@ -597,14 +598,18 @@ LEARNING_TRACKS = [
     (
         "Money Foundations",
         LearningTrack.TargetUserType.GENERAL,
-        45,
+        84,
         False,
         [
-            "Why financial access is not the same as financial health",
+            "Start with the job your money must do",
             "Emergency fund basics",
-            "Risk vs return",
-            "Liquidity explained",
-            "Why promised high payouts are dangerous",
+            "Build a buffer before you invest",
+            "Match the timeline to the product",
+            "Risk is more than losing money",
+            "Money decision scenario lab",
+            "Return, fees, and the number you actually keep",
+            "Verify the provider before you trust the pitch",
+            "Make a decision you can explain",
         ],
     ),
     (
@@ -623,7 +628,7 @@ LEARNING_TRACKS = [
     (
         "Money Market Funds",
         LearningTrack.TargetUserType.GENERAL,
-        45,
+        240,
         False,
         [
             "What is an MMF?",
@@ -751,6 +756,69 @@ LEARNING_TRACKS = [
         ["Daily income buckets", "Business reinvestment", "Emergency buffer", "Avoiding expensive debt"],
     ),
 ]
+
+# The introductory course remains first. These courses deepen the MMF track
+# into the decisions a Kenyan learner must be able to explain before using one.
+MMF_COURSES = [
+    (
+        "How MMFs Work in Kenya",
+        "how-mmfs-work-in-kenya",
+        "Understand the pooled-fund structure, the people responsible for it, the instruments involved, and why a current yield can change.",
+        48,
+        False,
+        [
+            "Your money becomes units in a pooled fund",
+            "Who does what: manager, trustee, custodian, and auditor",
+            "What an MMF may hold",
+            "How daily returns and annualized yield work",
+            "Why an MMF return is not a fixed promise",
+        ],
+    ),
+    (
+        "Compare MMFs Like a Careful Buyer",
+        "compare-mmfs-like-a-careful-buyer",
+        "Compare funds through your deadline, factsheets, fees, withdrawal process, and independent verification - not a headline yield alone.",
+        52,
+        True,
+        [
+            "Start with your cash deadline",
+            "Read a factsheet without chasing the headline",
+            "Fees, tax questions, and the net amount",
+            "Withdrawal rules, cut-off times, and access",
+            "Verify the manager, scheme, and documents",
+        ],
+    ),
+    (
+        "Build Your Short-Term Cash System",
+        "build-your-short-term-cash-system",
+        "Use an MMF as part of a short-term cash plan while protecting emergency access, payment dates, and a realistic top-up habit.",
+        50,
+        True,
+        [
+            "Separate emergency cash from goal money",
+            "Plan around school fees, rent, and business cash flow",
+            "Create a top-up rule you can keep",
+            "Use a withdrawal buffer, not a last-minute request",
+            "MMF cash-flow scenario lab",
+        ],
+    ),
+    (
+        "Review Your MMF Plan With Confidence",
+        "review-your-mmf-plan-with-confidence",
+        "Build a calm review habit using current documents, statements, a private decision journal, and a complete comparison checkpoint.",
+        45,
+        True,
+        [
+            "What to review every month",
+            "When a changing yield should make you ask questions",
+            "How to read your statement and keep records",
+            "Your MMF decision journal",
+            "MMF comparison checkpoint",
+        ],
+    ),
+]
+
+MMF_CORE_ESTIMATED_MINUTES = 45
 
 GLOSSARY = [
     ("liquidity", "How quickly and predictably money can be accessed without breaking the plan."),
@@ -881,15 +949,17 @@ def get_or_update_reference(source: DataSource, title: str, url: str, notes: str
 
 def lesson_type_for(title: str) -> str:
     lowered = title.lower()
-    if "quiz" in lowered or "risk vs return" in lowered:
+    if "scenario lab" in lowered:
+        return LearningLesson.LessonType.SIMULATION
+    if "quiz" in lowered or "risk vs return" in lowered or "return, fees" in lowered:
         return LearningLesson.LessonType.QUIZ
     if "flashcard" in lowered:
         return LearningLesson.LessonType.FLASHCARD
     if "simulator" in lowered:
         return LearningLesson.LessonType.SIMULATION
-    if "journal" in lowered:
+    if "journal" in lowered or "decision you can explain" in lowered:
         return LearningLesson.LessonType.JOURNAL_PROMPT
-    if "checklist" in lowered or "checking" in lowered:
+    if "checklist" in lowered or "checking" in lowered or "verify the provider" in lowered:
         return LearningLesson.LessonType.CHECKLIST
     if "professional review" in lowered:
         return LearningLesson.LessonType.PROFESSIONAL_REVIEW_PROMPT
@@ -906,6 +976,75 @@ class Command(BaseCommand):
             action="store_true",
             help="Remove safe seed-owned catalog passports, source records, and generic providers before reseeding.",
         )
+
+    def _seed_course_lessons(self, *, course, track, track_slug, lesson_titles, is_premium):
+        managed_lessons = LearningLesson.objects.filter(course=course).filter(
+            Q(reviewer_notes__startswith="content-pack:kenya-investment-lessons")
+            | Q(reviewer_notes__startswith="Seeded structured educational content.")
+        )
+        managed_lessons.exclude(slug__in=[slugify(title) for title in lesson_titles]).delete()
+        # Move managed lessons out of the way before restoring the intended order.
+        managed_lessons.update(order=F("order") + 1000)
+
+        created_count = 0
+        for lesson_order, lesson_title in enumerate(lesson_titles, start=1):
+            lesson_type = lesson_type_for(lesson_title)
+            content = structured_lesson_content(lesson_title, track.title, lesson_type)
+            lesson, created = LearningLesson.objects.update_or_create(
+                course=course,
+                slug=slugify(lesson_title),
+                defaults={
+                    "title": lesson_title,
+                    "slug": slugify(lesson_title),
+                    "order": lesson_order,
+                    "lesson_type": lesson_type,
+                    "body": content["body"],
+                    "summary": content["summary"],
+                    "structured_content": content["structured_content"],
+                    "estimated_minutes": content["estimated_minutes"],
+                    "difficulty": content["difficulty"],
+                    "xp_reward": (
+                        15
+                        if lesson_type in {LearningLesson.LessonType.QUIZ, LearningLesson.LessonType.SIMULATION}
+                        else 10
+                    ),
+                    "is_premium": is_premium,
+                    "status": LearningLesson.Status.PUBLISHED,
+                    "editorial_status": content["editorial_status"],
+                    "last_reviewed_at": content["last_reviewed_at"],
+                    "next_review_due_at": content["next_review_due_at"],
+                    "reviewer_notes": content["reviewer_notes"],
+                },
+            )
+            sync_learning_sources(lesson, content["source_keys"])
+            created_count += int(created)
+            if lesson_type == LearningLesson.LessonType.QUIZ:
+                QuizQuestion.objects.update_or_create(
+                    lesson=lesson,
+                    prompt="Which PesaRoute action is safest before sending money?",
+                    defaults={
+                        "options": [
+                            "Send money quickly before the offer closes",
+                            "Compare risk, liquidity, fees, provider status, and documents",
+                            "Trust screenshots if returns look high",
+                            "Share an M-Pesa PIN for faster verification",
+                        ],
+                        "correct_answer": "Compare risk, liquidity, fees, provider status, and documents",
+                        "explanation": "PesaRoute rewards learning behavior, not risky action.",
+                        "difficulty": QuizQuestion.Difficulty.EASY,
+                    },
+                )
+            if lesson_order == 1 or lesson_type == LearningLesson.LessonType.FLASHCARD:
+                Flashcard.objects.update_or_create(
+                    lesson=lesson,
+                    front=f"What should you verify for {lesson_title.lower()}?",
+                    defaults={
+                        "back": "Goal fit, risk, liquidity, fees, provider/regulator status, documents, and pressure signals.",
+                        "example": "Keep the amount as a range until you are comfortable sharing exact details.",
+                        "tag": track_slug,
+                    },
+                )
+        return created_count
 
     @transaction.atomic
     def handle(self, *args, **options):
@@ -1162,7 +1301,9 @@ class Command(BaseCommand):
                 defaults={
                     "title": track_title,
                     "description": (
-                        f"Kenya-first learning track for {track_title.lower()}. For education only; compare before committing money."
+                        "A practical beginner route for turning goals, timing, risk, and provider checks into a money plan you can defend."
+                        if track_slug == "money-foundations"
+                        else f"Kenya-first learning track for {track_title.lower()}. For education only; compare before committing money."
                     ),
                     "level": LearningTrack.Level.BEGINNER if not is_premium else LearningTrack.Level.INTERMEDIATE,
                     "target_user_type": target_user_type,
@@ -1177,28 +1318,44 @@ class Command(BaseCommand):
                 slug=f"{track_slug}-core",
                 defaults={
                     "track": track,
-                    "title": f"{track_title}: Core route",
-                    "description": "Short lessons connect reading, practice, simulation, journaling, and review.",
+                    "title": (
+                        "Money Market Funds: Start Here"
+                        if track_slug == "money-market-funds"
+                        else f"{track_title}: Core route"
+                    ),
+                    "description": (
+                        "A guided money decision course that turns everyday goals into a clear, explainable plan. Learn the questions to ask before comparing products, rates, or providers."
+                        if track_slug == "money-foundations"
+                        else (
+                            "Start with the MMF essentials: pooled money, variable yields, fees, access, regulation, and your reason for using a fund."
+                            if track_slug == "money-market-funds"
+                            else "Short lessons connect reading, practice, simulation, journaling, and review."
+                        )
+                    ),
                     "order": 1,
-                    "estimated_minutes": minutes,
+                    "estimated_minutes": MMF_CORE_ESTIMATED_MINUTES if track_slug == "money-market-funds" else minutes,
                     "is_premium": is_premium,
                     "status": LearningCourse.Status.PUBLISHED,
                 },
             )
-            if LearningLesson.objects.filter(
-                course=course,
-                reviewer_notes__startswith="content-pack:kenya-investment-lessons",
-            ).exists():
-                continue
+            managed_lessons = LearningLesson.objects.filter(course=course).filter(
+                Q(reviewer_notes__startswith="content-pack:kenya-investment-lessons")
+                | Q(reviewer_notes__startswith="Seeded structured educational content.")
+            )
+            managed_lessons.exclude(slug__in=[slugify(title) for title in lessons]).delete()
+            # Seeded lessons can be reordered between content revisions. Move
+            # only the managed rows out of the way before restoring the new order.
+            managed_lessons.update(order=F("order") + 1000)
             for lesson_order, lesson_title in enumerate(lessons, start=1):
                 lesson_type = lesson_type_for(lesson_title)
                 content = structured_lesson_content(lesson_title, track.title, lesson_type)
                 lesson, created = LearningLesson.objects.update_or_create(
                     course=course,
-                    order=lesson_order,
+                    slug=slugify(lesson_title),
                     defaults={
                         "title": lesson_title,
                         "slug": slugify(lesson_title),
+                        "order": lesson_order,
                         "lesson_type": lesson_type,
                         "body": content["body"],
                         "summary": content["summary"],
@@ -1279,6 +1436,30 @@ class Command(BaseCommand):
             )
             sync_learning_sources(resource, ["pesaroute_editorial"])
             counters["resources"] += int(created)
+
+        mmf_track = LearningTrack.objects.get(slug="money-market-funds")
+        for course_order, (title, course_slug, description, minutes, is_premium, lesson_titles) in enumerate(
+            MMF_COURSES, start=2
+        ):
+            course, _created = LearningCourse.objects.update_or_create(
+                slug=course_slug,
+                defaults={
+                    "track": mmf_track,
+                    "title": title,
+                    "description": description,
+                    "order": course_order,
+                    "estimated_minutes": minutes,
+                    "is_premium": is_premium,
+                    "status": LearningCourse.Status.PUBLISHED,
+                },
+            )
+            counters["lessons"] += self._seed_course_lessons(
+                course=course,
+                track=mmf_track,
+                track_slug="money-market-funds",
+                lesson_titles=lesson_titles,
+                is_premium=is_premium,
+            )
 
         editorial_source = sources["cma-licensee-register"]
         for term, definition in GLOSSARY:

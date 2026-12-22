@@ -1,12 +1,13 @@
 "use client";
 
+import { ChevronLeft } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { PremiumCard, TrustBadge } from "../../../components/maliprime";
 import { useAuth } from "../../../lib/auth";
 import { learningApi, type AssessmentDetail, type AssessmentSubmitResult } from "../../../lib/learning";
-import { PremiumGate, QuestionStepper } from "../../ui";
+import { LearningLoadError, LearningPageSkeleton, PremiumGate, QuestionStepper, SignInModal } from "../../ui";
 
 type Phase = "intro" | "playing" | "results";
 
@@ -17,15 +18,20 @@ export default function AssessmentPlayerPage() {
   const [assessment, setAssessment] = useState<AssessmentDetail | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
   const [phase, setPhase] = useState<Phase>("intro");
   const [submitting, setSubmitting] = useState(false);
   const [result, setResult] = useState<AssessmentSubmitResult | null>(null);
   const [gateOpen, setGateOpen] = useState(false);
+  const [signInOpen, setSignInOpen] = useState(false);
+  const [pendingAnswers, setPendingAnswers] = useState<Record<string, string> | null>(null);
+  const [retryKey, setRetryKey] = useState(0);
 
   useEffect(() => {
     if (!ready || !slug) return;
     let active = true;
     setLoading(true);
+    setError(null);
     learningApi
       .assessmentDetail(slug, token)
       .then((data) => active && setAssessment(data))
@@ -34,24 +40,32 @@ export default function AssessmentPlayerPage() {
     return () => {
       active = false;
     };
-  }, [ready, slug, token]);
+  }, [ready, slug, token, retryKey]);
 
-  async function submit(answers: Record<string, string>) {
-    if (!assessment || !token) return;
+  async function submit(answers: Record<string, string>, authenticatedToken?: string) {
+    if (!assessment) return;
+    const submissionToken = authenticatedToken || token;
+    if (!submissionToken) {
+      setPendingAnswers(answers);
+      setSignInOpen(true);
+      return;
+    }
     setSubmitting(true);
+    setActionError(null);
     try {
-      const data = await learningApi.submitAssessment(assessment.slug, answers, token);
+      const data = await learningApi.submitAssessment(assessment.slug, answers, submissionToken);
       setResult(data);
+      setPendingAnswers(null);
       setPhase("results");
     } catch {
-      setError("Could not submit your answers. Please try again.");
+      setActionError("Your answers are still here, but they could not be submitted. Check your connection and try again.");
     } finally {
       setSubmitting(false);
     }
   }
 
-  if (loading || !ready) return <p className="text-sm text-textSecondary">Loading assessment…</p>;
-  if (error || !assessment) return <p className="rounded-lg border border-danger/15 bg-danger/[0.06] px-4 py-3 text-sm text-danger">{error || "Not found."}</p>;
+  if (loading || !ready) return <LearningPageSkeleton label="Loading assessment" showBack />;
+  if (error || !assessment) return <LearningLoadError message={error || "This assessment is not available."} onRetry={() => setRetryKey((value) => value + 1)} />;
 
   if (assessment.locked) {
     return (
@@ -59,7 +73,7 @@ export default function AssessmentPlayerPage() {
         <PremiumCard className="border-amber/30 text-center">
           <h1 className="text-xl font-semibold">{assessment.title}</h1>
           <p className="mt-2 text-sm text-textSecondary">This assessment is part of premium learning.</p>
-          <button type="button" onClick={() => setGateOpen(true)} className="mt-4 inline-flex min-h-11 items-center justify-center rounded-full bg-primary px-5 text-sm font-semibold text-white">
+          <button type="button" onClick={() => setGateOpen(true)} className="mt-4 inline-flex min-h-11 items-center justify-center rounded-[6px] bg-primary px-5 text-sm font-semibold text-white">
             See Premium
           </button>
         </PremiumCard>
@@ -70,14 +84,14 @@ export default function AssessmentPlayerPage() {
 
   return (
     <div className="mx-auto max-w-2xl">
-      <Link href="/learn/assessments" className="text-sm text-textSecondary hover:text-textPrimary">
-        ← All assessments
+      <Link href="/learn/assessments" className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-textSecondary transition hover:text-textPrimary">
+        <ChevronLeft className="h-4 w-4" aria-hidden /> All assessments
       </Link>
 
       {phase === "intro" ? (
         <PremiumCard className="mt-4">
           <p className="text-xs font-semibold uppercase text-textTertiary">Assess</p>
-          <h1 className="mt-2 text-2xl font-semibold tracking-[-0.02em]">{assessment.title}</h1>
+          <h1 className="mt-2 text-2xl font-semibold">{assessment.title}</h1>
           <p className="mt-2 text-sm leading-6 text-textSecondary">{assessment.description}</p>
           <ul className="mt-4 space-y-1.5 text-sm text-textSecondary">
             <li>• {assessment.question_count} question{assessment.question_count === 1 ? "" : "s"}.</li>
@@ -89,10 +103,14 @@ export default function AssessmentPlayerPage() {
               Sign in to submit and earn XP.
             </p>
           ) : null}
+          {assessment.questions.length === 0 ? (
+            <p className="mt-4 rounded-lg border border-border bg-surfaceSubtle px-4 py-3 text-sm text-textSecondary">This assessment has no published questions yet. Please choose another self-check.</p>
+          ) : null}
           <button
             type="button"
             onClick={() => setPhase("playing")}
-            className="mt-5 inline-flex min-h-11 items-center justify-center rounded-full bg-primary px-6 text-sm font-semibold text-white transition hover:bg-primaryDark"
+            disabled={assessment.questions.length === 0}
+            className="mt-5 inline-flex min-h-11 items-center justify-center rounded-[6px] bg-primary px-6 text-sm font-semibold text-white transition hover:bg-primaryDark disabled:cursor-not-allowed disabled:opacity-50"
           >
             Start
           </button>
@@ -101,11 +119,17 @@ export default function AssessmentPlayerPage() {
 
       {phase === "playing" ? (
         <PremiumCard className="mt-4">
+          {actionError ? (
+            <div className="mb-4 flex items-center justify-between gap-4 rounded-[5px] border border-danger/20 bg-danger/[0.06] p-3" role="alert">
+              <p className="text-sm text-danger">{actionError}</p>
+              <button type="button" onClick={() => setActionError(null)} className="min-h-11 shrink-0 text-sm font-semibold text-danger underline underline-offset-4">Dismiss</button>
+            </div>
+          ) : null}
           <QuestionStepper
             questions={assessment.questions}
             submitting={submitting}
             submitLabel={isAuthenticated ? "See result" : "Sign in to submit"}
-            onComplete={(answers) => (isAuthenticated ? submit(answers) : setGateOpen(false))}
+            onComplete={(answers) => void submit(answers)}
           />
         </PremiumCard>
       ) : null}
@@ -113,7 +137,7 @@ export default function AssessmentPlayerPage() {
       {phase === "results" && result ? (
         <PremiumCard className="mt-4 border-emerald/20 bg-mint">
           <p className="text-xs font-semibold uppercase text-textTertiary">Your result</p>
-          <p className="mt-1 text-2xl font-semibold tracking-[-0.02em]">{result.result_label || `${result.score}%`}</p>
+          <p className="mt-1 text-2xl font-semibold">{result.result_label || `${result.score}%`}</p>
           <div className="mt-2 flex gap-2">
             <TrustBadge tone="muted">Score {result.score}%</TrustBadge>
             <TrustBadge tone={result.passed ? "emerald" : "amber"}>{result.passed ? "Completed" : "Keep practising"}</TrustBadge>
@@ -123,10 +147,10 @@ export default function AssessmentPlayerPage() {
             This is a private, educational self-check. It does not recommend any specific product.
           </p>
           <div className="mt-4 flex gap-3">
-            <Link href="/learn/tracks" className="inline-flex min-h-11 items-center justify-center rounded-full bg-primary px-5 text-sm font-semibold text-white transition hover:bg-primaryDark">
+            <Link href="/learn/tracks" className="inline-flex min-h-11 items-center justify-center rounded-[6px] bg-primary px-5 text-sm font-semibold text-white transition hover:bg-primaryDark">
               Explore tracks
             </Link>
-            <Link href="/learn/my-activity" className="inline-flex min-h-11 items-center justify-center rounded-full border border-border bg-surface px-5 text-sm font-semibold text-textPrimary transition hover:bg-surfaceSubtle">
+            <Link href="/learn/my-activity" className="inline-flex min-h-11 items-center justify-center rounded-[6px] border border-border bg-surface px-5 text-sm font-semibold text-textPrimary transition hover:bg-surfaceSubtle">
               View activity
             </Link>
           </div>
@@ -134,6 +158,11 @@ export default function AssessmentPlayerPage() {
       ) : null}
 
       <PremiumGate open={gateOpen} onClose={() => setGateOpen(false)} />
+      <SignInModal
+        open={signInOpen}
+        onClose={() => setSignInOpen(false)}
+        onSuccess={(authenticatedToken) => pendingAnswers ? submit(pendingAnswers, authenticatedToken) : undefined}
+      />
     </div>
   );
 }

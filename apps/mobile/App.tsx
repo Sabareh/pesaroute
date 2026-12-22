@@ -1,8 +1,8 @@
 import { Ionicons } from "@expo/vector-icons";
 import { StatusBar } from "expo-status-bar";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Animated, Dimensions, Image, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { BackHandler, Image, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import { PesaRouteApiClient } from "./src/api/client";
 import type { BillingEntitlementSnapshot } from "./src/api/client";
 import { AssessmentsScreen } from "./src/screens/AssessmentsScreen";
@@ -11,6 +11,7 @@ import { ThemeProvider, useTheme, type Scheme, type Theme } from "./src/theme/Th
 import { mockProductCategories, mockProductPassports } from "./src/data/mockData";
 import { AuthScreen } from "./src/screens/AuthScreen";
 import { BetaSupportScreen } from "./src/screens/BetaSupportScreen";
+import { DecisionChecksScreen } from "./src/screens/DecisionChecksScreen";
 import { HealthDebugScreen } from "./src/screens/HealthDebugScreen";
 import { HomeScreen } from "./src/screens/HomeScreen";
 import { JournalScreen } from "./src/screens/JournalScreen";
@@ -41,6 +42,7 @@ type ScreenKey =
   | "assessments"
   | "route"
   | "simulators"
+  | "check"
   | "scam"
   | "journal"
   | "portfolio"
@@ -62,21 +64,26 @@ const apiClient = new PesaRouteApiClient();
 const primaryTabs: Array<{ key: ScreenKey; label: string; icon: keyof typeof Ionicons.glyphMap }> = [
   { key: "home", label: "Home", icon: "home-outline" },
   { key: "learn", label: "Learn", icon: "book-outline" },
-  { key: "simulators", label: "Simulate", icon: "calculator-outline" },
-  { key: "journal", label: "Journal", icon: "create-outline" },
-  { key: "privacy", label: "Profile", icon: "person-circle-outline" }
+  { key: "marketplace", label: "Compare", icon: "git-compare-outline" },
+  { key: "check", label: "Check", icon: "shield-checkmark-outline" },
+  { key: "privacy", label: "You", icon: "person-circle-outline" }
 ];
 
-type MoreScreenKey = Exclude<ScreenKey, "home" | "learn" | "practice" | "simulators" | "privacy" | "more" | "auth">;
+function primaryDestination(screen: ScreenKey): ScreenKey {
+  if (["learn", "practice", "assessments"].includes(screen)) return "learn";
+  if (["marketplace", "passports", "route"].includes(screen)) return "marketplace";
+  if (["check", "simulators", "scam", "land"].includes(screen)) return "check";
+  if (screen === "home") return "home";
+  return "privacy";
+}
+
+type MoreScreenKey = Exclude<ScreenKey, "home" | "learn" | "practice" | "simulators" | "check" | "marketplace" | "privacy" | "more" | "auth">;
 
 const secondaryTabs: Array<{ key: MoreScreenKey; label: string; icon: keyof typeof Ionicons.glyphMap }> = [
-  { key: "assessments", label: "Assess", icon: "clipboard" },
   { key: "journal", label: "Journal", icon: "create" },
-  { key: "route", label: "Route", icon: "map" },
-  { key: "scam", label: "Scam check", icon: "shield-checkmark" },
   { key: "portfolio", label: "Mirror", icon: "pie-chart" },
-  { key: "marketplace", label: "Market", icon: "storefront" },
-  { key: "land", label: "Land", icon: "map" },
+  { key: "route", label: "Decision route", icon: "map" },
+  { key: "assessments", label: "Assessments", icon: "clipboard" },
   { key: "passports", label: "Passports", icon: "document-text" },
   { key: "professionals", label: "Review", icon: "people" },
   { key: "pricing", label: "Premium", icon: "diamond" },
@@ -93,18 +100,19 @@ const screenLabels: Record<ScreenKey, string> = {
   assessments: "Assessments",
   route: "Route",
   simulators: "Simulators",
+  check: "Check",
   scam: "Scam checker",
   journal: "Journal",
   portfolio: "Portfolio mirror",
   land: "Land decision safety",
-  marketplace: "Marketplace",
+  marketplace: "Compare",
   passports: "Product passports",
   professionals: "Professional review",
   pricing: "Premium",
   notifications: "Inbox",
   support: "Help",
   terms: "Terms",
-  privacy: "Profile",
+  privacy: "You",
   more: "More",
   debug: "Status",
   auth: "Account"
@@ -117,7 +125,6 @@ const moreDescriptions: Record<MoreScreenKey, string> = {
   scam: "Check investment red flags.",
   portfolio: "Manual portfolio mirror and summary.",
   land: "Check a land deal before you pay a deposit.",
-  marketplace: "Search, compare, and simulate products.",
   passports: "Search public product passports.",
   professionals: "Request scoped professional review.",
   pricing: "Premium plans and learning packs.",
@@ -126,51 +133,6 @@ const moreDescriptions: Record<MoreScreenKey, string> = {
   terms: "Service boundaries and privacy notices.",
   debug: "Connection and catalog checks."
 };
-
-const DRAWER_WIDTH = Math.min(312, Math.round(Dimensions.get("window").width * 0.84));
-
-// Left navigation drawer: 13 destinations grouped, replacing the bottom tab bar.
-const drawerGroups: Array<{ group: string; items: Array<{ key: ScreenKey; label: string; icon: keyof typeof Ionicons.glyphMap }> }> = [
-  {
-    group: "Main",
-    items: [
-      { key: "home", label: "Home", icon: "home-outline" },
-      { key: "learn", label: "Learn", icon: "book-outline" },
-      { key: "practice", label: "Practice", icon: "barbell-outline" },
-      { key: "simulators", label: "Simulate", icon: "calculator-outline" },
-      { key: "assessments", label: "Assessments", icon: "clipboard-outline" }
-    ]
-  },
-  {
-    group: "Money",
-    items: [
-      { key: "marketplace", label: "Marketplace", icon: "storefront-outline" },
-      { key: "passports", label: "Passports", icon: "document-text-outline" },
-      { key: "route", label: "Route planner", icon: "map-outline" },
-      { key: "portfolio", label: "Portfolio mirror", icon: "pie-chart-outline" },
-      { key: "journal", label: "Journal", icon: "create-outline" }
-    ]
-  },
-  {
-    group: "Safety & account",
-    items: [
-      { key: "scam", label: "Scam checker", icon: "shield-checkmark-outline" },
-      { key: "land", label: "Land safety", icon: "leaf-outline" },
-      { key: "professionals", label: "Professional review", icon: "people-outline" },
-      { key: "privacy", label: "Settings", icon: "settings-outline" }
-    ]
-  },
-  {
-    group: "More",
-    items: [
-      { key: "pricing", label: "Premium", icon: "diamond-outline" },
-      { key: "notifications", label: "Inbox", icon: "notifications-outline" },
-      { key: "support", label: "Help", icon: "help-circle-outline" },
-      { key: "terms", label: "Terms", icon: "document-outline" },
-      { key: "debug", label: "Status", icon: "pulse-outline" }
-    ]
-  }
-];
 
 const initialCatalogState: CatalogState = {
   categories: mockProductCategories,
@@ -301,6 +263,15 @@ function Screen({
           onRequestAuth={onOpenAuth}
         />
       );
+    case "check":
+      return (
+        <DecisionChecksScreen
+          onOpenLandSafety={() => onNavigateScreen("land")}
+          onOpenPassports={() => onNavigateScreen("passports")}
+          onOpenScamCheck={() => onNavigateScreen("scam")}
+          onOpenSimulations={onOpenGenericSimulator}
+        />
+      );
     case "scam":
       return <ScamCheckerScreen apiClient={apiClient} entitlements={entitlements} onOpenPricing={onOpenPricing} />;
     case "journal":
@@ -364,6 +335,7 @@ function Screen({
     case "privacy":
       return (
         <View style={styles.profileTab}>
+          <MoreScreen onNavigate={onNavigateScreen} />
           <PrivacySettingsScreen
             apiClient={apiClient}
             auth={auth}
@@ -374,7 +346,6 @@ function Screen({
             onOpenAuth={onOpenAuth}
             user={user}
           />
-          <MoreScreen onNavigate={onNavigateScreen} />
         </View>
       );
     case "more":
@@ -398,10 +369,6 @@ function Screen({
           catalog={catalog}
           onChooseRoute={onChooseRoute}
           onOpenLearn={() => onNavigateScreen("learn")}
-          onOpenScam={onOpenScam}
-          onOpenSimulate={() => onNavigateScreen("simulators")}
-          onOpenJournal={() => onNavigateScreen("journal")}
-          onOpenProfessionals={() => onNavigateScreen("professionals")}
           onRefreshCatalog={onRefreshCatalog}
           selectedGoalId={routeProfile.goalId}
           userName={user?.first_name || user?.username || null}
@@ -413,12 +380,15 @@ function Screen({
 function MoreScreen({ onNavigate }: { onNavigate: (screen: ScreenKey) => void }) {
   const t = useTheme();
   const styles = useShellStyles();
+  const [expanded, setExpanded] = useState(false);
+  const essentialKeys = new Set<ScreenKey>(["journal", "portfolio", "professionals", "notifications"]);
+  const visibleItems = expanded ? secondaryTabs : secondaryTabs.filter((item) => essentialKeys.has(item.key));
   return (
     <View style={styles.moreScreen}>
-      <Text style={styles.moreTitle}>More</Text>
-      <Text style={styles.moreCopy}>Tools and account areas that do not need to crowd the main navigation.</Text>
+      <Text style={styles.moreTitle}>Saved work</Text>
+      <Text style={styles.moreCopy}>Return to private notes, planning work, and review preparation.</Text>
       <View style={styles.moreGrid}>
-        {secondaryTabs.map((item) => (
+        {visibleItems.map((item) => (
           <Pressable
             accessibilityRole="button"
             key={item.key}
@@ -433,87 +403,20 @@ function MoreScreen({ onNavigate }: { onNavigate: (screen: ScreenKey) => void })
           </Pressable>
         ))}
       </View>
-    </View>
-  );
-}
-
-function NavDrawer({
-  active,
-  user,
-  isAuthenticated,
-  onNavigate,
-  onSignOut,
-  onOpenAuth
-}: {
-  active: ScreenKey;
-  user: { first_name?: string | null; username?: string | null } | null;
-  isAuthenticated: boolean;
-  onNavigate: (screen: ScreenKey) => void;
-  onSignOut: () => void;
-  onOpenAuth: () => void;
-}) {
-  const name = user?.first_name || user?.username || "Guest";
-  const initials = name.slice(0, 2).toUpperCase();
-  const styles = useShellStyles();
-  return (
-    <View style={styles.drawerInner}>
-      <View style={styles.drawerUser}>
-        <View style={styles.drawerAvatar}>
-          <Text style={styles.drawerAvatarText}>{initials}</Text>
-        </View>
-        <View style={{ flex: 1 }}>
-          <Text numberOfLines={1} style={styles.drawerName}>
-            {name}
-          </Text>
-          {isAuthenticated ? (
-            <View style={styles.drawerBadge}>
-              <Text style={styles.drawerBadgeText}>Member</Text>
-            </View>
-          ) : (
-            <Text style={styles.drawerGuest}>Anonymous mode</Text>
-          )}
-        </View>
-      </View>
-
-      <ScrollView style={styles.drawerScrollView} contentContainerStyle={styles.drawerScroll} showsVerticalScrollIndicator={false}>
-        {drawerGroups.map((group) => (
-          <View key={group.group} style={styles.drawerGroup}>
-            <Text style={styles.drawerGroupLabel}>{group.group.toUpperCase()}</Text>
-            {group.items.map((item) => {
-              const selected = item.key === active;
-              return (
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityState={{ selected }}
-                  key={item.key}
-                  onPress={() => onNavigate(item.key)}
-                  style={({ pressed }) => [styles.drawerItem, selected && styles.drawerItemActive, pressed && styles.pressed]}
-                >
-                  <Ionicons name={item.icon} size={20} color={selected ? NAV_ACCENT : "rgba(237,241,248,0.66)"} />
-                  <Text style={[styles.drawerItemText, selected && styles.drawerItemTextActive]}>{item.label}</Text>
-                </Pressable>
-              );
-            })}
-          </View>
-        ))}
-      </ScrollView>
-
-      <Pressable accessibilityRole="button" onPress={isAuthenticated ? onSignOut : onOpenAuth} style={({ pressed }) => [styles.drawerSignOut, pressed && styles.pressed]}>
-        <Ionicons name={isAuthenticated ? "log-out-outline" : "log-in-outline"} size={18} color="#E2685E" />
-        <Text style={styles.drawerSignOutText}>{isAuthenticated ? "Sign out" : "Sign in"}</Text>
+      <Pressable accessibilityRole="button" accessibilityState={{ expanded }} onPress={() => setExpanded((current) => !current)} style={({ pressed }) => [styles.moreToggle, pressed && styles.pressed]}>
+        <Text style={styles.moreToggleText}>{expanded ? "Show fewer tools" : "More tools"}</Text>
+        <Ionicons name={expanded ? "chevron-up" : "chevron-down"} size={18} color={t.colors.textSecondary} />
       </Pressable>
     </View>
   );
 }
 
 function AppShell() {
-  const { auth, initializing, isAnonymous, isAuthenticated, logout, needsPrivacyOnboarding, user } = useAuth();
+  const { auth, initializing, isAnonymous, isAuthenticated, needsPrivacyOnboarding } = useAuth();
   const t = useTheme();
   const styles = useShellStyles();
-  const [active, setActive] = useState<ScreenKey>("home");
-  const [drawerOpen, setDrawerOpen] = useState(false);
-  const drawerX = useRef(new Animated.Value(-DRAWER_WIDTH)).current;
-  const scrimOpacity = useRef(new Animated.Value(0)).current;
+  const [navigationStack, setNavigationStack] = useState<ScreenKey[]>(["home"]);
+  const active = navigationStack[navigationStack.length - 1] ?? "home";
   const [routeProfile, setRouteProfile] = useState<RouteProfile>(() => buildRouteProfile("5k-20k", "first-investment"));
   const [catalog, setCatalog] = useState<CatalogState>(initialCatalogState);
   const [entitlements, setEntitlements] = useState<BillingEntitlementSnapshot | null>(null);
@@ -521,6 +424,7 @@ function AppShell() {
   const [forceGenericSimulator, setForceGenericSimulator] = useState(false);
   const [reviewPrefill, setReviewPrefill] = useState<ReviewPrefill | null>(null);
   const sync = useCloudSync({ apiClient, auth, isAuthenticated });
+  const scrollRef = useRef<ScrollView>(null);
   const catalogCacheRef = useRef({
     categories: initialCatalogState.categories,
     passports: initialCatalogState.passports
@@ -571,60 +475,69 @@ function AppShell() {
     }
   }, [isAnonymous, isAuthenticated, refreshEntitlements]);
 
+  useEffect(() => {
+    if (navigationStack.length <= 1) return;
+    const subscription = BackHandler.addEventListener("hardwareBackPress", () => {
+      setNavigationStack((current) => current.length > 1 ? current.slice(0, -1) : current);
+      return true;
+    });
+    return () => subscription.remove();
+  }, [navigationStack.length]);
+
+  useEffect(() => {
+    scrollRef.current?.scrollTo({ animated: false, y: 0 });
+  }, [active]);
+
   function chooseRoute(amountRangeId: AmountRangeId, goalId: GoalId) {
     setLearningSimulatorContext(null);
     setRouteProfile(buildRouteProfile(amountRangeId, goalId));
     if (goalId === "scam-check") {
-      setActive("scam");
+      navigateScreen("scam");
       return;
     }
     if (goalId === "speak-to-professional") {
-      setActive("professionals");
+      navigateScreen("professionals");
       return;
     }
-    setActive("route");
-  }
-
-  function openDrawer() {
-    setDrawerOpen(true);
-    Animated.parallel([
-      Animated.timing(drawerX, { toValue: 0, duration: 220, useNativeDriver: true }),
-      Animated.timing(scrimOpacity, { toValue: 1, duration: 220, useNativeDriver: true })
-    ]).start();
-  }
-
-  function closeDrawer() {
-    Animated.parallel([
-      Animated.timing(drawerX, { toValue: -DRAWER_WIDTH, duration: 200, useNativeDriver: true }),
-      Animated.timing(scrimOpacity, { toValue: 0, duration: 200, useNativeDriver: true })
-    ]).start(({ finished }) => {
-      if (finished) setDrawerOpen(false);
-    });
+    navigateScreen("route");
   }
 
   function navigateScreen(screen: ScreenKey) {
     if (screen !== "simulators") {
       setLearningSimulatorContext(null);
-    } else {
-      // Tapping the Simulate tab always returns to the product-aware flow.
-      setForceGenericSimulator(false);
     }
     if (screen !== "professionals") {
       setReviewPrefill(null);
     }
-    setActive(screen);
-    closeDrawer();
+    setNavigationStack((current) => current[current.length - 1] === screen ? current : [...current, screen]);
+  }
+
+  function navigatePrimary(screen: ScreenKey) {
+    setLearningSimulatorContext(null);
+    setReviewPrefill(null);
+    setForceGenericSimulator(false);
+    setNavigationStack([screen]);
+  }
+
+  function goBack() {
+    setNavigationStack((current) => current.length > 1 ? current.slice(0, -1) : current);
   }
 
   function openLearningSimulator(lesson?: { id: number; title: string } | null) {
     setLearningSimulatorContext(lesson ?? null);
     setForceGenericSimulator(false);
-    setActive("simulators");
+    navigateScreen("simulators");
+  }
+
+  function openGenericSimulator() {
+    setLearningSimulatorContext(null);
+    setForceGenericSimulator(true);
+    navigateScreen("simulators");
   }
 
   function requestReview(prefill: ReviewPrefill) {
     setReviewPrefill(prefill);
-    setActive("professionals");
+    navigateScreen("professionals");
   }
 
   function mainContent() {
@@ -638,7 +551,7 @@ function AppShell() {
       );
     }
     if (!isAuthenticated && !isAnonymous) {
-      return <AuthScreen onDone={() => setActive("home")} />;
+      return <AuthScreen onDone={() => navigatePrimary("home")} />;
     }
     if (isAuthenticated && needsPrivacyOnboarding) {
       return <PrivacyOnboardingScreen />;
@@ -652,15 +565,15 @@ function AppShell() {
         forceGenericSimulator={forceGenericSimulator}
         reviewPrefill={reviewPrefill}
         routeProfile={routeProfile}
-        onAuthDone={() => setActive("privacy")}
+        onAuthDone={() => navigatePrimary("privacy")}
         onChooseRoute={chooseRoute}
-        onOpenAuth={() => setActive("auth")}
+        onOpenAuth={() => navigateScreen("auth")}
         onOpenLearningSimulator={openLearningSimulator}
-        onOpenGenericSimulator={() => setForceGenericSimulator(true)}
+        onOpenGenericSimulator={openGenericSimulator}
         onRequestReview={requestReview}
         onNavigateScreen={navigateScreen}
-        onOpenPricing={() => setActive("pricing")}
-        onOpenScam={() => setActive("scam")}
+        onOpenPricing={() => navigateScreen("pricing")}
+        onOpenScam={() => navigateScreen("scam")}
         onRefreshCatalog={refreshCatalog}
         onRefreshEntitlements={refreshEntitlements}
         onSaveJournal={sync.saveJournalEntry}
@@ -670,96 +583,85 @@ function AppShell() {
   }
 
   const showTabs = !initializing && (isAnonymous || isAuthenticated) && !needsPrivacyOnboarding && active !== "auth";
+  const activePrimary = primaryDestination(active);
 
   return (
-    <SafeAreaView edges={["top", "left", "right"]} style={styles.safe}>
+    <SafeAreaView edges={["top", "bottom", "left", "right"]} style={styles.safe}>
       <StatusBar style={t.isDark ? "light" : "dark"} />
-      <View style={styles.header}>
-        <View style={styles.headerLeft}>
-          {showTabs ? (
-            <Pressable accessibilityRole="button" accessibilityLabel="Open menu" onPress={openDrawer} style={({ pressed }) => [styles.iconBtn, pressed && styles.pressed]}>
-              <Ionicons name="menu" size={24} color={t.colors.textPrimary} />
-            </Pressable>
-          ) : null}
-          <Image source={require("./assets/pesaroute-mark.png")} style={styles.brandMark} resizeMode="contain" accessibilityIgnoresInvertColors />
-          <View>
-            <Text style={styles.brand}>PesaRoute</Text>
-            <Text style={styles.headerScreen}>{needsPrivacyOnboarding ? "Privacy setup" : title}</Text>
+      <View style={styles.shellRow}>
+        <View style={styles.shellMain}>
+          <View style={styles.header}>
+            <View style={styles.headerLeft}>
+              {showTabs && navigationStack.length > 1 ? (
+                <Pressable accessibilityRole="button" accessibilityLabel="Go back" onPress={goBack} style={({ pressed }) => [styles.iconBtn, pressed && styles.pressed]}>
+                  <Ionicons name="arrow-back" size={22} color={t.colors.textPrimary} />
+                </Pressable>
+              ) : <Image source={require("./assets/pesaroute-mark.png")} style={styles.brandMark} resizeMode="contain" accessibilityIgnoresInvertColors />}
+              <View>
+                <Text style={styles.brand}>PesaRoute</Text>
+                <Text style={styles.headerScreen}>{needsPrivacyOnboarding ? "Privacy setup" : title}</Text>
+              </View>
+            </View>
+            <View style={styles.headerRight}>
+              {showTabs ? (
+                <Pressable accessibilityRole="button" accessibilityLabel="Inbox" onPress={() => navigateScreen("notifications")} style={({ pressed }) => [styles.iconBtn, pressed && styles.pressed]}>
+                  <Ionicons name="notifications-outline" size={20} color={t.colors.textSecondary} />
+                </Pressable>
+              ) : null}
+            </View>
           </View>
-        </View>
-        <View style={styles.headerRight}>
+          <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={styles.keyboardWrap}>
+            <ScrollView
+              key={active}
+              ref={scrollRef}
+              contentContainerStyle={[
+                styles.content,
+                active === "land" && styles.contentEdgeToEdge,
+                !showTabs && styles.contentNoTabs
+              ]}
+              keyboardShouldPersistTaps="handled"
+            >
+              {mainContent()}
+            </ScrollView>
+          </KeyboardAvoidingView>
           {showTabs ? (
-            <Pressable accessibilityRole="button" accessibilityLabel="Inbox" onPress={() => navigateScreen("notifications")} style={({ pressed }) => [styles.iconBtn, pressed && styles.pressed]}>
-              <Ionicons name="notifications-outline" size={20} color={t.colors.textSecondary} />
-            </Pressable>
+            <View style={styles.tabBar}>
+              <View style={styles.tabContent}>
+                {primaryTabs.map((item) => {
+                  const selected = activePrimary === item.key;
+                  return (
+                    <Pressable
+                      accessibilityRole="button"
+                      accessibilityState={{ selected }}
+                      key={item.key}
+                      onPress={() => navigatePrimary(item.key)}
+                      style={({ pressed }) => [styles.tab, selected && styles.tabActive, pressed && styles.pressed]}
+                    >
+                      <Ionicons name={item.icon} size={20} color={selected ? t.colors.primary : t.colors.textTertiary} />
+                      <Text style={[styles.tabLabel, selected && styles.tabLabelActive]}>{item.label}</Text>
+                    </Pressable>
+                  );
+                })}
+              </View>
+            </View>
           ) : null}
         </View>
       </View>
-      <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={styles.keyboardWrap}>
-        <ScrollView
-          contentContainerStyle={[styles.content, active === "land" && styles.contentEdgeToEdge, !showTabs && styles.contentNoTabs]}
-          keyboardShouldPersistTaps="handled"
-        >
-          {mainContent()}
-        </ScrollView>
-      </KeyboardAvoidingView>
-      {showTabs ? (
-        <View style={styles.tabBar}>
-          <View style={styles.tabContent}>
-            {primaryTabs.map((item) => {
-              const selected = active === item.key;
-              return (
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityState={{ selected }}
-                  key={item.key}
-                  onPress={() => navigateScreen(item.key)}
-                  style={({ pressed }) => [styles.tab, selected && styles.tabActive, pressed && styles.pressed]}
-                >
-                  <Ionicons name={item.icon} size={20} color={selected ? t.colors.primary : t.colors.textTertiary} />
-                  <Text style={[styles.tabLabel, selected && styles.tabLabelActive]}>{item.label}</Text>
-                </Pressable>
-              );
-            })}
-          </View>
-        </View>
-      ) : null}
-      {showTabs && drawerOpen ? (
-        <>
-          <Animated.View style={[styles.scrim, { opacity: scrimOpacity }]} pointerEvents="auto">
-            <Pressable style={styles.scrimFill} onPress={closeDrawer} accessibilityRole="button" accessibilityLabel="Close menu" />
-          </Animated.View>
-          <Animated.View style={[styles.drawer, { transform: [{ translateX: drawerX }] }]}>
-            <NavDrawer
-              active={active}
-              user={user}
-              isAuthenticated={isAuthenticated}
-              onNavigate={navigateScreen}
-              onSignOut={() => {
-                closeDrawer();
-                logout();
-              }}
-              onOpenAuth={() => navigateScreen("auth")}
-            />
-          </Animated.View>
-        </>
-      ) : null}
     </SafeAreaView>
   );
 }
 
 export default function App() {
   return (
-    <ThemeProvider>
-      <AuthProvider apiClient={apiClient}>
-        <AppShell />
-      </AuthProvider>
-    </ThemeProvider>
+    <SafeAreaProvider>
+      <ThemeProvider>
+        <AuthProvider apiClient={apiClient}>
+          <AppShell />
+        </AuthProvider>
+      </ThemeProvider>
+    </SafeAreaProvider>
   );
 }
-
-// Bright Kenya-green accent used on the always-charcoal drawer (reads well in both themes).
-const NAV_ACCENT = "#18C77A";
 
 // The shell styles depend on the active palette; cache one StyleSheet per scheme
 // so switching screens does not rebuild them.
@@ -774,9 +676,11 @@ function makeStyles(t: Theme) {
   const c = t.colors;
   const r = t.radius;
   const sp = t.spacing;
-  const shadow = t.shadow("card");
+  const minimumTouchTarget = Platform.OS === "android" ? 48 : 44;
   return StyleSheet.create({
     safe: { backgroundColor: c.page, flex: 1, minHeight: "100%" },
+    shellRow: { flex: 1, flexDirection: "row", minHeight: 0 },
+    shellMain: { flex: 1, minHeight: 0, minWidth: 0 },
     header: {
       alignItems: "center",
       backgroundColor: c.surface,
@@ -787,12 +691,12 @@ function makeStyles(t: Theme) {
       paddingHorizontal: 18,
       paddingVertical: 14
     },
-    brand: { color: c.textPrimary, fontSize: 22, fontWeight: "900" },
-    brandMark: { height: 30, width: 30 },
+    brand: { color: c.textPrimary, fontSize: 22, fontWeight: "600" },
+    brandMark: { backgroundColor: c.onPrimary, borderColor: c.border, borderRadius: 6, borderWidth: 1, height: 32, width: 32 },
     loadingMark: { height: 72, marginBottom: 16, width: 72 },
     headerRight: { alignItems: "flex-end", gap: 2 },
-    headerScreen: { color: c.textSecondary, fontSize: 12, fontWeight: "700", marginTop: 2 },
-    content: { padding: 18, paddingBottom: 188 },
+    headerScreen: { color: c.textSecondary, fontSize: 12, fontWeight: "600", marginTop: 2 },
+    content: { padding: 18, paddingBottom: 104 },
     contentEdgeToEdge: { paddingHorizontal: 0 },
     contentNoTabs: { paddingBottom: 32 },
     keyboardWrap: { flex: 1 },
@@ -803,10 +707,9 @@ function makeStyles(t: Theme) {
       borderRadius: r.lg,
       borderWidth: 1,
       marginTop: 28,
-      padding: 20,
-      ...shadow
+      padding: 20
     },
-    centerTitle: { color: c.textPrimary, fontSize: 18, fontWeight: "900", textAlign: "center" },
+    centerTitle: { color: c.textPrimary, fontSize: 18, fontWeight: "600", textAlign: "center" },
     centerCopy: { color: c.textSecondary, fontSize: 14, lineHeight: 20, marginTop: 8, textAlign: "center" },
     tabBar: {
       backgroundColor: c.surface,
@@ -814,7 +717,7 @@ function makeStyles(t: Theme) {
       borderTopWidth: 1,
       bottom: 0,
       left: 0,
-      paddingBottom: Platform.OS === "ios" ? 16 : 8,
+      paddingBottom: 8,
       paddingTop: 6,
       position: "absolute",
       right: 0
@@ -827,16 +730,16 @@ function makeStyles(t: Theme) {
       flex: 1,
       gap: 3,
       justifyContent: "center",
-      minHeight: 54,
+      minHeight: Platform.OS === "android" ? 60 : 58,
       paddingTop: 5
     },
     tabActive: { borderTopColor: c.primary },
-    tabLabel: { color: c.textTertiary, fontSize: 10, fontWeight: "700" },
+    tabLabel: { color: c.textTertiary, fontSize: 12, fontWeight: "600" },
     tabLabelActive: { color: c.primary },
     pressed: { opacity: 0.72 },
     profileTab: { gap: sp.xl },
     moreScreen: { gap: sp.lg },
-    moreTitle: { color: c.textPrimary, fontSize: 30, fontWeight: "700", lineHeight: 36 },
+    moreTitle: { color: c.textPrimary, fontSize: 30, fontWeight: "600", lineHeight: 36 },
     moreCopy: { color: c.textSecondary, fontSize: 15, lineHeight: 22 },
     moreGrid: { gap: 10 },
     moreItem: {
@@ -850,56 +753,11 @@ function makeStyles(t: Theme) {
       padding: 14
     },
     moreItemText: { flex: 1 },
-    moreItemTitle: { color: c.textPrimary, fontSize: 15, fontWeight: "700" },
+    moreItemTitle: { color: c.textPrimary, fontSize: 15, fontWeight: "600" },
     moreItemMeta: { color: c.textSecondary, fontSize: 13, lineHeight: 18, marginTop: 3 },
+    moreToggle: { alignItems: "center", borderBottomColor: c.border, borderBottomWidth: 1, borderTopColor: c.border, borderTopWidth: 1, flexDirection: "row", justifyContent: "space-between", minHeight: minimumTouchTarget, paddingVertical: 10 },
+    moreToggleText: { color: c.textPrimary, fontSize: 14, fontWeight: "600" },
     headerLeft: { alignItems: "center", flexDirection: "row", gap: 10 },
-    iconBtn: { alignItems: "center", borderRadius: 999, height: 40, justifyContent: "center", width: 40 },
-    scrim: { backgroundColor: c.overlay, bottom: 0, left: 0, position: "absolute", right: 0, top: 0, zIndex: 40 },
-    scrimFill: { flex: 1 },
-    drawer: { backgroundColor: c.navy, bottom: 0, left: 0, position: "absolute", top: 0, width: DRAWER_WIDTH, zIndex: 50 },
-    drawerInner: { flex: 1 },
-    drawerUser: {
-      alignItems: "center",
-      borderBottomColor: "rgba(255,255,255,0.08)",
-      borderBottomWidth: 1,
-      flexDirection: "row",
-      gap: 12,
-      paddingBottom: 16,
-      paddingHorizontal: 16,
-      paddingTop: 18
-    },
-    drawerAvatar: { alignItems: "center", backgroundColor: "rgba(24,199,122,0.18)", borderRadius: 999, height: 44, justifyContent: "center", width: 44 },
-    drawerAvatarText: { color: NAV_ACCENT, fontSize: 16, fontWeight: "800" },
-    drawerName: { color: "#EDF1F8", fontSize: 16, fontWeight: "700" },
-    drawerBadge: { alignSelf: "flex-start", backgroundColor: "rgba(24,199,122,0.18)", borderRadius: 999, marginTop: 4, paddingHorizontal: 8, paddingVertical: 2 },
-    drawerBadgeText: { color: NAV_ACCENT, fontSize: 10, fontWeight: "800", textTransform: "uppercase" },
-    drawerGuest: { color: "rgba(237,241,248,0.5)", fontSize: 12, marginTop: 3 },
-    drawerScrollView: { flex: 1 },
-    drawerScroll: { paddingBottom: 12, paddingHorizontal: 12 },
-    drawerGroup: { marginTop: 10 },
-    drawerGroupLabel: { color: "rgba(237,241,248,0.42)", fontSize: 11, fontWeight: "700", letterSpacing: 1, paddingHorizontal: 12, paddingVertical: 6 },
-    drawerItem: {
-      alignItems: "center",
-      borderLeftColor: "transparent",
-      borderLeftWidth: 3,
-      borderRadius: 10,
-      flexDirection: "row",
-      gap: 14,
-      paddingHorizontal: 12,
-      paddingVertical: 12
-    },
-    drawerItemActive: { backgroundColor: "rgba(24,199,122,0.16)", borderLeftColor: NAV_ACCENT },
-    drawerItemText: { color: "rgba(237,241,248,0.66)", fontSize: 14, fontWeight: "500" },
-    drawerItemTextActive: { color: NAV_ACCENT, fontWeight: "700" },
-    drawerSignOut: {
-      alignItems: "center",
-      borderTopColor: "rgba(255,255,255,0.08)",
-      borderTopWidth: 1,
-      flexDirection: "row",
-      gap: 10,
-      paddingHorizontal: 18,
-      paddingVertical: 16
-    },
-    drawerSignOutText: { color: "#E2685E", fontSize: 14, fontWeight: "700" }
+    iconBtn: { alignItems: "center", borderRadius: minimumTouchTarget / 2, height: minimumTouchTarget, justifyContent: "center", width: minimumTouchTarget }
   });
 }

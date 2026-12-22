@@ -296,7 +296,7 @@ function makeStyles(t: Theme) {
   const c = t.colors;
   const r = t.radius;
   return StyleSheet.create({
-    title: { color: c.textPrimary, fontSize: 30, fontWeight: "700", lineHeight: 36 },
+    title: { color: c.textPrimary, fontSize: 30, fontWeight: "600", lineHeight: 36 },
     copy: { color: c.textSecondary, fontSize: 16, lineHeight: 24, marginTop: 10 },
     lockCard: {
       backgroundColor: c.amberSoft,
@@ -306,7 +306,7 @@ function makeStyles(t: Theme) {
       marginTop: 16,
       padding: 14
     },
-    lockTitle: { color: c.amber, fontSize: 14, fontWeight: "700" },
+    lockTitle: { color: c.amber, fontSize: 14, fontWeight: "600" },
     lockCopy: { color: c.amber, fontSize: 13, lineHeight: 19, marginTop: 5 },
     upgradeButton: {
       alignItems: "center",
@@ -316,7 +316,7 @@ function makeStyles(t: Theme) {
       marginTop: 12,
       minHeight: 42
     },
-    upgradeText: { color: c.onPrimary, fontSize: 13, fontWeight: "700" },
+    upgradeText: { color: c.onPrimary, fontSize: 13, fontWeight: "600" },
     summaryCard: {
       backgroundColor: c.surface,
       borderColor: c.border,
@@ -326,8 +326,8 @@ function makeStyles(t: Theme) {
       padding: 14,
       ...t.shadow("card")
     },
-    summaryTitle: { color: c.textPrimary, fontSize: 15, fontWeight: "700" },
-    summaryKicker: { color: c.textSecondary, fontSize: 12, fontWeight: "700", lineHeight: 18, marginTop: 5 },
+    summaryTitle: { color: c.textPrimary, fontSize: 15, fontWeight: "600" },
+    summaryKicker: { color: c.textSecondary, fontSize: 12, fontWeight: "600", lineHeight: 18, marginTop: 5 },
     summaryLine: { color: c.textPrimary, fontSize: 13, lineHeight: 19, marginTop: 5 },
     syncCard: {
       backgroundColor: c.surface,
@@ -338,7 +338,7 @@ function makeStyles(t: Theme) {
       padding: 14,
       ...t.shadow("card")
     },
-    syncTitle: { color: c.textPrimary, fontSize: 14, fontWeight: "700" },
+    syncTitle: { color: c.textPrimary, fontSize: 14, fontWeight: "600" },
     syncCopy: { color: c.textSecondary, fontSize: 13, lineHeight: 19, marginTop: 4 },
     syncButton: {
       alignItems: "center",
@@ -348,7 +348,7 @@ function makeStyles(t: Theme) {
       marginTop: 12,
       minHeight: 44
     },
-    syncButtonText: { color: c.onPrimary, fontSize: 13, fontWeight: "700" },
+    syncButtonText: { color: c.onPrimary, fontSize: 13, fontWeight: "600" },
     promptButton: {
       alignItems: "center",
       backgroundColor: c.primary,
@@ -357,7 +357,7 @@ function makeStyles(t: Theme) {
       marginTop: 12,
       minHeight: 44
     },
-    promptButtonText: { color: c.onPrimary, fontSize: 13, fontWeight: "700" },
+    promptButtonText: { color: c.onPrimary, fontSize: 13, fontWeight: "600" },
     form: { gap: 10, marginTop: 14 },
     input: {
       backgroundColor: c.surface,
@@ -370,33 +370,33 @@ function makeStyles(t: Theme) {
       paddingHorizontal: 14
     },
     inputDisabled: { backgroundColor: c.surfaceAlt },
-    groupTitle: { color: c.textPrimary, fontSize: 14, fontWeight: "700", marginTop: 14 },
+    groupTitle: { color: c.textPrimary, fontSize: 14, fontWeight: "600", marginTop: 14 },
     pillRow: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 8 },
     pill: { backgroundColor: c.surface, borderColor: c.border, borderRadius: r.pill, borderWidth: 1, paddingHorizontal: 10, paddingVertical: 8 },
     pillActive: { backgroundColor: c.primary, borderColor: c.primary },
-    pillText: { color: c.textSecondary, fontSize: 12, fontWeight: "700", textTransform: "capitalize" },
+    pillText: { color: c.textSecondary, fontSize: 12, fontWeight: "600", textTransform: "capitalize" },
     pillTextActive: { color: c.onPrimary },
     actionRow: { flexDirection: "row", gap: 10, marginTop: 16 },
     save: { alignItems: "center", backgroundColor: c.primary, borderRadius: r.md, flex: 1, justifyContent: "center", minHeight: 50 },
     saveDisabled: { backgroundColor: c.textTertiary },
-    saveText: { color: c.onPrimary, fontSize: 15, fontWeight: "700" },
+    saveText: { color: c.onPrimary, fontSize: 15, fontWeight: "600" },
     cancel: { alignItems: "center", backgroundColor: c.surfaceAlt, borderRadius: r.md, justifyContent: "center", minHeight: 50, paddingHorizontal: 14 },
-    cancelText: { color: c.textPrimary, fontSize: 13, fontWeight: "700" },
+    cancelText: { color: c.textPrimary, fontSize: 13, fontWeight: "600" },
     status: { color: c.textSecondary, fontSize: 13, lineHeight: 19, marginTop: 10 },
     error: { color: c.amber, fontSize: 13, lineHeight: 19, marginTop: 8 },
-    listTitle: { color: c.textPrimary, fontSize: 18, fontWeight: "700", marginTop: 24 },
+    listTitle: { color: c.textPrimary, fontSize: 18, fontWeight: "600", marginTop: 24 },
     empty: { color: c.textSecondary, fontSize: 14, marginTop: 10 },
     list: { gap: 10, marginTop: 12 },
     item: { backgroundColor: c.surface, borderColor: c.border, borderRadius: r.lg, borderWidth: 1, padding: 14 },
     itemMuted: { opacity: 0.72 },
     itemHeader: { alignItems: "center", flexDirection: "row", gap: 10, justifyContent: "space-between" },
-    asset: { color: c.textPrimary, flex: 1, fontSize: 15, fontWeight: "700" },
+    asset: { color: c.textPrimary, flex: 1, fontSize: 15, fontWeight: "600" },
     syncPill: {
       backgroundColor: c.surfaceAlt,
       borderRadius: r.pill,
       color: c.textSecondary,
       fontSize: 10,
-      fontWeight: "700",
+      fontWeight: "600",
       overflow: "hidden",
       paddingHorizontal: 8,
       paddingVertical: 4,
@@ -404,14 +404,14 @@ function makeStyles(t: Theme) {
     },
     syncPillError: { backgroundColor: c.dangerSoft, color: c.danger },
     meta: { color: c.textSecondary, fontSize: 12, marginTop: 4 },
-    amount: { color: c.textPrimary, fontSize: 13, fontWeight: "700", marginTop: 8 },
+    amount: { color: c.textPrimary, fontSize: 13, fontWeight: "600", marginTop: 8 },
     privacyPill: {
       alignSelf: "flex-start",
       backgroundColor: c.emeraldSoft,
       borderRadius: r.pill,
       color: c.emerald,
       fontSize: 11,
-      fontWeight: "700",
+      fontWeight: "600",
       marginTop: 8,
       overflow: "hidden",
       paddingHorizontal: 8,
@@ -419,9 +419,9 @@ function makeStyles(t: Theme) {
     },
     itemActions: { flexDirection: "row", gap: 8, marginTop: 12 },
     smallButton: { backgroundColor: c.surfaceAlt, borderRadius: r.pill, paddingHorizontal: 12, paddingVertical: 8 },
-    smallButtonText: { color: c.textPrimary, fontSize: 12, fontWeight: "700" },
+    smallButtonText: { color: c.textPrimary, fontSize: 12, fontWeight: "600" },
     deleteButton: { backgroundColor: c.dangerSoft, borderRadius: r.pill, paddingHorizontal: 12, paddingVertical: 8 },
-    deleteButtonText: { color: c.danger, fontSize: 12, fontWeight: "700" },
+    deleteButtonText: { color: c.danger, fontSize: 12, fontWeight: "600" },
     pressed: { opacity: 0.78 }
   });
 }

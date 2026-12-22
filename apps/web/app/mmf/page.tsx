@@ -39,11 +39,11 @@ export default function MmfPage() {
       <JsonLd data={faqJsonLd(FAQ_ITEMS)} />
 
       {/* hero */}
-      <section style={{ background: `linear-gradient(180deg,${M.PAPER} 0%,#fff 80%)` }}>
+      <section style={{ background: M.PAPER }}>
         <div className="mx-auto grid max-w-[1200px] items-center gap-10 px-5 pb-16 pt-[54px] sm:px-8 lg:grid-cols-[1.05fr_0.95fr] lg:gap-14 lg:pt-[64px]">
           <div>
             <Eyebrow>Money Market Funds · Kenya</Eyebrow>
-            <h1 className="mt-4 text-[34px] font-extrabold leading-[1.08] tracking-[-0.03em] sm:text-[46px]">
+            <h1 className="mt-4 text-[34px] font-semibold leading-[1.08] sm:text-[46px]">
               Compare and simulate Kenyan <span style={{ color: M.ACCENT }}>Money Market Funds.</span>
             </h1>
             <p className="mt-4 max-w-[500px] text-[16px] leading-[1.6]" style={{ color: M.INK2 }}>
@@ -67,7 +67,7 @@ export default function MmfPage() {
           <div className="rounded-[20px] border border-[rgba(11,18,32,0.08)] bg-white p-6 shadow-[0_24px_60px_rgba(11,18,32,0.10)]">
             <div className="flex items-center justify-between">
               <p className="text-[14px] font-bold">Net value · KES 50,000 · 12 months</p>
-              <span className="rounded-full px-2.5 py-1 text-[11px] font-extrabold uppercase" style={{ color: M.INK3, background: "rgba(11,18,32,0.06)" }}>
+              <span className="rounded-full px-2.5 py-1 text-[11px] font-semibold uppercase" style={{ color: M.INK3, background: "rgba(11,18,32,0.06)" }}>
                 Sample
               </span>
             </div>
@@ -87,7 +87,7 @@ export default function MmfPage() {
                     <td className="py-2.5" style={{ color: M.INK2 }}>
                       {row.gross}
                     </td>
-                    <td className="py-2.5 font-extrabold" style={{ color: M.ACCENT }}>
+                    <td className="py-2.5 font-semibold" style={{ color: M.ACCENT }}>
                       {row.net}
                     </td>
                     <td className="py-2.5" style={{ color: M.INK2 }}>
@@ -110,7 +110,7 @@ export default function MmfPage() {
         <div className="mx-auto max-w-[1100px] px-5 py-[70px] sm:px-8">
           <div className="text-center">
             <Eyebrow>How we compute it</Eyebrow>
-            <h2 className="mt-3 text-[28px] font-extrabold tracking-[-0.025em] sm:text-[34px]">Gross yield → your pocket, honestly.</h2>
+            <h2 className="mt-3 text-[28px] font-semibold sm:text-[34px]">Gross yield → your pocket, honestly.</h2>
           </div>
           <div className="mt-9 grid gap-4 md:grid-cols-3">
             {[
@@ -119,7 +119,7 @@ export default function MmfPage() {
               ["Show review status", "Every rate shows its review status. Older data is flagged, never silently reused."]
             ].map(([title, body], i) => (
               <div key={title} className="rounded-[16px] border border-[rgba(11,18,32,0.1)] bg-white p-5">
-                <span className="flex h-8 w-8 items-center justify-center rounded-full text-[13px] font-extrabold" style={{ color: M.ACCENT, background: "rgba(12,138,87,0.10)" }}>
+                <span className="flex h-8 w-8 items-center justify-center rounded-full text-[13px] font-semibold" style={{ color: M.ACCENT, background: "rgba(83,58,253,0.10)" }}>
                   {i + 1}
                 </span>
                 <h3 className="mt-3 text-[15.5px] font-bold">{title}</h3>
@@ -144,7 +144,7 @@ export default function MmfPage() {
         <div className="mx-auto grid max-w-[1100px] gap-12 px-5 py-[70px] sm:px-8 lg:grid-cols-[0.9fr_1.1fr]">
           <div>
             <Eyebrow>Learn first</Eyebrow>
-            <h2 className="mt-3 text-[28px] font-extrabold tracking-[-0.025em] sm:text-[32px]">The MMF track — free.</h2>
+            <h2 className="mt-3 text-[28px] font-semibold sm:text-[32px]">The MMF track — free.</h2>
             <p className="mt-4 max-w-[400px] text-[15px] leading-[1.6]" style={{ color: M.INK2 }}>
               How MMFs work, what the yield really means, withdrawal timelines, and how to read a fact sheet — in short,
               plain-language lessons. Then save your decision to a private journal.
@@ -159,7 +159,7 @@ export default function MmfPage() {
             </div>
           </div>
           <div>
-            <h2 className="mb-4 text-[20px] font-extrabold tracking-[-0.02em]">Common questions</h2>
+            <h2 className="mb-4 text-[20px] font-semibold">Common questions</h2>
             <Faq items={FAQ_ITEMS} />
           </div>
         </div>

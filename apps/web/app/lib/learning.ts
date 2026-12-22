@@ -129,6 +129,7 @@ export type CourseDetail = {
   is_premium: boolean;
   track: TrackListItem;
   lessons: LessonSummary[];
+  practice_sets: PracticeSetListItem[];
 };
 
 export type PracticeQuestionPublic = {
@@ -148,6 +149,8 @@ export type PracticeSetListItem = {
   kind: string;
   track: number | null;
   track_slug: string | null;
+  course: number | null;
+  course_slug: string | null;
   is_premium: boolean;
   order: number;
   xp_reward: number;
@@ -272,18 +275,41 @@ type Paginated<T> = { count: number; next: string | null; previous: string | nul
 
 // ---- Fetch helpers (client-side, token-aware) ------------------------------
 
+const PUBLIC_GET_TTL_MS = 30_000;
+const publicGetCache = new Map<string, { expiresAt: number; promise: Promise<unknown> }>();
+
 function headers(token?: string | null): HeadersInit {
   const base: Record<string, string> = { Accept: "application/json" };
   if (token) base.Authorization = `Token ${token}`;
   return base;
 }
 
-async function getJson<T>(path: string, token?: string | null): Promise<T> {
-  const response = await fetch(`${apiBaseUrl()}${path}`, { headers: headers(token), cache: "no-store" });
+async function requestJson<T>(url: string, token?: string | null): Promise<T> {
+  const response = await fetch(url, { headers: headers(token), cache: "no-store" });
   if (!response.ok) {
     throw new Error(`Request failed (${response.status})`);
   }
   return (await response.json()) as T;
+}
+
+function getJson<T>(path: string, token?: string | null): Promise<T> {
+  const url = `${apiBaseUrl()}${path}`;
+  if (token) return requestJson<T>(url, token);
+
+  const now = Date.now();
+  for (const [key, entry] of publicGetCache) {
+    if (entry.expiresAt <= now) publicGetCache.delete(key);
+  }
+
+  const cached = publicGetCache.get(url);
+  if (cached) return cached.promise as Promise<T>;
+
+  const promise = requestJson<T>(url).catch((error) => {
+    if (publicGetCache.get(url)?.promise === promise) publicGetCache.delete(url);
+    throw error;
+  });
+  publicGetCache.set(url, { expiresAt: now + PUBLIC_GET_TTL_MS, promise });
+  return promise;
 }
 
 async function postJson<T>(path: string, body: unknown, token?: string | null): Promise<T> {

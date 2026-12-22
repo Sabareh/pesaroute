@@ -74,7 +74,7 @@ export default function ProviderProductPassportEditorPage() {
           <aside className="space-y-4">
             <PremiumCard>
               <Megaphone className="h-5 w-5 text-textTertiary" aria-hidden />
-              <h2 className="mt-4 text-xl font-semibold tracking-[-0.01em]">Sponsorship label</h2>
+              <h2 className="mt-4 text-xl font-semibold">Sponsorship label</h2>
               <p className="mt-2 text-sm leading-6 text-textSecondary">
                 If the passport is sponsored, the public page must label it plainly and avoid preferential ranking or
                 recommendation language.
@@ -86,7 +86,7 @@ export default function ProviderProductPassportEditorPage() {
             </PremiumCard>
 
             <PremiumCard>
-              <h2 className="text-xl font-semibold tracking-[-0.01em]">Publishing checks</h2>
+              <h2 className="text-xl font-semibold">Publishing checks</h2>
               <ul className="mt-4 grid gap-3 text-sm leading-6 text-textSecondary">
                 <li>No guaranteed returns.</li>
                 <li>No execution CTA that looks like investment advice.</li>

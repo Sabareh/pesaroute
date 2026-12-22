@@ -86,11 +86,13 @@ def make_track(*, is_premium=False):
     return track, course, module
 
 
-def make_practice_set(*, is_premium=False):
+def make_practice_set(*, is_premium=False, course=None):
     practice = PracticeSet.objects.create(
         title="Scenario practice",
         slug="scenario-practice",
         kind=PracticeSet.Kind.SCENARIO_PRACTICE,
+        track=course.track if course else None,
+        course=course,
         is_premium=is_premium,
         status=PracticeSet.Status.PUBLISHED,
         order=1,
@@ -171,6 +173,19 @@ def test_course_outline_returns_modules(api_client):
     assert response.status_code == 200
     payload = response.json()
     assert payload["modules"][0]["lessons"][0]["lesson_type"] == "concept"
+
+
+@pytest.mark.django_db
+def test_course_detail_includes_course_practice_sets(api_client):
+    _track, course, _module = make_track()
+    practice = make_practice_set(course=course)
+
+    response = api_client.get(f"/api/learning/courses/{course.slug}/")
+
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["practice_sets"][0]["id"] == practice.id
+    assert payload["practice_sets"][0]["course_slug"] == course.slug
 
 
 @pytest.mark.django_db

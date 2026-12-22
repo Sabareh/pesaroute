@@ -110,6 +110,7 @@ class InvestmentProduct(models.Model):
         BITCOIN_ROUTE = "bitcoin_route", "Bitcoin route"
         BITCOIN_CRYPTO_RISK_ROUTE = "bitcoin_crypto_risk_route", "Bitcoin/crypto risk route"
         LAND_DUE_DILIGENCE = "land_due_diligence", "Land due diligence"
+        LOAN = "loan", "Loan and credit"
         OTHER = "other", "Other"
 
     class Currency(models.TextChoices):
@@ -191,6 +192,8 @@ class InvestmentProduct(models.Model):
     )
     internal_notes = models.TextField(blank=True)
     tags = models.JSONField(default=list, blank=True)
+    # Borrowing terms are not investment yields. Validated by LoanTermsSerializer.
+    loan_terms = models.JSONField(default=dict, blank=True)
 
     # --- MMF attributes (Phase 2.15). Yield VALUES live in ProductRateSnapshot;
     # these are the product attributes that aren't captured elsewhere. ---

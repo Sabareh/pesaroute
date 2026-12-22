@@ -8,7 +8,10 @@ import type {
 } from "./types";
 
 export function apiBaseUrl(): string {
-  const configured = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000";
+  const configured =
+    typeof window === "undefined"
+      ? process.env.INTERNAL_API_BASE_URL || process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000"
+      : process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000";
   return configured.replace(/\/+$/, "");
 }
 
@@ -18,6 +21,27 @@ type Paginated<T> = {
   previous: string | null;
   results: T[];
 };
+
+export type ClaimCheckResult = {
+  flags: Array<{ phrase: string; reason: string }>;
+  questions_to_ask: string[];
+  disclaimer: string;
+};
+
+export async function postClaimCheck(text: string, signal: AbortSignal): Promise<ClaimCheckResult> {
+  const response = await fetch(`${apiBaseUrl()}/api/risk/scam-check/`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Accept: "application/json" },
+    body: JSON.stringify({ text }),
+    signal: AbortSignal.any([signal, AbortSignal.timeout(15000)])
+  });
+  if (!response.ok) throw new Error("Claim check unavailable");
+  const result = await response.json() as ClaimCheckResult;
+  if (!Array.isArray(result.flags) || !result.flags.every((flag) => typeof flag?.phrase === "string" && typeof flag?.reason === "string")
+    || !Array.isArray(result.questions_to_ask) || !result.questions_to_ask.every((question) => typeof question === "string")
+    || typeof result.disclaimer !== "string") throw new Error("Incomplete claim check response");
+  return result;
+}
 
 function buildQuery(filters: ProductFilters): string {
   const params = new URLSearchParams();
@@ -277,6 +301,15 @@ export type VirtualPortfolio = {
   }>;
 };
 
+export async function listVirtualPortfolios(token: string): Promise<VirtualPortfolio[]> {
+  const response = await fetch(`${apiBaseUrl()}/api/simulations/virtual-portfolios/`, {
+    headers: authHeaders(token),
+    cache: "no-store"
+  });
+  if (!response.ok) throw new Error(`Load failed (${response.status})`);
+  return await response.json();
+}
+
 export async function createVirtualPortfolio(body: { name?: string; starting_virtual_cash: string; currency?: string; goal?: string }, token: string): Promise<VirtualPortfolio> {
   const response = await fetch(`${apiBaseUrl()}/api/simulations/virtual-portfolios/`, {
     method: "POST", headers: authHeaders(token), body: JSON.stringify(body)
@@ -372,11 +405,14 @@ export type LandCompareResult = {
 export async function fetchLandDefaultChecklist(): Promise<{ items: LandDueDiligenceItem[]; disclaimer: string }> {
   try {
     const response = await fetch(`${apiBaseUrl()}/api/land/default-checklist/`, {
-      next: { revalidate: 300 },
+      cache: "no-store",
+      signal: AbortSignal.timeout(15000),
       headers: { Accept: "application/json" }
     });
     if (!response.ok) return { items: [], disclaimer: "" };
-    return (await response.json()) as { items: LandDueDiligenceItem[]; disclaimer: string };
+    const data = await response.json();
+    if (!Array.isArray(data?.items)) return { items: [], disclaimer: "" };
+    return data as { items: LandDueDiligenceItem[]; disclaimer: string };
   } catch {
     return { items: [], disclaimer: "" };
   }
@@ -390,24 +426,29 @@ export async function postLandCompare(payload: {
   custom_rate?: string;
   transaction_cost_estimate?: string;
   liquidity_need?: string;
-}): Promise<LandCompareResult> {
+}, signal?: AbortSignal): Promise<LandCompareResult> {
   const response = await fetch(`${apiBaseUrl()}/api/land/compare/`, {
+    signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(20000)]) : AbortSignal.timeout(20000),
     method: "POST",
     headers: { "Content-Type": "application/json", Accept: "application/json" },
     body: JSON.stringify(payload)
   });
-  if (!response.ok) throw new Error(`Comparison failed (${response.status})`);
-  return (await response.json()) as LandCompareResult;
+  if (!response.ok) throw new Error(response.status === 429 ? "Too many comparisons. Wait a moment before trying again." : response.status === 400 ? "Check your amounts and holding period, then try again." : "The comparison service is unavailable. Your inputs have been kept.");
+  const data = await response.json();
+  const finite = (value: unknown) => (typeof value === "number" || (typeof value === "string" && value.trim() !== "")) && Number.isFinite(Number(value));
+  if (!data?.land_scenario || !finite(data.land_scenario.estimated_value) || !finite(data.land_scenario.assumed_appreciation_rate) || !Array.isArray(data.alternatives) || data.alternatives.some((row: Record<string, unknown> | null) => !row || typeof row.label !== "string" || !finite(row.estimated_value) || !finite(row.assumed_rate))) throw new Error("The comparison service returned incomplete results.");
+  return data as LandCompareResult;
 }
 
-export async function getLandOpportunity(id: number, token: string): Promise<LandOpportunity> {
-  const response = await fetch(`${apiBaseUrl()}/api/land/opportunities/${id}/`, { headers: authHeaders(token) });
+export async function getLandOpportunity(id: number, token: string, signal?: AbortSignal): Promise<LandOpportunity> {
+  const response = await fetch(`${apiBaseUrl()}/api/land/opportunities/${id}/`, { signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(20000)]) : AbortSignal.timeout(20000), headers: authHeaders(token) });
   if (!response.ok) throw new Error(`Could not load opportunity (${response.status})`);
   return (await response.json()) as LandOpportunity;
 }
 
-export async function scoreLandRisk(id: number, token: string): Promise<LandRiskResult> {
+export async function scoreLandRisk(id: number, token: string, signal?: AbortSignal): Promise<LandRiskResult> {
   const response = await fetch(`${apiBaseUrl()}/api/land/opportunities/${id}/risk-score/`, {
+    signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(20000)]) : AbortSignal.timeout(20000),
     method: "POST",
     headers: authHeaders(token),
     body: JSON.stringify({})
@@ -416,8 +457,9 @@ export async function scoreLandRisk(id: number, token: string): Promise<LandRisk
   return (await response.json()) as LandRiskResult;
 }
 
-export async function updateLandChecklistItem(itemId: number, status: string, token: string): Promise<LandDueDiligenceItem> {
+export async function updateLandChecklistItem(itemId: number, status: string, token: string, signal?: AbortSignal): Promise<LandDueDiligenceItem> {
   const response = await fetch(`${apiBaseUrl()}/api/land/checklist-items/${itemId}/`, {
+    signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(20000)]) : AbortSignal.timeout(20000),
     method: "PATCH",
     headers: authHeaders(token),
     body: JSON.stringify({ status })
@@ -426,8 +468,9 @@ export async function updateLandChecklistItem(itemId: number, status: string, to
   return (await response.json()) as LandDueDiligenceItem;
 }
 
-export async function saveLandToJournal(id: number, note: string, token: string): Promise<{ journal_entry_id: number }> {
+export async function saveLandToJournal(id: number, note: string, token: string, signal?: AbortSignal): Promise<{ journal_entry_id: number }> {
   const response = await fetch(`${apiBaseUrl()}/api/land/opportunities/${id}/save-to-journal/`, {
+    signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(20000)]) : AbortSignal.timeout(20000),
     method: "POST",
     headers: authHeaders(token),
     body: JSON.stringify({ note })
@@ -452,6 +495,25 @@ export async function requestLandReview(
 
 // --- Marketplace decision layer (Phase 2.13 + 2.15) -------------------------
 
+export type LoanTerms = {
+  minimum_amount: string | null;
+  maximum_amount: string | null;
+  maximum_term_months: number;
+  advertised_rate: string | null;
+  rate_period: string;
+  rate_basis: string;
+  rate_notes: string;
+  fees_notes: string;
+  eligibility: string;
+  security: string;
+  repayment_notes: string;
+  early_repayment: string;
+  late_payment: string;
+  missing_fields: string[];
+  source_url: string;
+  checked_on: string;
+};
+
 export type MarketplaceProduct = {
   id: number;
   name: string;
@@ -459,6 +521,7 @@ export type MarketplaceProduct = {
   provider_name: string | null;
   category_name: string | null;
   product_type: string;
+  loan_terms?: LoanTerms | null;
   currency: string;
   annual_yield: string | null;
   yield_type: string;
@@ -479,6 +542,7 @@ export type MarketplaceProduct = {
   minimum_shares: string | null;
   membership_eligibility: string;
   sasra_status: string;
+  audited_report_url?: string;
   risk_level: string;
   liquidity_level: string;
   freshness_status: string;
@@ -490,7 +554,10 @@ export type MarketplaceProduct = {
 
 export type MarketplaceListResponse = {
   count: number;
+  next?: string | null;
+  previous?: string | null;
   results: MarketplaceProduct[];
+  facets?: { product_types: Record<string, number> };
   land_notice?: { headline: string; steps: string[]; url: string };
   ok?: boolean;
 };
@@ -499,14 +566,22 @@ function mpBase(): string {
   return `${apiBaseUrl()}/api/marketplace`;
 }
 
-export async function getMarketplaceProducts(params: Record<string, string> = {}): Promise<MarketplaceListResponse> {
+export async function getMarketplaceProducts(
+  params: Record<string, string> = {},
+  options: { signal?: AbortSignal } = {}
+): Promise<MarketplaceListResponse> {
   try {
-    const qs = new URLSearchParams({ ...params, page_size: "60" }).toString();
-    const res = await fetch(`${mpBase()}/products/?${qs}`, { headers: { Accept: "application/json" }, cache: "no-store" });
+    const qs = new URLSearchParams({ page_size: "20", ...params }).toString();
+    const res = await fetch(`${mpBase()}/products/?${qs}`, {
+      headers: { Accept: "application/json" },
+      cache: "no-store",
+      signal: options.signal
+    });
     if (!res.ok) return { count: 0, results: [], ok: false };
     const data = (await res.json()) as MarketplaceListResponse;
     return { ...data, ok: true };
-  } catch {
+  } catch (error) {
+    if (options.signal?.aborted) throw error;
     return { count: 0, results: [], ok: false };
   }
 }
@@ -703,22 +778,31 @@ export type CountyListing = {
   advertiser: string;
   listing_url: string;
   is_sponsored: boolean;
+  plot_size_acres: string;
+  price_basis: string;
+  observed_at: string;
+  last_checked_at: string;
+  evidence_status: "current" | "stale" | "needs_review" | "unavailable";
 };
 export type CountyMarket = {
   code: string;
   name: string;
   region: string;
   tier: string;
-  avg_price_per_acre: string;
-  appreciation_pct: string;
-  rental_yield_pct: string;
+  avg_price_per_acre: string | null;
+  appreciation_pct: string | null;
+  rental_yield_pct: string | null;
+  data_basis: "asking_prices" | "unavailable";
+  asking_price_summary: { price_points: number; providers: number; current_price_points: number; latest_observed_at: string | null; basis: string };
   subcounties: CountyMarketSub[];
   listings: CountyListing[];
 };
 
-export async function getLandCountyMarket(): Promise<CountyMarket[]> {
-  const res = await fetch(`${apiBaseUrl()}/api/land/county-market/`, { cache: "no-store", headers: { Accept: "application/json" } });
-  if (!res.ok) return [];
+export async function getLandCountyMarket(signal?: AbortSignal): Promise<CountyMarket[]> {
+  const res = await fetch(`${apiBaseUrl()}/api/land/county-market/`, { signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(15000)]) : AbortSignal.timeout(15000), cache: "no-store", headers: { Accept: "application/json" } });
+  if (!res.ok) throw new Error("County data could not be loaded. Please retry.");
   const data = await res.json();
-  return (Array.isArray(data) ? data : (data.results ?? [])) as CountyMarket[];
+  const rows = Array.isArray(data) ? data : data?.results;
+  if (!Array.isArray(rows) || rows.some((row) => !row || typeof row.name !== "string" || !Array.isArray(row.subcounties) || !Array.isArray(row.listings))) throw new Error("County data is incomplete. Please retry.");
+  return rows as CountyMarket[];
 }

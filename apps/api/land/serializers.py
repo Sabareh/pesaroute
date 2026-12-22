@@ -157,15 +157,39 @@ class LandSubcountyMarketSerializer(serializers.ModelSerializer):
 
 
 class LandListingSerializer(serializers.ModelSerializer):
+    evidence_status = serializers.SerializerMethodField()
+
     class Meta:
         model = LandListing
-        fields = ["id", "name", "kind", "place", "price_kes", "tag1", "tag2", "advertiser", "listing_url", "is_sponsored"]
+        fields = [
+            "id",
+            "name",
+            "kind",
+            "place",
+            "price_kes",
+            "tag1",
+            "tag2",
+            "advertiser",
+            "listing_url",
+            "is_sponsored",
+            "plot_size_acres",
+            "price_basis",
+            "observed_at",
+            "last_checked_at",
+            "evidence_status",
+        ]
         read_only_fields = fields
+
+    def get_evidence_status(self, obj):
+        from land.market_pipeline import evidence_status
+
+        return evidence_status(obj)
 
 
 class LandCountyMarketSerializer(serializers.ModelSerializer):
     subcounties = LandSubcountyMarketSerializer(many=True, read_only=True)
     listings = serializers.SerializerMethodField()
+    asking_price_summary = serializers.SerializerMethodField()
 
     class Meta:
         model = LandCountyMarket
@@ -180,9 +204,34 @@ class LandCountyMarketSerializer(serializers.ModelSerializer):
             "subcounties",
             "listings",
             "updated_at",
+            "asking_price_summary",
         ]
         read_only_fields = fields
 
     def get_listings(self, obj):
-        active = [listing for listing in obj.listings.all() if listing.is_active]
+        active = [
+            listing
+            for listing in obj.listings.all()
+            if listing.is_active and not listing.is_example and listing.observed_at
+        ]
         return LandListingSerializer(active, many=True).data
+
+    def get_asking_price_summary(self, obj):
+        listings = self.get_listings(obj)
+        return {
+            "price_points": len(listings),
+            "providers": len({listing["advertiser"] for listing in listings}),
+            "current_price_points": sum(listing["evidence_status"] == "current" for listing in listings),
+            "latest_observed_at": max((listing["observed_at"] for listing in listings), default=None),
+            "basis": "Developer asking prices; plot variants, not completed sales or a county-wide sample.",
+        }
+
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+        # Legacy generated metrics have no source. Never mix them into the live asking-price feed.
+        for field in ("avg_price_per_acre", "appreciation_pct", "rental_yield_pct"):
+            data[field] = None
+        data["tier"] = "Not assessed"
+        data["subcounties"] = []
+        data["data_basis"] = "asking_prices" if data["listings"] else "unavailable"
+        return data

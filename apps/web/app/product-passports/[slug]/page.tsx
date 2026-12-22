@@ -11,6 +11,7 @@ import {
   SectionHeader,
   TrustBadge
 } from "../../components/maliprime";
+import { siteImages } from "../../lib/siteAssets";
 import { findPublicPassport, publicPassports } from "../catalog";
 
 export function generateStaticParams() {
@@ -37,6 +38,7 @@ export default async function ProductPassportPage({ params }: { params: Promise<
   if (!passport) {
     notFound();
   }
+  const passportImage = passport.category.includes("Land") ? siteImages.farmer : siteImages.journal;
 
   return (
     <AppShell>
@@ -61,11 +63,11 @@ export default async function ProductPassportPage({ params }: { params: Promise<
         </header>
 
         <EditorialImage
-          alt="A notebook, phone, and Kenyan shillings used for checking an investment route before sending money."
+          alt={passportImage.alt}
           caption="Passport details stay educational: verify externally, compare risks, and avoid rushed commitments."
           className="mt-8"
           imgClassName="aspect-[16/7]"
-          src="/images/private-review-notebook.jpg"
+          src={passportImage.src}
         />
 
         <section className="mt-8 grid gap-4 md:grid-cols-3">
@@ -94,7 +96,7 @@ export default async function ProductPassportPage({ params }: { params: Promise<
         </section>
 
         <PremiumCard className="mt-8">
-          <h2 className="text-xl font-semibold tracking-[-0.01em]">External route</h2>
+          <h2 className="text-xl font-semibold">External route</h2>
           <p className="mt-3 text-sm leading-6 text-textSecondary">{passport.externalRoute}</p>
           <p className="mt-3 text-sm leading-6 text-textSecondary">
             Source:{" "}
@@ -177,7 +179,7 @@ function ListBlock({ icon = "check", items, title }: { icon?: "check" | "disclos
 
   return (
     <PremiumCard>
-      <h2 className="text-xl font-semibold tracking-[-0.01em]">{title}</h2>
+      <h2 className="text-xl font-semibold">{title}</h2>
       <div className="mt-4 grid gap-3">
         {items.map((item) => (
           <div className="flex gap-3" key={item}>

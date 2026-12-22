@@ -142,7 +142,7 @@ function makeStyles(t: Theme) {
     screen: { gap: 14 },
     heroTitle: { marginTop: 14 },
     heroCopy: { marginTop: 10 },
-    cardTitle: { color: c.textPrimary, fontSize: 16, fontWeight: "900" },
+    cardTitle: { color: c.textPrimary, fontSize: 16, fontWeight: "600" },
     timeline: { gap: 14, marginTop: 14 },
     timelineRow: { alignItems: "flex-start", flexDirection: "row", gap: 12 },
     timelineNumber: {
@@ -155,9 +155,9 @@ function makeStyles(t: Theme) {
       justifyContent: "center",
       width: 32
     },
-    timelineNumberText: { color: c.textPrimary, fontSize: 13, fontWeight: "700" },
+    timelineNumberText: { color: c.textPrimary, fontSize: 13, fontWeight: "600" },
     timelineTextWrap: { flex: 1 },
-    timelineTitle: { color: c.textPrimary, fontSize: 14, fontWeight: "900" },
+    timelineTitle: { color: c.textPrimary, fontSize: 14, fontWeight: "600" },
     timelineCopy: { color: c.textSecondary, fontSize: 13, lineHeight: 19, marginTop: 3 },
     bulletList: { gap: 9, marginTop: 10 },
     bulletRow: { alignItems: "flex-start", flexDirection: "row", gap: 10 },
@@ -166,9 +166,9 @@ function makeStyles(t: Theme) {
     dotWarning: { backgroundColor: c.amber },
     bulletText: { color: c.textSecondary, flex: 1, fontSize: 14, lineHeight: 21 },
     noteGrid: { gap: 10 },
-    noteTitle: { color: c.textPrimary, fontSize: 14, fontWeight: "700" },
+    noteTitle: { color: c.textPrimary, fontSize: 14, fontWeight: "600" },
     passportRow: { borderTopColor: c.border, borderTopWidth: 1, marginTop: 10, paddingTop: 10 },
-    passportName: { color: c.textPrimary, fontSize: 14, fontWeight: "900" },
-    passportMeta: { color: c.textSecondary, fontSize: 12, fontWeight: "800", marginTop: 4 }
+    passportName: { color: c.textPrimary, fontSize: 14, fontWeight: "600" },
+    passportMeta: { color: c.textSecondary, fontSize: 12, fontWeight: "600", marginTop: 4 }
   });
 }

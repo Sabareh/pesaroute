@@ -150,6 +150,11 @@ def publish_staged_product_update(
 
     Returns True if published, False if not eligible.
     """
+    if staged_update.normalized_payload.get("product_type") == InvestmentProduct.ProductType.LOAN:
+        from planning.loan_catalog import publish_loan_update
+
+        return publish_loan_update(staged_update)
+
     if staged_update.review_status == StagedProductUpdate.ReviewStatus.NEEDS_REVIEW and auto_approve:
         staged_update.review_status = StagedProductUpdate.ReviewStatus.AUTO_APPROVED
         staged_update.save(update_fields=["review_status"])
@@ -304,7 +309,11 @@ def refresh_product_freshness() -> dict[str, int]:
         elif product.last_verified_at:
             ref_time = product.last_verified_at
 
-        if ref_time is None:
+        if product.product_type == InvestmentProduct.ProductType.LOAN:
+            from planning.loan_catalog import loan_freshness
+
+            new_status = loan_freshness(product.loan_terms.get("checked_on"))
+        elif ref_time is None:
             new_status = InvestmentProduct.FreshnessStatus.UNKNOWN
         else:
             age = now - ref_time

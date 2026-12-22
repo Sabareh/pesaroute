@@ -2,28 +2,25 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { ArrowRight, BadgeCheck, Building2, CheckCircle2, ChevronDown, Eye, Landmark, MapPin, PauseCircle, ShieldCheck, Users } from "lucide-react";
+import { ArrowRight, BadgeCheck, Building2, CheckCircle2, ChevronDown, Eye, Landmark, MapPin, PauseCircle, Search, ShieldCheck, Users } from "lucide-react";
+
+import { BrandLogo } from "../components/BrandLogo";
+import { StandaloneMobileNav } from "../components/StandaloneMobileNav";
+import { SITE_NAV_ITEMS } from "../components/siteNavigation";
 
 // Advertiser / partner acquisition page. Like the homepage, this is a fixed-light
 // marketing surface rendered standalone (AppFrame chrome is suppressed on
-// "/advertise"), so it uses the design's literal palette (blue MaliPrime + Manrope)
+// "/advertise"), so it uses the fixed-light Stripe-led palette and system type
 // rather than theme-aware tokens. It explains PesaRoute's Sponsored-listing model
 // for property advertisers and collects partner enquiries. No live payment/checkout
 // is wired — "Become a partner" leads to an enquiry the team follows up on.
-const FONT = "'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif";
-const ACCENT = "#0C8A57"; // --c-primary (Kenya Green)
-const NAVY = "#0B1220"; // --c-surfaceInk (charcoal chrome)
-const INK = "#0B1220";
-const INK2 = "#4D5A57";
-const INK3 = "#74807C";
+const FONT = "var(--font-sans)";
+const ACCENT = "#533AFD";
+const NAVY = "#1C1E54";
+const INK = "#0D253D";
+const INK2 = "#425466";
+const INK3 = "#697386";
 const WARN = "#A16207"; // readable amber (Sponsored tag)
-
-const NAV_LINKS: Array<[string, string]> = [
-  ["Why advertise", "#why"],
-  ["How it works", "#how"],
-  ["Placement", "#placement"],
-  ["FAQ", "#faq"]
-];
 
 const STATS: Array<[string, string]> = [
   ["High-intent", "Users researching before they buy"],
@@ -124,69 +121,65 @@ export function AdvertiseClient() {
     });
   }
 
-  const brandBtn = "inline-flex items-center justify-center gap-2 rounded-[10px] bg-[#0C8A57] font-bold text-white transition-colors hover:bg-[#0A6E46]";
-  const fieldCls = "mt-1.5 w-full rounded-[10px] border border-[rgba(11,18,32,0.14)] bg-white px-3.5 py-3 text-[15px] outline-none transition-colors focus:border-[#0C8A57]";
-  const labelCls = "block text-[13px] font-bold";
+  const brandBtn = "pr-action inline-flex items-center justify-center gap-2 rounded-full bg-[#533AFD] font-semibold text-white transition-colors hover:bg-[#4434D4]";
+  const fieldCls = "mt-1.5 w-full rounded-md border border-[#A8C3DE] bg-white px-3.5 py-3 text-[15px] outline-none transition-colors focus:border-[#533AFD]";
+  const labelCls = "block text-[13px] font-medium";
 
   return (
     <div className="min-h-screen bg-white" style={{ fontFamily: FONT, color: INK }}>
-      <link rel="preconnect" href="https://fonts.googleapis.com" />
-      <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-      <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-
       {/* ===================== NAV ===================== */}
-      <header className="sticky top-0 z-50 border-b border-[rgba(17,17,15,0.08)] bg-white">
-        <div className="mx-auto flex h-16 max-w-[1200px] items-center gap-5 px-5 sm:px-8">
-          <Link href="/" className="flex items-center" aria-label="PesaRoute home">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/brand/pesaroute-logo.png?v=4" alt="PesaRoute" className="h-8 w-auto" />
+      <header className="sticky top-0 z-50 border-b border-[#E3E8EE] bg-white/95 backdrop-blur">
+        <div className="mx-auto flex h-16 max-w-[1280px] items-center gap-5 border-x border-[#E3E8EE] px-5 sm:px-8">
+          <Link href="/" className="flex min-h-11 items-center" aria-label="PesaRoute home">
+            <BrandLogo className="h-8 w-auto" priority />
           </Link>
-          <span className="hidden rounded-full border border-[rgba(12,138,87,0.25)] px-2.5 py-1 text-[11px] font-bold uppercase tracking-[0.04em] sm:inline-flex" style={{ color: ACCENT, background: "rgba(12,138,87,0.08)" }}>
-            For partners
-          </span>
-          <nav className="ml-2 hidden items-center gap-[22px] lg:flex">
-            {NAV_LINKS.map(([label, href]) => (
-              <a key={label} href={href} className="text-[14.5px] font-semibold transition-colors hover:text-[#0C8A57]" style={{ color: "#3C4858" }}>
-                {label}
-              </a>
+          <nav className="mx-auto hidden h-full items-center gap-1 lg:flex" aria-label="Main">
+            {SITE_NAV_ITEMS.map((item) => (
+              <Link key={item.label} href={item.href} className="pr-site-nav-link inline-flex h-full min-h-11 items-center border-b-2 border-transparent px-3 text-[14px] font-medium transition-colors hover:border-[#D7DEE7] hover:text-[#533AFD]" style={{ color: INK2 }}>
+                {item.label}
+              </Link>
             ))}
           </nav>
-          <div className="ml-auto flex items-center gap-4">
-            <Link href="/" className="hidden whitespace-nowrap text-[14.5px] font-bold transition-colors hover:text-[#0C8A57] sm:inline" style={{ color: INK }}>
+          <div className="ml-auto flex items-center gap-3">
+            <Link href="/marketplace/products" aria-label="Search products" title="Search products" className="hidden h-11 w-11 items-center justify-center rounded-md border border-[#D7DEE7] text-[#425466] transition-colors hover:border-[#533AFD] hover:text-[#533AFD] sm:inline-flex">
+              <Search className="h-[18px] w-[18px]" aria-hidden />
+            </Link>
+            <Link href="/" className="hidden whitespace-nowrap text-[14.5px] font-medium transition-colors hover:text-[#533AFD] sm:inline" style={{ color: INK }}>
               For investors
             </Link>
-            <a href="#partner" className={`${brandBtn} whitespace-nowrap px-5 py-[11px] text-[14.5px]`}>
+            <a href="#partner" className={`${brandBtn} hidden whitespace-nowrap px-5 py-[11px] text-[14.5px] sm:inline-flex`}>
               Become a partner
             </a>
           </div>
+          <StandaloneMobileNav actions={[{ href: "/", label: "For investors" }, { href: "#partner", label: "Become a partner", primary: true }]} />
         </div>
       </header>
 
       {/* ===================== HERO ===================== */}
-      <section style={{ background: "linear-gradient(180deg,#F5F7F2 0%,#fff 72%)" }}>
-        <div className="mx-auto grid max-w-[1200px] items-center gap-10 px-5 pb-[72px] pt-[60px] sm:px-8 lg:grid-cols-[1.05fr_0.95fr] lg:gap-14 lg:pt-[72px]">
+      <section style={{ background: "#F6F9FC" }}>
+        <div className="mx-auto grid max-w-[1280px] items-center gap-10 border-x border-[#E3E8EE] px-5 pb-[72px] pt-[60px] sm:px-8 lg:grid-cols-[1.05fr_0.95fr] lg:gap-14 lg:pt-[72px]">
           <div>
-            <span className="pr-anim inline-flex items-center gap-2 rounded-full px-3.5 py-[7px] text-[12.5px] font-bold uppercase tracking-[0.04em]" style={{ color: ACCENT, background: "rgba(12,138,87,0.10)" }}>
+            <span className="inline-flex items-center gap-2 text-[12.5px] font-medium uppercase" style={{ color: ACCENT }}>
               Advertise on PesaRoute
             </span>
-            <h1 className="pr-anim pr-anim-d1 mt-5 text-[38px] font-extrabold leading-[1.05] tracking-[-0.03em] sm:text-[54px]">
+            <h1 className="mt-5 text-[38px] font-normal leading-[1.05] sm:text-[54px]">
               Reach Kenyans who are
               <br />
               <span style={{ color: ACCENT }}>ready to invest.</span>
             </h1>
-            <p className="pr-anim pr-anim-d2 mt-5 max-w-[500px] text-[17px] leading-[1.6]" style={{ color: INK2 }}>
+            <p className="mt-5 max-w-[500px] text-[17px] leading-[1.6]" style={{ color: INK2 }}>
               PesaRoute buyers learn, simulate and compare before they commit real money. Put your verified plots and units
               in front of that high-intent audience — with clear Sponsored labelling and county-level targeting.
             </p>
-            <div className="pr-anim pr-anim-d3 mt-[30px] flex flex-wrap items-center gap-3.5">
+            <div className="mt-[30px] flex flex-wrap items-center gap-3.5">
               <a href="#partner" className={`${brandBtn} px-[26px] py-[15px] text-[16px]`}>
                 Become a partner <ArrowRight className="h-[18px] w-[18px]" aria-hidden />
               </a>
-              <a href="#placement" className="inline-flex items-center gap-2.5 rounded-[10px] border-[1.5px] border-[rgba(11,18,32,0.16)] bg-white px-[22px] py-[15px] text-[16px] font-bold transition-colors hover:border-[rgba(11,18,32,0.32)]" style={{ color: INK }}>
+              <a href="#placement" className="inline-flex items-center gap-2.5 rounded-full border border-[#A8C3DE] bg-white px-[22px] py-[15px] text-[16px] font-semibold transition-colors hover:border-[#533AFD]" style={{ color: ACCENT }}>
                 See placement pricing
               </a>
             </div>
-            <div className="pr-anim pr-anim-d4 mt-[30px] flex flex-wrap gap-x-[22px] gap-y-2.5">
+            <div className="mt-[30px] flex flex-wrap gap-x-[22px] gap-y-2.5">
               {["Verified businesses only", "Sponsored is always labelled", "Pause anytime"].map((t) => (
                 <span key={t} className="inline-flex items-center gap-2 text-[13.5px] font-semibold" style={{ color: "#3C4858" }}>
                   <CheckCircle2 className="h-[17px] w-[17px]" style={{ color: ACCENT }} aria-hidden />
@@ -197,13 +190,13 @@ export function AdvertiseClient() {
           </div>
 
           {/* sample Sponsored listing card — shows advertisers what buyers see */}
-          <div className="pr-anim-card pr-card-hover rounded-[20px] border border-[rgba(11,18,32,0.08)] bg-white p-[18px] shadow-[0_24px_60px_rgba(11,18,32,0.12)]">
-            <div className="relative h-[150px] overflow-hidden rounded-[14px]" style={{ background: "linear-gradient(135deg,#0B3D2A 0%,#0C8A57 100%)" }}>
+          <div className="pr-card-hover rounded-xl border border-[#E3E8EE] bg-white p-[18px] shadow-[0_24px_60px_rgba(0,55,112,0.10)]">
+            <div className="relative h-[150px] overflow-hidden rounded-lg" style={{ background: NAVY }}>
               <svg viewBox="0 0 400 150" className="absolute inset-0 h-full w-full opacity-30" fill="none" stroke="#fff" strokeWidth="1.5" aria-hidden>
                 <path d="M0 110 L80 96 L160 118 L240 84 L320 104 L400 74" />
                 <path d="M40 150 L40 40 M120 150 L120 62 M200 150 L200 30 M280 150 L280 70 M360 150 L360 46" opacity="0.5" />
               </svg>
-              <span className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-[0.04em]" style={{ color: WARN, background: "rgba(255,255,255,0.92)" }}>
+              <span className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.04em]" style={{ color: WARN, background: "rgba(255,255,255,0.92)" }}>
                 Sponsored
               </span>
               <span className="absolute right-3 top-3 inline-flex items-center gap-1 rounded-full bg-black/25 px-2.5 py-1 text-[11px] font-bold text-white backdrop-blur">
@@ -212,8 +205,8 @@ export function AdvertiseClient() {
             </div>
             <div className="mt-3.5 px-1">
               <div className="flex items-start justify-between gap-3">
-                <h3 className="text-[17px] font-extrabold tracking-[-0.01em]">3.5-acre plot · Ruiru</h3>
-                <p className="whitespace-nowrap text-[17px] font-extrabold" style={{ color: ACCENT }}>KES 4.2M</p>
+                <h3 className="text-[17px] font-semibold">3.5-acre plot · Ruiru</h3>
+                <p className="whitespace-nowrap text-[17px] font-semibold" style={{ color: ACCENT }}>KES 4.2M</p>
               </div>
               <div className="mt-2.5 flex flex-wrap gap-1.5">
                 {["Title deed ready", "45 min from CBD", "Water & power"].map((t) => (
@@ -238,7 +231,7 @@ export function AdvertiseClient() {
         <div className="pr-reveal mx-auto grid max-w-[1200px] grid-cols-2 gap-6 px-5 py-[34px] sm:px-8 md:grid-cols-4">
           {STATS.map(([big, small]) => (
             <div key={small}>
-              <p className="text-[26px] font-extrabold tracking-[-0.02em] sm:text-[30px]">{big}</p>
+              <p className="text-[26px] font-semibold sm:text-[30px]">{big}</p>
               <p className="mt-[5px] text-[13.5px]" style={{ color: INK2 }}>{small}</p>
             </div>
           ))}
@@ -249,15 +242,15 @@ export function AdvertiseClient() {
       <section id="why" className="mx-auto max-w-[1200px] scroll-mt-20 px-5 py-[84px] sm:px-8">
         <div className="pr-reveal mx-auto max-w-[640px] text-center">
           <p className="text-[12.5px] font-bold uppercase tracking-[0.1em]" style={{ color: ACCENT }}>Why advertise here</p>
-          <h2 className="mt-3 text-[32px] font-extrabold tracking-[-0.025em] sm:text-[38px]">Reach buyers at decision time</h2>
+          <h2 className="mt-3 text-[32px] font-semibold sm:text-[38px]">Reach buyers at decision time</h2>
           <p className="mt-3.5 text-[16px] leading-[1.6]" style={{ color: INK2 }}>
             Not a noisy billboard — a trusted place where serious Kenyan investors do their homework before they buy.
           </p>
         </div>
         <div className="pr-reveal mt-[46px] grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {WHY.map(({ Icon, title, body }) => (
-            <div key={title} className="pr-card-hover rounded-[18px] border border-[rgba(11,18,32,0.1)] bg-white p-[26px]">
-              <span className="flex h-12 w-12 items-center justify-center rounded-[13px]" style={{ background: "rgba(12,138,87,0.10)", color: ACCENT }}>
+            <div key={title} className="pr-card-hover rounded-lg border border-[rgba(11,18,32,0.1)] bg-white p-[26px]">
+              <span className="flex h-12 w-12 items-center justify-center rounded-xl" style={{ background: "rgba(83,58,253,0.10)", color: ACCENT }}>
                 <Icon className="h-6 w-6" aria-hidden />
               </span>
               <h3 className="mt-[18px] text-[17px] font-bold">{title}</h3>
@@ -272,11 +265,11 @@ export function AdvertiseClient() {
         <div className="mx-auto grid max-w-[1200px] gap-12 px-5 py-[84px] sm:px-8 lg:grid-cols-[1.15fr_0.85fr] lg:gap-16">
           <div>
             <p className="text-[12.5px] font-bold uppercase tracking-[0.1em]" style={{ color: ACCENT }}>How it works</p>
-            <h2 className="mt-3 text-[32px] font-extrabold tracking-[-0.025em] sm:text-[38px]">Live in three steps</h2>
+            <h2 className="mt-3 text-[32px] font-semibold sm:text-[38px]">Live in three steps</h2>
             <div className="pr-reveal mt-9 flex flex-col gap-5">
               {STEPS.map(([num, title, body]) => (
                 <div key={num} className="flex gap-4">
-                  <span className="flex h-9 w-9 flex-none items-center justify-center rounded-full text-[14px] font-extrabold" style={{ color: ACCENT, background: "rgba(12,138,87,0.10)" }}>
+                  <span className="flex h-9 w-9 flex-none items-center justify-center rounded-full text-[14px] font-semibold" style={{ color: ACCENT, background: "rgba(83,58,253,0.10)" }}>
                     {Number(num)}
                   </span>
                   <div>
@@ -313,12 +306,12 @@ export function AdvertiseClient() {
             <div className="mt-6 flex items-end justify-between border-t border-[rgba(11,18,32,0.08)] pt-5">
               <div>
                 <p className="text-[12.5px]" style={{ color: INK3 }}>Est. from</p>
-                <p className="text-[30px] font-extrabold tracking-[-0.02em]">
+                <p className="text-[30px] font-semibold">
                   KES {estimate.toLocaleString("en-KE")}
                   <span className="text-[14px] font-semibold" style={{ color: INK3 }}> /mo</span>
                 </p>
               </div>
-              <span className="rounded-full px-2.5 py-1 text-[11.5px] font-bold" style={{ color: ACCENT, background: "rgba(12,138,87,0.10)" }}>
+              <span className="rounded-full px-2.5 py-1 text-[11.5px] font-medium" style={{ color: ACCENT, background: "rgba(83,58,253,0.10)" }}>
                 {selected.length} {selected.length === 1 ? "placement" : "placements"}
               </span>
             </div>
@@ -335,7 +328,7 @@ export function AdvertiseClient() {
         <div className="pr-reveal relative mx-auto max-w-[1200px] px-5 py-[76px] sm:px-8">
           <div className="max-w-[680px]">
             <p className="text-[12.5px] font-bold uppercase tracking-[0.16em] text-white/50">Sponsored, never disguised</p>
-            <h2 className="mt-3.5 text-[30px] font-extrabold tracking-[-0.03em] text-white sm:text-[40px]">
+            <h2 className="mt-3.5 text-[30px] font-semibold text-white sm:text-[40px]">
               Paid placement never bends the facts<span style={{ color: ACCENT }}>.</span>
             </h2>
             <p className="mt-4 max-w-[600px] text-[16.5px] leading-[1.6] text-white/70">
@@ -361,7 +354,7 @@ export function AdvertiseClient() {
         <div className="pr-reveal flex flex-wrap items-end justify-between gap-6">
           <div>
             <p className="text-[12.5px] font-bold uppercase tracking-[0.1em]" style={{ color: ACCENT }}>Who it&apos;s for</p>
-            <h2 className="mt-3 text-[32px] font-extrabold tracking-[-0.025em] sm:text-[38px]">Built for property partners</h2>
+            <h2 className="mt-3 text-[32px] font-semibold sm:text-[38px]">Built for property partners</h2>
           </div>
           <p className="max-w-[380px] text-[15.5px] leading-[1.6]" style={{ color: INK2 }}>
             If you sell verified land or property to Kenyan investors, this is your channel.
@@ -369,8 +362,8 @@ export function AdvertiseClient() {
         </div>
         <div className="pr-reveal mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {WHO.map(({ Icon, title, body }) => (
-            <div key={title} className="pr-card-hover rounded-[18px] border border-[rgba(11,18,32,0.1)] bg-white p-6">
-              <span className="flex h-11 w-11 items-center justify-center rounded-[12px]" style={{ background: "rgba(12,138,87,0.10)", color: ACCENT }}>
+            <div key={title} className="pr-card-hover rounded-lg border border-[rgba(11,18,32,0.1)] bg-white p-6">
+              <span className="flex h-11 w-11 items-center justify-center rounded-xl" style={{ background: "rgba(83,58,253,0.10)", color: ACCENT }}>
                 <Icon className="h-[22px] w-[22px]" aria-hidden />
               </span>
               <h3 className="mt-4 text-[16.5px] font-bold">{title}</h3>
@@ -385,7 +378,7 @@ export function AdvertiseClient() {
         <div className="mx-auto max-w-[820px] px-5 py-[84px] sm:px-8">
           <div className="pr-reveal text-center">
             <p className="text-[12.5px] font-bold uppercase tracking-[0.1em]" style={{ color: ACCENT }}>FAQ</p>
-            <h2 className="mt-3 text-[32px] font-extrabold tracking-[-0.025em] sm:text-[38px]">Questions, answered</h2>
+            <h2 className="mt-3 text-[32px] font-semibold sm:text-[38px]">Questions, answered</h2>
           </div>
           <div className="pr-reveal mt-10 flex flex-col gap-3">
             {FAQ.map(([q, a], i) => {
@@ -414,7 +407,7 @@ export function AdvertiseClient() {
         <div className="mx-auto grid max-w-[1200px] gap-12 px-5 py-[84px] sm:px-8 lg:grid-cols-[0.95fr_1.05fr] lg:gap-16">
           <div className="pr-reveal">
             <p className="text-[12.5px] font-bold uppercase tracking-[0.1em]" style={{ color: ACCENT }}>Become a partner</p>
-            <h2 className="mt-3 text-[32px] font-extrabold tracking-[-0.025em] sm:text-[40px]">Tell us what you list</h2>
+            <h2 className="mt-3 text-[32px] font-semibold sm:text-[40px]">Tell us what you list</h2>
             <p className="mt-4 max-w-[440px] text-[16px] leading-[1.6]" style={{ color: INK2 }}>
               Share a few details and our partnerships team will reach out to verify your business and get your first
               listings live. No payment is taken here.
@@ -439,10 +432,10 @@ export function AdvertiseClient() {
           <div className="pr-reveal rounded-[20px] border border-[rgba(11,18,32,0.1)] bg-white p-6 shadow-[0_16px_40px_rgba(11,18,32,0.08)] sm:p-8">
             {submitted ? (
               <div className="flex min-h-[420px] flex-col items-center justify-center text-center">
-                <span className="flex h-14 w-14 items-center justify-center rounded-full" style={{ background: "rgba(12,138,87,0.12)", color: ACCENT }}>
+                <span className="flex h-14 w-14 items-center justify-center rounded-full" style={{ background: "rgba(83,58,253,0.12)", color: ACCENT }}>
                   <CheckCircle2 className="h-8 w-8" aria-hidden />
                 </span>
-                <h3 className="mt-5 text-[22px] font-extrabold tracking-[-0.02em]">Thanks, {form.contact || "partner"}!</h3>
+                <h3 className="mt-5 text-[22px] font-semibold">Thanks, {form.contact || "partner"}!</h3>
                 <p className="mt-2.5 max-w-[360px] text-[15px] leading-[1.6]" style={{ color: INK2 }}>
                   We&apos;ve got your details for <span className="font-bold" style={{ color: INK }}>{form.business || "your business"}</span>. Our partnerships team will reach out
                   within 2 business days to verify and get you set up.
@@ -514,7 +507,7 @@ export function AdvertiseClient() {
         <div className="mx-auto flex max-w-[1200px] flex-wrap items-center justify-between gap-6 px-5 pb-8 pt-14 sm:px-8">
           <div className="flex items-center gap-2.5">
             <BrandMark routeColor="#fff" />
-            <span className="text-[19px] font-extrabold tracking-[-0.02em]">
+            <span className="text-[19px] font-semibold">
               <span className="text-white">Pesa</span>
               <span style={{ color: ACCENT }}>Route</span>
             </span>

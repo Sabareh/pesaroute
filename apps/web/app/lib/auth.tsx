@@ -18,13 +18,15 @@ export type RegisterPayload = {
   invite_code?: string;
 };
 
+export type AuthSession = { token: string; user: AuthUser };
+
 type AuthState = {
   token: string | null;
   user: AuthUser | null;
   ready: boolean;
   isAuthenticated: boolean;
-  signIn: (username: string, password: string) => Promise<void>;
-  register: (payload: RegisterPayload) => Promise<void>;
+  signIn: (username: string, password: string) => Promise<AuthSession>;
+  register: (payload: RegisterPayload) => Promise<AuthSession>;
   signOut: () => void;
 };
 
@@ -59,7 +61,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (!response.ok) {
       throw new Error("Could not sign in. Check your username and password.");
     }
-    const data = (await response.json()) as { token: string; user: AuthUser };
+    const data = (await response.json()) as AuthSession;
     setToken(data.token);
     setUser(data.user);
     try {
@@ -68,6 +70,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     } catch {
       // Non-fatal: session stays in memory for this tab.
     }
+    return data;
   }, []);
 
   const persist = useCallback((data: { token: string; user: AuthUser }) => {
@@ -105,7 +108,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         }
         throw new Error(detail);
       }
-      persist((await response.json()) as { token: string; user: AuthUser });
+      const session = (await response.json()) as AuthSession;
+      persist(session);
+      return session;
     },
     [persist]
   );

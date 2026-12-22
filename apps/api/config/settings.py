@@ -174,6 +174,14 @@ CELERY_TASK_ALWAYS_EAGER = os.getenv("CELERY_TASK_ALWAYS_EAGER", "false").lower(
 from celery.schedules import crontab  # noqa: E402
 
 CELERY_BEAT_SCHEDULE = {
+    "refresh-land-asking-prices": {
+        "task": "pipelines.tasks.refresh_land_market",
+        "schedule": crontab(hour=5, minute=15),
+    },
+    "refresh-loan-products": {
+        "task": "pipelines.tasks.refresh_loan_products",
+        "schedule": crontab(day_of_week="mon", hour=3, minute=45),
+    },
     "refresh-kenya-product-catalog": {
         "task": "pipelines.tasks.refresh_kenya_product_catalog",
         "schedule": crontab(hour=2, minute=30),  # 02:30 EAT — lowest-traffic window

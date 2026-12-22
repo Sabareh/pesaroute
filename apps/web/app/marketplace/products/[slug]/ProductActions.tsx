@@ -81,7 +81,7 @@ export function ProductActions({
 
   return (
     <>
-      {!isSacco ? (
+      {!isSacco && productType !== "loan" ? (
         <PremiumCard>
           <h3 className="text-base font-semibold text-textPrimary">Net-after-tax estimate</h3>
           <p className="mt-1 text-xs text-textTertiary">Educational estimate over 12 months. 15% withholding tax applies to growth.</p>
@@ -124,7 +124,7 @@ export function ProductActions({
       <PremiumCard>
         <h3 className="text-base font-semibold text-textPrimary">Decide with care</h3>
         <div className="mt-3 flex flex-col gap-2">
-          <Link href={`/simulate/${slug}`} className="rounded-full bg-primary px-4 py-2 text-center text-sm font-semibold text-white">Simulate this product</Link>
+          {productType !== "loan" ? <Link href={`/simulate/${slug}`} className="rounded-full bg-primary px-4 py-2 text-center text-sm font-semibold text-white">Simulate this product</Link> : null}
           <Link href={`/marketplace/compare?slugs=${slug}`} className="rounded-full border border-border px-4 py-2 text-center text-sm hover:border-borderStrong">Add to compare</Link>
           {isAuthenticated ? (
             <>

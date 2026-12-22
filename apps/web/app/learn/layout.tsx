@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { LearnLayoutShell } from "./LearnLayoutShell";
 
 export const metadata: Metadata = {
-  title: "Learn | PesaRoute",
+  title: "Learn",
   description: "Kenya-first investment literacy: assess, learn, practice, apply, and review."
 };
 

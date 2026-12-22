@@ -51,3 +51,13 @@ apps/mobile/*-current.png
 # Claude Design handoff exports (local reference only)
 .design-full/
 .design-handoff/
+
+# Codex scratch, and locally generated exports, captures and review evidence
+.codex/
+.codex-screens/
+/artifacts/
+/.impeccable/review/
+
+# Celery Beat runtime state
+apps/api/celerybeat-schedule-shm
+apps/api/celerybeat-schedule-wal

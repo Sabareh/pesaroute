@@ -51,7 +51,7 @@ function makeStyles(t: Theme) {
   const c = t.colors;
   return StyleSheet.create({
     screen: { gap: 14 },
-    cardTitle: { color: c.textPrimary, fontSize: 16, fontWeight: "900" },
+    cardTitle: { color: c.textPrimary, fontSize: 16, fontWeight: "600" },
     noticeList: { gap: 12, marginTop: 12 },
     noticeRow: { flexDirection: "row", gap: 10 },
     dot: { backgroundColor: c.textPrimary, borderRadius: 99, height: 6, marginTop: 7, width: 6 },

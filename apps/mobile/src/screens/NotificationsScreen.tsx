@@ -107,7 +107,7 @@ function makeStyles(t: Theme) {
   return StyleSheet.create({
     list: { gap: 12, marginTop: 16 },
     row: { alignItems: "center", flexDirection: "row", gap: 10, justifyContent: "space-between" },
-    title: { color: c.textPrimary, flex: 1, fontSize: 16, fontWeight: "700" },
+    title: { color: c.textPrimary, flex: 1, fontSize: 16, fontWeight: "600" },
     body: { color: c.textSecondary, fontSize: 14, lineHeight: 21, marginTop: 8 },
     meta: { color: c.textTertiary, fontSize: 12, lineHeight: 18, marginTop: 8 },
     badge: {
@@ -115,7 +115,7 @@ function makeStyles(t: Theme) {
       borderRadius: r.pill,
       color: c.textPrimary,
       fontSize: 11,
-      fontWeight: "700",
+      fontWeight: "600",
       overflow: "hidden",
       paddingHorizontal: 9,
       paddingVertical: 5
@@ -129,7 +129,7 @@ function makeStyles(t: Theme) {
       marginTop: 18,
       minHeight: 50
     },
-    primaryText: { color: c.onPrimary, fontSize: 14, fontWeight: "700" },
+    primaryText: { color: c.onPrimary, fontSize: 14, fontWeight: "600" },
     secondaryButton: {
       alignItems: "center",
       backgroundColor: c.surfaceAlt,
@@ -138,7 +138,7 @@ function makeStyles(t: Theme) {
       marginTop: 12,
       minHeight: 44
     },
-    secondaryText: { color: c.textPrimary, fontSize: 13, fontWeight: "700" },
+    secondaryText: { color: c.textPrimary, fontSize: 13, fontWeight: "600" },
     error: { color: c.danger, fontSize: 13, lineHeight: 19, marginTop: 10 }
   });
 }

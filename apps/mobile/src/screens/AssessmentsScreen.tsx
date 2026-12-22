@@ -289,8 +289,8 @@ function makeStyles(t: Theme) {
     pressed: { opacity: 0.8 },
     spacer: { height: 12 },
     backRow: { paddingVertical: 4 },
-    backText: { color: c.textSecondary, fontSize: 14, fontWeight: "700" },
-    lockTitle: { color: c.amber, fontSize: 14, fontWeight: "900" },
+    backText: { color: c.textSecondary, fontSize: 14, fontWeight: "600" },
+    lockTitle: { color: c.amber, fontSize: 14, fontWeight: "600" },
     lockCopy: { color: c.textSecondary, fontSize: 13, lineHeight: 19, marginTop: 5 },
     list: { gap: 12 },
     card: {
@@ -302,18 +302,18 @@ function makeStyles(t: Theme) {
       ...t.shadow("card")
     },
     cardHeaderRow: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 8 },
-    cardTitle: { color: c.textPrimary, fontSize: 16, fontWeight: "900", marginTop: 10 },
+    cardTitle: { color: c.textPrimary, fontSize: 16, fontWeight: "600", marginTop: 10 },
     cardBlurb: { color: c.textSecondary, fontSize: 13, lineHeight: 19, marginTop: 6 },
-    cardMeta: { color: c.textTertiary, fontSize: 12, fontWeight: "700", marginTop: 10 },
-    introEyebrow: { color: c.textTertiary, fontSize: 11, fontWeight: "900", textTransform: "uppercase" },
-    introTitle: { color: c.textPrimary, fontSize: 20, fontWeight: "900", lineHeight: 26, marginTop: 6 },
+    cardMeta: { color: c.textTertiary, fontSize: 12, fontWeight: "600", marginTop: 10 },
+    introEyebrow: { color: c.textTertiary, fontSize: 11, fontWeight: "600", textTransform: "uppercase" },
+    introTitle: { color: c.textPrimary, fontSize: 20, fontWeight: "600", lineHeight: 26, marginTop: 6 },
     introList: { gap: 4, marginTop: 12 },
     introItem: { color: c.textSecondary, fontSize: 14, lineHeight: 20 },
-    signInNote: { color: c.amber, fontSize: 13, fontWeight: "700", lineHeight: 19, marginTop: 12 },
-    progressLabel: { color: c.textSecondary, fontSize: 12, fontWeight: "900", textTransform: "uppercase" },
+    signInNote: { color: c.amber, fontSize: 13, fontWeight: "600", lineHeight: 19, marginTop: 12 },
+    progressLabel: { color: c.textSecondary, fontSize: 12, fontWeight: "600", textTransform: "uppercase" },
     progressTrack: { backgroundColor: c.surfaceMuted, borderRadius: 999, height: 8, overflow: "hidden" },
     progressFill: { backgroundColor: c.emerald, borderRadius: 999, height: 8 },
-    questionPrompt: { color: c.textPrimary, fontSize: 17, fontWeight: "800", lineHeight: 24 },
+    questionPrompt: { color: c.textPrimary, fontSize: 17, fontWeight: "600", lineHeight: 24 },
     options: { gap: 10, marginTop: 14 },
     option: {
       alignItems: "center",
@@ -336,12 +336,12 @@ function makeStyles(t: Theme) {
       width: 26
     },
     optionIndexActive: { backgroundColor: c.primary, borderColor: c.primary },
-    optionIndexText: { color: c.textTertiary, fontSize: 12, fontWeight: "900" },
+    optionIndexText: { color: c.textTertiary, fontSize: 12, fontWeight: "600" },
     optionIndexTextActive: { color: c.onPrimary },
-    optionText: { color: c.textSecondary, flex: 1, fontSize: 14, fontWeight: "700" },
+    optionText: { color: c.textSecondary, flex: 1, fontSize: 14, fontWeight: "600" },
     optionTextActive: { color: c.textPrimary },
     playerActions: { flexDirection: "row", gap: 10 },
     playerActionItem: { flex: 1 },
-    resultLabel: { color: c.emerald, fontSize: 22, fontWeight: "900", marginTop: 6 }
+    resultLabel: { color: c.emerald, fontSize: 22, fontWeight: "600", marginTop: 6 }
   });
 }

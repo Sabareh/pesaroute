@@ -7,12 +7,12 @@ import { HomeLanding } from "./components/HomeLanding";
 export const metadata: Metadata = {
   title: { absolute: "PesaRoute — Understand the route before you invest | Kenya" },
   description:
-    "Learn, compare, simulate and journal Kenyan investments — MMFs, T-bills, SACCOs, land, stocks and more — then get verified guidance. Free, private, no PINs.",
+    "Learn, compare, simulate and journal Kenyan investments — MMFs, T-bills, SACCOs, land, stocks and more — then prepare a clear evidence brief. Free, private, no PINs.",
   alternates: { canonical: "/" },
   openGraph: {
     title: "PesaRoute — Before you invest, understand the route.",
     description:
-      "The guided money-decision platform for Kenya: learn, compare, simulate, journal, and get verified professional guidance before money moves.",
+      "The guided money-decision platform for Kenya: learn, compare, simulate, journal, and prepare better questions before money moves.",
     url: "/",
     images: ["/og/og-default.png"]
   }
@@ -25,7 +25,7 @@ const organizationJsonLd = {
   url: "https://pesaroute.co.ke",
   logo: "https://pesaroute.co.ke/brand/pesaroute-logo.png",
   description:
-    "Kenya-first investment decision platform: learn, compare, simulate, journal, and request verified professional review before investing. Educational only — PesaRoute does not hold money or execute investments.",
+    "Kenya-first investment decision platform: learn, compare, simulate, journal, and prepare an evidence brief before investing. Educational only — PesaRoute does not hold money or execute investments.",
   areaServed: "KE",
   slogan: "Before you invest, understand the route."
 };

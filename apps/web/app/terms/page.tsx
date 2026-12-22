@@ -26,7 +26,7 @@ export default function TermsPage() {
         />
 
         <PremiumCard className="mt-8">
-          <h2 className="text-xl font-semibold tracking-[-0.01em] text-textPrimary">Core notices</h2>
+          <h2 className="text-xl font-semibold text-textPrimary">Core notices</h2>
           <ul className="mt-5 space-y-3 text-sm leading-6 text-textSecondary">
             {notices.map((notice) => (
               <li className="flex gap-3" key={notice}>
@@ -38,7 +38,7 @@ export default function TermsPage() {
         </PremiumCard>
 
         <PremiumCard className="mt-4">
-          <h2 className="text-xl font-semibold tracking-[-0.01em] text-textPrimary">Using PesaRoute</h2>
+          <h2 className="text-xl font-semibold text-textPrimary">Using PesaRoute</h2>
           <p className="mt-3 text-sm leading-6 text-textSecondary">
             Use PesaRoute to learn, compare options, run simulations, record decisions, and prepare better questions
             before acting outside the platform. Do not treat any page as a personal recommendation, offer, or

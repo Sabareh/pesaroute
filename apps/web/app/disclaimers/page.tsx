@@ -20,9 +20,9 @@ export default function DisclaimersPage() {
         <p className="mt-2 text-body leading-relaxed text-textSecondary">
           PesaRoute provides financial education, comparison tools, and simulations. Nothing on this platform is
           investment advice, a recommendation, or a solicitation to buy any product. Simulation outputs are educational
-          estimates from published inputs — actual returns will differ. For advice specific to your situation, engage a
-          licensed professional (PesaRoute lists verified professionals, and their advice is their own regulated
-          service).
+          estimates from stated inputs, which may include illustrative assumptions. Actual outcomes can differ.
+          Independently check a professional&rsquo;s credentials before seeking advice specific to your situation.
+          Professional listings in this demo do not provide a booking or paid review service.
         </p>
       </section>
 

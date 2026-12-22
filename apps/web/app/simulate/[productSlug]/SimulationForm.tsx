@@ -1,5 +1,6 @@
 "use client";
 
+import { ArrowLeft, Check, CheckCircle2, Circle, CircleAlert, ExternalLink, LoaderCircle, SlidersHorizontal } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
@@ -14,6 +15,7 @@ import {
 } from "../../lib/api";
 import { confidenceLabel, formatKes, freshnessLabel } from "../../lib/labels";
 import type { InvestmentProductDetail } from "../../lib/types";
+import { safeExternalUrl } from "../../lib/urls";
 import { SignInModal } from "../../learn/ui";
 
 const freshnessBadgeTone: Record<string, "emerald" | "amber" | "danger" | "muted"> = {
@@ -22,6 +24,13 @@ const freshnessBadgeTone: Record<string, "emerald" | "amber" | "danger" | "muted
   stale: "danger",
   unknown: "muted"
 };
+
+function riskBadgeTone(risk: string): "emerald" | "amber" | "danger" | "muted" {
+  if (["high", "very_high"].includes(risk)) return "danger";
+  if (["moderate", "medium"].includes(risk)) return "amber";
+  if (risk === "low") return "emerald";
+  return "muted";
+}
 
 const RATE_MODES: { key: WebRateMode; label: string; requiresRate?: boolean }[] = [
   { key: "latest_available_rate", label: "Latest", requiresRate: true },
@@ -77,11 +86,13 @@ export function SimulationForm({ product, hasRate }: { product: InvestmentProduc
   const [result, setResult] = useState<ProductSpecificResult | null>(null);
   const [updating, setUpdating] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const simulationRequestId = useRef(0);
 
   const rate = product.current_rate_snapshot ?? product.current_rate;
   const baseRate = rate?.rate_value;
 
   const run = useCallback(async () => {
+    const requestId = ++simulationRequestId.current;
     setUpdating(true);
     setError(null);
     try {
@@ -98,18 +109,22 @@ export function SimulationForm({ product, hasRate }: { product: InvestmentProduc
         },
         token
       );
+      if (requestId !== simulationRequestId.current) return;
       setResult(simulation);
     } catch {
-      setError("Could not update the estimate. Try a custom educational rate.");
+      if (requestId === simulationRequestId.current) setError("Could not update the estimate. Check your connection or try a custom educational rate.");
     } finally {
-      setUpdating(false);
+      if (requestId === simulationRequestId.current) setUpdating(false);
     }
   }, [product.slug, amount, topup, months, rateMode, customRate, includeFees, includeTax, token]);
 
   // Live: recompute (debounced) whenever any input changes - no run button.
   useEffect(() => {
     const t = setTimeout(() => void run(), 350);
-    return () => clearTimeout(t);
+    return () => {
+      clearTimeout(t);
+      simulationRequestId.current += 1;
+    };
   }, [run]);
 
   const yearsLabel = months < 12 ? `${months} months` : `${(months / 12).toFixed(months % 12 === 0 ? 0 : 1)} years`;
@@ -119,47 +134,55 @@ export function SimulationForm({ product, hasRate }: { product: InvestmentProduc
     : "0";
   const estValue = Number(estValueStr);
   const chart = useMemo(
-    () => buildChart(amount, topup, Math.max(1, Math.round(months)), result?.rate_used ? Number(result.rate_used) : 0, estValue),
-    [amount, topup, months, result?.rate_used, estValue]
+    () => result ? buildChart(amount, topup, Math.max(1, Math.round(months)), result.rate_used ? Number(result.rate_used) : 0, estValue) : null,
+    [amount, topup, months, result, estValue]
   );
+  const sourceHref = safeExternalUrl(result?.source_url);
+  const rateModeHelp = hasRate
+    ? "Latest uses the published source-linked rate. The other modes remain educational assumptions."
+    : "No current source-linked rate is published here. Scenario modes use educational assumptions that you can test, not provider forecasts.";
 
   return (
     <div className="flex flex-col gap-4 pb-10">
-      <Link href="/simulate" className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-textSecondary transition hover:text-textPrimary">
-        ← Back to compare
+      <Link href="/simulate#research" className="inline-flex min-h-11 items-center gap-2 self-start text-[13px] font-semibold text-stageResearch transition hover:text-textPrimary">
+        <ArrowLeft className="h-4 w-4" aria-hidden />
+        Back to research
       </Link>
 
       {/* product header */}
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-border bg-surface p-5 shadow-card">
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-stageSimulate/25 bg-stageSimulateSoft/35 p-5 sm:p-6">
         <div>
-          <p className="text-[11px] font-semibold uppercase tracking-[0.05em] text-textTertiary">{product.category?.name ?? product.product_type}</p>
-          <h1 className="mt-1.5 text-[22px] font-semibold tracking-[-0.02em] text-textPrimary">{product.name}</h1>
-          <p className="mt-1 text-[13px] font-medium text-textSecondary">{product.provider?.name ?? "Provider not listed"}</p>
+          <h1 className="text-subhead text-textPrimary">{product.name}</h1>
+          <p className="mt-1.5 text-caption text-textSecondary">
+            <span className="font-semibold text-stageResearch">{product.category?.name ?? product.product_type}</span>
+            <span aria-hidden> / </span>
+            {product.provider?.name ?? "Provider not listed"}
+          </p>
         </div>
-        <div className="flex flex-wrap gap-1.5">
-          <TrustBadge tone={freshnessBadgeTone[product.freshness_status] ?? "muted"}>{freshnessLabel(product.freshness_status)}</TrustBadge>
-          <TrustBadge tone="muted">{product.risk_level.replace(/_/g, " ")} risk</TrustBadge>
-          <TrustBadge tone="muted">{product.liquidity_level} liquidity</TrustBadge>
+        <div className="flex flex-wrap items-center divide-x divide-border">
+          <TrustBadge className="px-2.5 first:pl-0" tone={freshnessBadgeTone[product.freshness_status] ?? "muted"}>{freshnessLabel(product.freshness_status)}</TrustBadge>
+          <TrustBadge className="px-2.5" tone={riskBadgeTone(product.risk_level)}>{product.risk_level.replace(/_/g, " ")} risk</TrustBadge>
+          <TrustBadge className="px-2.5 last:pr-0" tone="muted">{product.liquidity_level} liquidity</TrustBadge>
         </div>
       </div>
 
       <div className="grid items-start gap-4 lg:grid-cols-[380px_1fr]">
         {/* INPUT PANEL */}
-        <div className="rounded-2xl border border-border bg-surface p-5 shadow-card lg:sticky lg:top-4">
+        <div className="rounded-lg border border-stagePlan/25 bg-stagePlanSoft/35 p-5 lg:sticky lg:top-20">
           <div className="flex items-center justify-between">
-            <h2 className="text-base font-semibold text-textPrimary">Your plan</h2>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-2.5 py-1 text-[11px] font-semibold text-primary">
-              <span className={`h-1.5 w-1.5 rounded-full bg-primary ${updating ? "animate-pulse" : ""}`} aria-hidden />
-              {updating ? "Updating" : "Live estimate"}
+            <h2 className="flex items-center gap-2 text-base font-semibold text-textPrimary"><SlidersHorizontal className="h-4 w-4 text-stagePlan" aria-hidden />Your assumptions</h2>
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-stageSimulateSoft px-2.5 py-1 text-caption font-semibold text-stageSimulate" aria-live="polite">
+              {updating ? <LoaderCircle className="h-3.5 w-3.5 animate-spin" aria-hidden /> : <CheckCircle2 className="h-3.5 w-3.5" aria-hidden />}
+              {updating ? "Recalculating" : "Estimate ready"}
             </span>
           </div>
 
-          <Slider label="Initial amount" value={fmtShort(product.currency, amount)} min={0} max={1_000_000} step={1000} raw={amount} onChange={setAmount} />
-          <Slider label="Monthly top-up" value={topup > 0 ? `${fmtShort(product.currency, topup)}/mo` : "None"} min={0} max={50_000} step={500} raw={topup} onChange={setTopup} />
-          <Slider label="Timeline" value={yearsLabel} min={3} max={120} step={1} raw={months} onChange={setMonths} />
+          <Slider label="Initial amount" value={fmtShort(product.currency, amount)} min={0} max={1_000_000} minLabel={`${product.currency} 0`} maxLabel={`${product.currency} 1m`} step={1000} raw={amount} onChange={setAmount} />
+          <Slider label="Monthly top-up" value={topup > 0 ? `${fmtShort(product.currency, topup)}/mo` : "None"} min={0} max={50_000} minLabel={`${product.currency} 0`} maxLabel={`${product.currency} 50k`} step={500} raw={topup} onChange={setTopup} />
+          <Slider label="Timeline" value={yearsLabel} min={3} max={120} minLabel="3 months" maxLabel="10 years" step={1} raw={months} onChange={setMonths} />
 
           <div className="mt-5">
-            <span className="text-xs font-semibold uppercase tracking-[0.04em] text-textTertiary">Rate mode</span>
+            <span className="text-caption font-medium text-textSecondary">Rate mode</span>
             <div className="mt-2.5 flex flex-wrap gap-1.5">
               {RATE_MODES.map((m) => {
                 const active = rateMode === m.key;
@@ -171,8 +194,10 @@ export function SimulationForm({ product, hasRate }: { product: InvestmentProduc
                     type="button"
                     disabled={disabled}
                     onClick={() => setRateMode(m.key)}
-                    className={`rounded-full border px-3 py-[7px] text-xs font-semibold transition ${
-                      active ? "border-primary bg-primary text-white" : "border-border bg-surface text-textSecondary hover:border-borderStrong"
+                    aria-pressed={active}
+                    aria-describedby="rate-mode-help"
+                    className={`min-h-11 rounded-full border px-3 text-xs font-semibold transition ${
+                      active ? "border-stagePlan bg-stagePlan text-white" : "border-border bg-surface text-textSecondary hover:border-stagePlan/45 hover:text-stagePlan"
                     } ${disabled ? "opacity-40" : ""}`}
                   >
                     {label}
@@ -180,15 +205,16 @@ export function SimulationForm({ product, hasRate }: { product: InvestmentProduc
                 );
               })}
             </div>
+            <p id="rate-mode-help" className="mt-2 text-caption leading-5 text-textTertiary">{rateModeHelp}</p>
             {rateMode === "custom_educational_rate" ? (
               <div className="mt-3">
-                <span className="text-xs font-semibold uppercase tracking-[0.04em] text-textTertiary">Custom rate (% / yr)</span>
+                <span className="text-caption font-medium text-textSecondary">Custom annual rate (%)</span>
                 <input
                   type="number"
                   value={customRate}
                   onChange={(e) => setCustomRate(e.target.value)}
                   aria-label="Custom annual rate (%)"
-                  className="mt-2 w-full rounded-[10px] border border-border bg-surface px-3 py-2.5 text-sm font-semibold text-textPrimary focus:border-borderStrong focus:outline-none"
+                  className="mt-2 min-h-11 w-full rounded-[10px] border border-border bg-surface px-3 py-2.5 text-sm font-semibold text-textPrimary focus:border-stagePlan focus:outline-none"
                 />
               </div>
             ) : null}
@@ -202,39 +228,45 @@ export function SimulationForm({ product, hasRate }: { product: InvestmentProduc
 
         {/* RESULTS */}
         <div className="flex min-w-0 flex-col gap-3.5">
-          {error ? <p className="rounded-2xl border border-danger/20 bg-danger/[0.06] px-4 py-3 text-sm font-medium text-danger">{error}</p> : null}
+          {error ? <p className="rounded-lg border border-danger/25 bg-dangerSoft px-4 py-3 text-sm font-medium text-danger">{error}</p> : null}
 
           {/* hero result + chart */}
-          <div className="rounded-2xl border border-border bg-surface p-6 shadow-card">
+          <div className="rounded-lg border border-stageSimulate/25 bg-stageSimulateSoft/30 p-5 sm:p-6" aria-busy={updating}>
             <div className="flex flex-wrap items-end justify-between gap-4">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.04em] text-textTertiary">Estimated value in {yearsLabel} · not guaranteed</p>
-                <p className="mt-1.5 text-[38px] font-bold leading-none tracking-[-0.025em] text-primary">
-                  {result ? formatKes(result.currency, estValueStr) : "—"}
+                <p className="text-caption font-medium text-textSecondary">Estimated value in {yearsLabel} · not guaranteed</p>
+                <p className="mt-1.5 text-[34px] font-semibold leading-none tabular-nums text-stageSimulate sm:text-title">
+                  {result ? formatKes(result.currency, estValueStr) : "Calculating..."}
                 </p>
                 <p className="mt-2 text-[13px] font-semibold text-textSecondary">
                   {result ? `${formatKes(result.currency, result.estimated_growth)} growth on ${formatKes(result.currency, result.total_contributions)} contributed` : "Adjust your plan to see an estimate."}
                 </p>
               </div>
-              <div className="flex gap-4">
-                <Legend swatch={<span className="h-[3px] w-3.5 rounded-sm bg-primary" />}>Projected value</Legend>
-                <Legend swatch={<span className="h-0 w-3.5 border-t-2 border-dashed border-textTertiary" />}>Contributions</Legend>
-              </div>
+              {result ? (
+                <div className="flex gap-4">
+                  <Legend swatch={<span className="h-[3px] w-3.5 rounded-sm bg-stageSimulate" />}>Projected value</Legend>
+                  <Legend swatch={<span className="h-0 w-3.5 border-t-2 border-dashed border-textTertiary" />}>Contributions</Legend>
+                </div>
+              ) : null}
             </div>
-            <div className="mt-[18px]">
+            <div className="relative mt-[18px]">
               <svg viewBox="0 0 620 190" preserveAspectRatio="none" className="block h-[190px] w-full" aria-hidden>
-                <defs>
-                  <linearGradient id="sim-fill" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="rgb(var(--c-primary))" stopOpacity="0.22" />
-                    <stop offset="100%" stopColor="rgb(var(--c-primary))" stopOpacity="0.02" />
-                  </linearGradient>
-                </defs>
                 <line x1="0" y1="63" x2="620" y2="63" stroke="rgb(var(--c-border) / 0.5)" strokeWidth="1" />
                 <line x1="0" y1="126" x2="620" y2="126" stroke="rgb(var(--c-border) / 0.5)" strokeWidth="1" />
-                <path d={chart.area} fill="url(#sim-fill)" />
-                <path d={chart.contrib} fill="none" stroke="rgb(var(--c-textTertiary))" strokeWidth="2" strokeDasharray="5 5" strokeLinecap="round" strokeLinejoin="round" />
-                <path d={chart.line} fill="none" stroke="rgb(var(--c-primary))" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+                {chart ? (
+                  <>
+                    <path d={chart.area} fill="rgb(var(--c-stageSimulate))" fillOpacity="0.12" />
+                    <path d={chart.contrib} fill="none" stroke="rgb(var(--c-textTertiary))" strokeWidth="2" strokeDasharray="5 5" strokeLinecap="round" strokeLinejoin="round" />
+                    <path d={chart.line} fill="none" stroke="rgb(var(--c-stageSimulate))" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+                  </>
+                ) : null}
               </svg>
+              {!chart ? (
+                <div className="absolute inset-0 flex items-center justify-center gap-2 text-small font-medium text-textSecondary" role="status">
+                  <LoaderCircle className="h-4 w-4 animate-spin text-stageSimulate" aria-hidden />
+                  Calculating from your assumptions
+                </div>
+              ) : null}
               <div className="mt-2 flex justify-between text-[11px] text-textTertiary">
                 <span>Now</span>
                 <span>{yearsLabel}</span>
@@ -251,26 +283,26 @@ export function SimulationForm({ product, hasRate }: { product: InvestmentProduc
 
           {/* source + watch */}
           <div className="grid gap-3.5 sm:grid-cols-2">
-            <div className="rounded-2xl border border-border bg-surface p-5 shadow-card">
-              <p className="text-xs font-semibold uppercase tracking-[0.04em] text-textTertiary">Rate review</p>
+            <div className="rounded-lg border border-stageResearch/25 bg-stageResearchSoft/55 p-5">
+              <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.04em] text-stageResearch"><Circle className="h-3.5 w-3.5" aria-hidden />Rate review</p>
               <p className="mt-2 text-[13.5px] leading-[1.55] text-textSecondary">{result?.rate_source_label ?? "Source-linked rate applied once available."}</p>
-              <div className="mt-2.5 flex flex-wrap gap-1.5">
-                {result ? <TrustBadge tone={freshnessBadgeTone[result.freshness] ?? "muted"}>{freshnessLabel(result.freshness)}</TrustBadge> : null}
-                {result ? <TrustBadge tone="muted">{confidenceLabel(result.source_confidence)}</TrustBadge> : null}
-                {result?.snapshot_date ? <TrustBadge tone="muted">as of {result.snapshot_date}</TrustBadge> : null}
+              <div className="mt-2.5 flex flex-wrap items-center divide-x divide-stageResearch/25">
+                {result ? <TrustBadge className="px-2.5 first:pl-0" tone={freshnessBadgeTone[result.freshness] ?? "muted"}>{freshnessLabel(result.freshness)}</TrustBadge> : null}
+                {result ? <TrustBadge className="px-2.5" tone="muted">{confidenceLabel(result.source_confidence)}</TrustBadge> : null}
+                {result?.snapshot_date ? <TrustBadge className="px-2.5 last:pr-0" tone="muted">as of {result.snapshot_date}</TrustBadge> : null}
               </div>
-              {result?.source_url ? (
-                <a href={result.source_url} target="_blank" rel="noreferrer" className="mt-3 inline-block text-[13px] font-semibold text-accent">
-                  View source ↗
+              {sourceHref ? (
+                <a href={sourceHref} target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex min-h-11 items-center gap-2 text-[13px] font-semibold text-stageResearch">
+                  View source <ExternalLink className="h-4 w-4" aria-hidden />
                 </a>
               ) : null}
             </div>
-            <div className="rounded-2xl border border-border bg-surface p-5 shadow-card">
-              <p className="text-xs font-semibold uppercase tracking-[0.04em] text-textTertiary">What to watch</p>
+            <div className="rounded-lg border border-warning/25 bg-amberSoft/55 p-5">
+              <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.04em] text-warning"><CircleAlert className="h-4 w-4" aria-hidden />What to watch</p>
               <ul className="mt-2.5 flex flex-col gap-1.5">
                 {(result?.warnings ?? ["Past performance does not guarantee future returns."]).map((w) => (
                   <li key={w} className="flex gap-2 text-[13px] leading-[1.5] text-textSecondary">
-                    <span className="shrink-0 text-amber">•</span>
+                    <Circle className="mt-1.5 h-2 w-2 shrink-0 fill-warning text-warning" aria-hidden />
                     {w}
                   </li>
                 ))}
@@ -294,6 +326,8 @@ function Slider({
   value,
   min,
   max,
+  minLabel,
+  maxLabel,
   step,
   raw,
   onChange
@@ -302,6 +336,8 @@ function Slider({
   value: string;
   min: number;
   max: number;
+  minLabel: string;
+  maxLabel: string;
   step: number;
   raw: number;
   onChange: (n: number) => void;
@@ -309,8 +345,8 @@ function Slider({
   return (
     <div className="mt-[18px]">
       <div className="flex items-center justify-between">
-        <span className="text-xs font-semibold uppercase tracking-[0.04em] text-textTertiary">{label}</span>
-        <span className="text-sm font-bold text-textPrimary">{value}</span>
+        <span className="text-caption font-medium text-textSecondary">{label}</span>
+        <span className="text-small font-semibold tabular-nums text-textPrimary">{value}</span>
       </div>
       <input
         type="range"
@@ -320,8 +356,12 @@ function Slider({
         value={raw}
         onChange={(e) => onChange(Number(e.target.value))}
         aria-label={label}
-        className="mt-2.5 w-full accent-primary"
+        className="mt-2.5 min-h-11 w-full accent-stagePlan"
       />
+      <div className="-mt-1 flex justify-between text-[11px] tabular-nums text-textTertiary" aria-hidden>
+        <span>{minLabel}</span>
+        <span>{maxLabel}</span>
+      </div>
     </div>
   );
 }
@@ -332,11 +372,11 @@ function ToggleBtn({ label, on, onClick }: { label: string; on: boolean; onClick
       type="button"
       onClick={onClick}
       aria-pressed={on}
-      className={`flex-1 rounded-[10px] border px-3 py-2.5 text-[13px] font-semibold transition ${
-        on ? "border-primary bg-primary text-white" : "border-border bg-surface text-textSecondary hover:border-borderStrong"
+      className={`flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-[10px] border px-3 py-2.5 text-[13px] font-semibold transition ${
+        on ? "border-stagePlan bg-stagePlan text-white" : "border-border bg-surface text-textSecondary hover:border-stagePlan/45 hover:text-stagePlan"
       }`}
     >
-      {on ? "✓ " : ""}
+      {on ? <Check className="h-4 w-4" aria-hidden /> : null}
       {label}
     </button>
   );
@@ -353,9 +393,9 @@ function Legend({ swatch, children }: { swatch: React.ReactNode; children: React
 
 function Stat({ label, value, accent }: { label: string; value: string; accent?: boolean }) {
   return (
-    <div className="rounded-2xl border border-border bg-surface px-[18px] py-4 shadow-card">
+    <div className="rounded-lg border border-border bg-surface px-[18px] py-4">
       <p className="text-xs font-semibold text-textTertiary">{label}</p>
-      <p className={`mt-1.5 text-[19px] font-bold tracking-[-0.01em] ${accent ? "text-primary" : "text-textPrimary"}`}>{value}</p>
+      <p className={`mt-1.5 text-[19px] font-bold ${accent ? "text-stageSimulate" : "text-textPrimary"}`}>{value}</p>
     </div>
   );
 }
@@ -400,17 +440,17 @@ function NextSteps({ result, isAuthenticated, token }: { result: ProductSpecific
   }
 
   return (
-    <div className="rounded-2xl border border-border bg-surface p-5 shadow-card">
-      <p className="text-xs font-semibold uppercase tracking-[0.04em] text-textTertiary">Next steps</p>
-      {status ? <p className="mt-2 text-sm font-medium text-primary">{status}</p> : null}
+    <div className="rounded-lg border border-stageReview/20 bg-stageReviewSoft/55 p-5">
+      <p className="text-caption font-medium text-textSecondary">Next steps</p>
+      {status ? <p className="mt-2 text-sm font-medium text-primaryText" role="status">{status}</p> : null}
       <div className="mt-3 flex flex-wrap gap-2.5">
-        <button type="button" onClick={save} disabled={busy} className="rounded-full bg-primary px-4 py-2.5 text-[13px] font-semibold text-white transition hover:bg-primaryDark disabled:opacity-60">
+        <button type="button" onClick={save} disabled={busy} className="min-h-11 rounded-full bg-primary px-4 text-[13px] font-semibold text-white transition hover:bg-primaryDark disabled:opacity-60">
           Save to journal
         </button>
-        <button type="button" onClick={review} disabled={busy} className="rounded-full border border-border bg-surface px-4 py-2.5 text-[13px] font-semibold text-textPrimary transition hover:bg-surfaceSubtle">
+        <button type="button" onClick={review} disabled={busy} className="min-h-11 rounded-full border border-border bg-surface px-4 text-[13px] font-semibold text-textPrimary transition hover:bg-surfaceSubtle">
           Request professional review
         </button>
-        <Link href="/simulate/virtual-portfolio" className="rounded-full border border-border bg-surface px-4 py-2.5 text-[13px] font-semibold text-textPrimary transition hover:bg-surfaceSubtle">
+        <Link href="/simulate/virtual-portfolio" className="inline-flex min-h-11 items-center rounded-full border border-border bg-surface px-4 text-[13px] font-semibold text-textPrimary transition hover:bg-surfaceSubtle">
           Add to what-if portfolio
         </Link>
       </div>
@@ -438,15 +478,15 @@ function MoreDetail({ result }: { result: ProductSpecificResult }) {
   const visible = groups.filter(([, items]) => items && items.length > 0);
   if (visible.length === 0) return null;
   return (
-    <details className="rounded-2xl border border-border bg-surface p-5 shadow-card">
-      <summary className="cursor-pointer text-sm font-semibold text-textPrimary">More detail (assumptions, fees, tax, risk)</summary>
+    <details className="rounded-lg border border-stageReview/20 bg-stageReviewSoft/40 p-5">
+      <summary className="flex min-h-11 cursor-pointer items-center text-sm font-semibold text-textPrimary">More detail (assumptions, fees, tax, risk)</summary>
       <div className="mt-3 grid gap-4 sm:grid-cols-2">
         {visible.map(([title, items]) => (
           <div key={title}>
-            <p className="text-xs font-semibold uppercase tracking-[0.04em] text-textTertiary">{title}</p>
+            <p className="text-caption font-medium text-textSecondary">{title}</p>
             <ul className="mt-2 space-y-1 text-sm text-textSecondary">
               {items.map((item) => (
-                <li key={item}>• {item}</li>
+                <li key={item} className="flex gap-2"><Circle className="mt-2 h-1.5 w-1.5 shrink-0 fill-stageReview text-stageReview" aria-hidden />{item}</li>
               ))}
             </ul>
           </div>

@@ -4,20 +4,20 @@ import { AppShell, AppleLikeNav, PageShell } from "../../components/maliprime";
 import { CompareBuilder } from "./CompareBuilder";
 
 export const metadata: Metadata = {
-  title: "Compare | PesaRoute Marketplace",
-  description: "Compare 2-5 products side by side - assumptions, not a winner."
+  title: "Compare investment products | PesaRoute",
+  description: "Compare two to four Kenyan investment products against your purpose, access needs, risk boundary, and source evidence."
 };
 
-type PageProps = { searchParams: Promise<{ slugs?: string }> };
+type PageProps = { searchParams: Promise<{ slugs?: string; amount?: string }> };
 
 export default async function ComparePage({ searchParams }: PageProps) {
-  const { slugs } = await searchParams;
+  const { slugs, amount } = await searchParams;
   const initial = (slugs ?? "").split(",").map((s) => s.trim()).filter(Boolean);
   return (
     <AppShell>
       <AppleLikeNav />
       <PageShell>
-        <CompareBuilder initialSlugs={initial} />
+        <CompareBuilder initialSlugs={initial} initialAmount={amount} />
       </PageShell>
     </AppShell>
   );

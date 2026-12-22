@@ -6,6 +6,7 @@ import { useCallback, useEffect, useState } from "react";
 import { AppShell, AppleLikeNav, EmptyState, LoadingState, PageBanner, PageShell, PremiumCard, TrustBadge } from "../../components/maliprime";
 import { useAuth } from "../../lib/auth";
 import { listWatchlist, removeFromWatchlist } from "../../lib/api";
+import { siteImages } from "../../lib/siteAssets";
 import { NoAdviceNote } from "../_components";
 
 export default function WatchlistPage() {
@@ -43,6 +44,7 @@ export default function WatchlistPage() {
             eyebrow="Watchlist"
             title="Products you are watching"
             description="We flag when a rate changed or data went stale. Watching is not a recommendation."
+            visual={siteImages.marketplace}
           />
 
           {!ready || loading ? (

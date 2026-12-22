@@ -149,6 +149,10 @@ def resolve_product_rate(
     rate_mode: str,
     custom_rate: Decimal | None = None,
 ) -> tuple[Decimal | None, ProductRateSnapshot | None, str, list[str]]:
+    if product.product_type == InvestmentProduct.ProductType.LOAN:
+        from rest_framework.exceptions import ValidationError
+
+        raise ValidationError("Loans are borrowing obligations, not investment-return simulations.")
     warnings: list[str] = []
     if rate_mode == "user_custom":
         return (

@@ -1,28 +1,30 @@
 "use client";
 
+import LearningFigure from "../../../components/LearningFigure";
+import { learningVisual } from "../../../lib/learningVisuals";
 import Link from "next/link";
 import { useParams, useSearchParams } from "next/navigation";
 import type { ComponentType, ReactNode } from "react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowLeft,
   ArrowRight,
-  BookOpen,
+  BookmarkPlus,
   Calculator,
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
   ClipboardCheck,
-  Lightbulb,
   Menu,
-  MapPin,
   ShieldAlert,
   Sparkles,
   X
 } from "lucide-react";
 import { useAuth } from "../../../lib/auth";
+import { BrandLogo } from "../../../components/BrandLogo";
 import { learningApi, type CourseDetail, type LessonDetail, type LessonSummary, type StructuredBlock } from "../../../lib/learning";
-import { PremiumGate } from "../../ui";
+import { addComparisonRule } from "../../../lib/comparisonBrief";
+import { PremiumGate, SignInModal } from "../../ui";
 
 // ---------------------------------------------------------------------------
 // A DataCamp-style lesson player, but honest to what PesaRoute is: a money
@@ -77,30 +79,6 @@ type LessonAssets = {
   actions: ActionCta[];
 };
 
-const SLIDE_ICON: Record<SlideVariant, ComponentType<{ className?: string }>> = {
-  hook: Sparkles,
-  teaching: BookOpen,
-  concept: Lightbulb,
-  scenario: MapPin,
-  worked: Calculator,
-  caution: ShieldAlert,
-  checklist: ClipboardCheck,
-  takeaway: CheckCircle2,
-  premium: Sparkles
-};
-
-const SLIDE_TONE: Record<SlideVariant, { wrap: string; badge: string }> = {
-  hook: { wrap: "bg-surface", badge: "text-primary" },
-  teaching: { wrap: "bg-surface", badge: "text-primary" },
-  concept: { wrap: "bg-surface", badge: "text-info" },
-  scenario: { wrap: "bg-greenSoft/50", badge: "text-primary" },
-  worked: { wrap: "bg-surface", badge: "text-primary" },
-  caution: { wrap: "bg-amberSoft/50", badge: "text-amber" },
-  checklist: { wrap: "bg-surface", badge: "text-primary" },
-  takeaway: { wrap: "bg-greenSoft/60", badge: "text-primary" },
-  premium: { wrap: "bg-surface", badge: "text-gold" }
-};
-
 export default function LessonPlayerPage() {
   const params = useParams<{ id: string }>();
   const searchParams = useSearchParams();
@@ -113,9 +91,13 @@ export default function LessonPlayerPage() {
   const [completing, setCompleting] = useState(false);
   const [completed, setCompleted] = useState(false);
   const [gateOpen, setGateOpen] = useState(false);
+  const [signInOpen, setSignInOpen] = useState(false);
   const [outlineOpen, setOutlineOpen] = useState(false);
   const [sidePanelOpen, setSidePanelOpen] = useState(true);
   const [selectedAnswer, setSelectedAnswer] = useState<string | null>(null);
+  const [retryKey, setRetryKey] = useState(0);
+  const [actionError, setActionError] = useState<string | null>(null);
+  const [completedLessonIds, setCompletedLessonIds] = useState<number[]>([]);
 
   const courseLessons = course?.lessons || [];
   const activeLessonIndex = lesson
@@ -146,43 +128,69 @@ export default function LessonPlayerPage() {
     setLoading(true);
     setError(null);
     setCourse(null);
+    setLesson(null);
     setCompleted(false);
+    setCompletedLessonIds([]);
     setSelectedAnswer(null);
+    setActionError(null);
     learningApi
       .lesson(id, token)
-      .then(async (data) => {
+      .then((data) => {
         if (!active) return;
         setLesson(data);
-        try {
-          const courseData = await learningApi.course(data.course_slug, token);
-          if (active) setCourse(courseData);
-        } catch {
-          if (active) setCourse(null);
+        setLoading(false);
+        void learningApi
+          .course(data.course_slug, token)
+          .then((courseData) => {
+            if (active) setCourse(courseData);
+          })
+          .catch(() => {
+            if (active) setCourse(null);
+          });
+        if (token) {
+          void learningApi
+            .progress(token)
+            .then((progress) => {
+              if (!active) return;
+              const completedIds = progress.completed_lessons.map((item) => item.id);
+              setCompletedLessonIds(completedIds);
+              setCompleted(completedIds.includes(data.id));
+            })
+            .catch(() => {
+              if (active) setCompletedLessonIds([]);
+            });
         }
       })
-      .catch(() => active && setError("Could not load this lesson."))
-      .finally(() => active && setLoading(false));
+      .catch(() => {
+        if (!active) return;
+        setError("Could not load this lesson.");
+        setLoading(false);
+      });
     return () => {
       active = false;
     };
-  }, [ready, id, token]);
+  }, [ready, id, token, retryKey]);
 
   useEffect(() => {
     setSelectedAnswer(null);
   }, [stepIndex, id]);
 
-  async function complete() {
-    if (!token) {
-      setGateOpen(true);
+  async function complete(authenticatedToken?: string) {
+    const completionToken = authenticatedToken || token;
+    if (!completionToken) {
+      setSignInOpen(true);
       return;
     }
     if (!lesson) return;
     setCompleting(true);
+    setActionError(null);
     try {
-      await learningApi.completeLesson(lesson.id, token);
+      await learningApi.completeLesson(lesson.id, completionToken);
       setCompleted(true);
+      setCompletedLessonIds((current) => current.includes(lesson.id) ? current : [...current, lesson.id]);
     } catch {
       setCompleted(false);
+      setActionError("Your progress could not be saved. Check your connection, then try again.");
     } finally {
       setCompleting(false);
     }
@@ -206,9 +214,18 @@ export default function LessonPlayerPage() {
         <div className="mx-auto flex max-w-xl flex-1 items-center justify-center px-5">
           <div className="rounded-card border border-amber/30 bg-amberSoft/60 p-6 text-center">
             <p className="text-small font-semibold text-ink">{error || "Lesson not found."}</p>
-            <Link className="mt-4 inline-flex min-h-10 items-center rounded-pill bg-primary px-4 text-small font-semibold text-white" href="/learn">
-              Back to learning
-            </Link>
+            <div className="mt-4 flex flex-wrap justify-center gap-2">
+              <button
+                type="button"
+                onClick={() => setRetryKey((value) => value + 1)}
+                className="inline-flex min-h-11 items-center rounded-[5px] bg-primary px-4 text-small font-semibold text-white"
+              >
+                Try again
+              </button>
+              <Link className="inline-flex min-h-11 items-center rounded-[5px] border border-borderStrong bg-surface px-4 text-small font-semibold text-ink" href="/learn">
+                Back to learning
+              </Link>
+            </div>
           </div>
         </div>
       </PlayerShell>
@@ -220,7 +237,7 @@ export default function LessonPlayerPage() {
       <PlayerShell>
         <div className="mx-auto flex max-w-2xl flex-1 items-center justify-center px-5">
           <div className="rounded-panel border border-border bg-surface p-7 text-center shadow-soft">
-            <p className="inline-flex items-center gap-1.5 rounded-pill bg-gold/15 px-3 py-1 text-caption uppercase text-gold">
+            <p className="inline-flex items-center gap-1.5 rounded-[4px] bg-gold/15 px-3 py-1 text-caption uppercase text-gold">
               <Sparkles className="h-3.5 w-3.5" aria-hidden /> Premium lesson
             </p>
             <h1 className="mt-3 text-title text-ink">{lesson.title}</h1>
@@ -228,7 +245,7 @@ export default function LessonPlayerPage() {
             <button
               type="button"
               onClick={() => setGateOpen(true)}
-              className="mt-5 inline-flex min-h-11 items-center justify-center rounded-pill bg-primary px-5 text-small font-semibold text-white hover:bg-primaryStrong"
+              className="mt-5 inline-flex min-h-11 items-center justify-center rounded-[5px] bg-primary px-5 text-small font-semibold text-white hover:bg-primaryStrong"
             >
               See Premium
             </button>
@@ -251,6 +268,15 @@ export default function LessonPlayerPage() {
         totalSteps={steps.length}
         xp={lesson.xp_reward}
       />
+
+      {actionError ? (
+        <div className="flex flex-none items-center justify-between gap-3 border-b border-danger/20 bg-danger/[0.06] px-4 py-2.5 text-small text-danger" role="alert">
+          <span>{actionError}</span>
+          <button type="button" onClick={() => setActionError(null)} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[5px] border border-danger/25" aria-label="Dismiss progress error">
+            <X className="h-4 w-4" aria-hidden />
+          </button>
+        </div>
+      ) : null}
 
       {activeStep?.kind === "exercise" ? (
         <ExerciseScreen
@@ -286,7 +312,7 @@ export default function LessonPlayerPage() {
       )}
 
       <CourseOutlineOverlay
-        activeLessonIndex={activeLessonIndex}
+        completedLessonIds={completedLessonIds}
         currentLessonId={lesson.id}
         lessons={courseLessons.length > 0 ? courseLessons : [lesson]}
         onClose={() => setOutlineOpen(false)}
@@ -294,6 +320,7 @@ export default function LessonPlayerPage() {
         title={lesson.course_title}
       />
       <PremiumGate open={gateOpen} onClose={() => setGateOpen(false)} />
+      <SignInModal open={signInOpen} onClose={() => setSignInOpen(false)} onSuccess={(authenticatedToken) => complete(authenticatedToken)} />
     </PlayerShell>
   );
 }
@@ -325,24 +352,24 @@ function PlayerHeader({
 }) {
   return (
     <header className="flex-none border-b border-border bg-surface/95 backdrop-blur">
-      <div className="grid min-h-[48px] grid-cols-[1fr_auto_1fr] items-center gap-3 px-3">
+      <div className="grid min-h-[64px] grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 px-3 py-2 sm:grid-cols-[1fr_auto_1fr]">
         <div className="flex min-w-0 items-center gap-2">
-          <Link className="inline-flex min-w-0 items-center gap-2 text-small font-semibold text-ink hover:text-primary" href={`/learn/courses/${courseSlug}`}>
+          <Link className="inline-flex min-h-11 min-w-0 items-center gap-2 text-small font-semibold text-ink hover:text-primary" href={`/learn/courses/${courseSlug}`}>
             <ArrowLeft className="h-4 w-4 flex-none" aria-hidden />
             <span className="truncate">{courseTitle}</span>
           </Link>
         </div>
-        <div className="inline-flex items-center overflow-hidden rounded-[5px] border border-borderStrong bg-surface text-small font-semibold text-ink">
+        <div className="col-span-2 row-start-2 inline-flex items-center justify-self-center overflow-hidden rounded-[5px] border border-borderStrong bg-surface text-small font-semibold text-ink sm:col-span-1 sm:row-start-auto">
           <StepNavButton disabled={!previousHref} href={previousHref || "#"} label="Previous step" side="left" />
-          <button className="flex h-9 items-center gap-2 border-x border-borderStrong px-4 hover:bg-surfaceSubtle" onClick={onOpenOutline} type="button">
+          <button className="flex min-h-11 items-center gap-2 border-x border-borderStrong px-4 hover:bg-surfaceSubtle" onClick={onOpenOutline} type="button">
             <Menu className="h-4 w-4" aria-hidden />
-            <span className="hidden sm:inline">Course outline</span>
+            <span>Course outline</span>
           </button>
           <StepNavButton disabled={false} href={nextHref} label="Next step" side="right" />
         </div>
-        <div className="flex items-center justify-end gap-3 text-caption text-ink2">
-          <span className="hidden sm:inline">Step {step}/{totalSteps}</span>
-          <span className="inline-flex items-center gap-1 rounded-pill bg-greenSoft px-2.5 py-1 text-primary">{xp} XP</span>
+        <div className="flex items-center justify-end gap-3 text-caption text-ink2 sm:col-start-3">
+          <span>Step {step}/{totalSteps}</span>
+          <span className="hidden items-center gap-1 rounded-[4px] bg-greenSoft px-2.5 py-1 text-primary sm:inline-flex">{xp} XP</span>
         </div>
       </div>
     </header>
@@ -354,7 +381,7 @@ function StepNavButton({ disabled, href, label, side }: { disabled: boolean; hre
   return (
     <Link
       aria-label={label}
-      className={cx("flex h-9 w-10 items-center justify-center", disabled ? "pointer-events-none opacity-40" : "hover:bg-surfaceSubtle")}
+      className={cx("flex h-11 w-11 items-center justify-center", disabled ? "pointer-events-none opacity-40" : "hover:bg-surfaceSubtle")}
       href={href}
     >
       {icon}
@@ -391,39 +418,38 @@ function SlideScreen({
   stepIndex: number;
   steps: PlayerStep[];
 }) {
-  const tone = SLIDE_TONE[step.variant];
-  const Icon = SLIDE_ICON[step.variant];
-  const gridClass = sidePanelOpen ? "lg:grid-cols-[300px_minmax(0,1fr)]" : "lg:grid-cols-[minmax(0,1fr)]";
+  const [ruleSaved, setRuleSaved] = useState(false);
+  const gridClass = sidePanelOpen ? "lg:grid-cols-[240px_minmax(0,1fr)]" : "lg:grid-cols-[minmax(0,1fr)]";
   return (
-    <main className="min-h-0 flex-1 overflow-hidden">
-      <div className={cx("grid h-full w-full max-w-none gap-10 px-10 py-4 xl:gap-16 xl:px-16 2xl:gap-20 2xl:px-20", gridClass)}>
+    <main className="min-h-0 flex-1 overflow-y-auto">
+      <div className={cx("grid min-h-full w-full max-w-none gap-5 px-4 py-4 sm:px-6 lg:gap-8 lg:px-8", gridClass)}>
         {sidePanelOpen ? <LessonMapPanel lesson={lesson} stepIndex={stepIndex} steps={steps} /> : null}
 
         <section className="flex min-h-0 min-w-0 flex-col">
-          <div className="min-h-0 flex-1 overflow-hidden rounded-[7px] border border-border bg-surface shadow-[0_10px_28px_rgba(11,18,32,0.09)]">
-            <div className={cx("relative flex h-full min-h-0 flex-col overflow-hidden rounded-[7px] p-7 sm:p-10 lg:p-12", tone.wrap)}>
-              <SlidePattern />
-              <div className="relative z-10 min-h-0 flex-1 overflow-hidden">
-                <div className="flex items-center gap-2 text-caption uppercase text-ink3">
-                  <Icon className={cx("h-4 w-4", tone.badge)} aria-hidden />
-                  {step.eyebrow}
+          <div className="min-h-0 flex-1 bg-surface">
+            <div
+              className="pr-presentation-slide relative flex min-h-full flex-col p-4 sm:p-7"
+              key={`${lesson.id}-${stepIndex}`}
+            >
+              <div className="relative z-10 grid min-h-0 flex-1 items-start gap-8 xl:grid-cols-[minmax(0,.95fr)_minmax(0,1.05fr)]">
+                <div className="min-w-0">
+                  {step.title ? (
+                    <>
+                      <h1 className="pr-presentation-title max-w-[900px] text-[30px] font-extrabold leading-[1.1] text-ink sm:text-[36px] 2xl:text-[42px]">{step.title}</h1>
+                      {step.text ? <p className="pr-presentation-copy mt-5 max-w-[820px] text-[18px] font-normal leading-8 text-ink2 sm:mt-6 2xl:text-[20px] 2xl:leading-9">{step.text}</p> : null}
+                    </>
+                  ) : step.text ? (
+                    <p className="pr-presentation-copy mt-4 max-w-[880px] text-[21px] font-medium leading-9 text-ink sm:text-[28px] sm:leading-[1.55]">{step.text}</p>
+                  ) : null}
+                  {step.variant === "worked" && step.worked ? <div className="pr-presentation-content"><WorkedExampleCard worked={step.worked} /></div> : null}
+                  {step.variant === "checklist" && step.items.length ? <div className="pr-presentation-content"><ChecklistList items={step.items} /></div> : null}
+                  {step.variant === "premium" && step.items.length ? <div className="pr-presentation-content"><PremiumList items={step.items} /></div> : null}
                 </div>
-                {step.title ? (
-                  <>
-                    <h1 className="mt-4 max-w-[900px] text-[30px] font-semibold leading-[1.1] text-ink sm:text-[42px]">{step.title}</h1>
-                    {step.text ? <p className="mt-6 line-clamp-6 max-w-[820px] text-[20px] font-normal leading-9 text-ink2">{step.text}</p> : null}
-                  </>
-                ) : step.text ? (
-                  <p className="mt-4 line-clamp-7 max-w-[880px] text-[24px] font-medium leading-10 text-ink sm:text-[28px] sm:leading-[1.55]">{step.text}</p>
-                ) : null}
-                {step.variant === "worked" && step.worked ? <WorkedExampleCard worked={step.worked} /> : null}
-                {step.variant === "checklist" && step.items.length ? <ChecklistList items={step.items} /> : null}
-                {step.variant === "premium" && step.items.length ? <PremiumList items={step.items} /> : null}
+                <SlideVisual step={step} />
               </div>
-              <div className="relative z-10 mt-6 flex flex-none items-center justify-between gap-4 border-t border-border pt-4">
+              <div className="pr-presentation-footer relative z-10 mt-8 flex flex-none items-center justify-between gap-4 border-t border-border pt-4 lg:mt-6">
                 <div className="opacity-45 grayscale">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src="/brand/pesaroute-logo.png?v=4" alt="PesaRoute" className="h-9 w-auto" />
+                  <BrandLogo className="h-9 w-auto" priority />
                 </div>
                 <div className="hidden text-right sm:block">
                   <p className="text-caption uppercase text-ink3">Learning slide</p>
@@ -435,13 +461,27 @@ function SlideScreen({
 
           <div className="mt-3 flex flex-none items-center justify-between gap-3">
             <button
-              className="hidden min-h-9 items-center justify-center rounded-[5px] border border-borderStrong bg-surface px-3 text-caption font-semibold text-ink transition hover:bg-surfaceSubtle lg:inline-flex"
+              className="hidden min-h-11 items-center justify-center rounded-[5px] border border-borderStrong bg-surface px-3 text-caption font-semibold text-ink transition hover:bg-surfaceSubtle lg:inline-flex"
               onClick={onToggleSidePanel}
               type="button"
             >
               {sidePanelOpen ? "Hide lesson map" : "Show lesson map"}
             </button>
             <div className="ml-auto flex items-center gap-2">
+              {isLastStep || step.variant === "takeaway" ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    addComparisonRule({ lessonId: lesson.id, lessonTitle: lesson.title, rule: step.text || step.title || lesson.summary });
+                    setRuleSaved(true);
+                  }}
+                  className="inline-flex min-h-11 items-center gap-2 rounded-[5px] border border-borderStrong bg-surface px-3 text-small font-semibold text-ink hover:border-primary hover:text-primary"
+                >
+                  <BookmarkPlus className="h-4 w-4" aria-hidden />
+                  <span className="hidden sm:inline">{ruleSaved ? "Rule saved" : "Add rule to brief"}</span>
+                  <span className="sm:hidden">{ruleSaved ? "Saved" : "Save rule"}</span>
+                </button>
+              ) : null}
               {isLastStep ? (
                 <>
                   <CompleteButton
@@ -453,13 +493,13 @@ function SlideScreen({
                     onComplete={onComplete}
                   />
                   {completed ? (
-                    <Link className="inline-flex min-h-10 items-center gap-1.5 rounded-[5px] border border-borderStrong bg-surface px-4 text-small font-semibold text-ink hover:bg-surfaceSubtle" href={nextHref}>
+                    <Link className="inline-flex min-h-11 items-center gap-1.5 rounded-[5px] border border-borderStrong bg-surface px-4 text-small font-semibold text-ink hover:bg-surfaceSubtle" href={nextHref}>
                       Next <ArrowRight className="h-4 w-4" aria-hidden />
                     </Link>
                   ) : null}
                 </>
               ) : (
-                <Link className="inline-flex min-h-10 items-center gap-1.5 rounded-[5px] bg-primary px-5 text-small font-semibold text-white transition hover:bg-primaryStrong" href={nextHref}>
+                <Link className="inline-flex min-h-11 items-center gap-1.5 rounded-[5px] bg-primary px-5 text-small font-semibold text-white transition hover:bg-primaryStrong" href={nextHref}>
                   Got it <ArrowRight className="h-4 w-4" aria-hidden />
                 </Link>
               )}
@@ -468,6 +508,15 @@ function SlideScreen({
         </section>
       </div>
     </main>
+  );
+}
+
+function SlideVisual({ step }: { step: SlideStep }) {
+  const subject = step.title || `${step.text} ${step.eyebrow}`;
+  return (
+    <aside className="min-w-0" aria-label="Lesson visual explanation">
+      <LearningFigure key={subject} kind={learningVisual(subject)} compact />
+    </aside>
   );
 }
 
@@ -581,26 +630,26 @@ function ExerciseScreen({
   ];
 
   return (
-    <main className="min-h-0 flex-1 overflow-hidden">
-      <div className="h-full w-full max-w-none p-10 xl:p-12">
-        <div className="grid h-full min-h-0 overflow-hidden rounded-[6px] border border-border bg-surface shadow-[0_10px_28px_rgba(11,18,32,0.09)] lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
+    <main className="min-h-0 flex-1 overflow-y-auto lg:overflow-hidden">
+      <div className="min-h-full w-full max-w-none p-4 sm:p-6 lg:h-full lg:p-10 xl:p-12">
+        <div className="grid min-h-full overflow-visible rounded-[6px] border border-border bg-surface shadow-[0_10px_28px_rgba(11,18,32,0.09)] lg:h-full lg:min-h-0 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:overflow-hidden">
           {/* Left — the lesson's own practice question */}
-          <section className="flex min-h-0 flex-col overflow-hidden border-b border-border p-6 sm:p-8 lg:border-b-0 lg:border-r">
+          <section className="flex min-h-0 flex-col overflow-visible border-b border-border p-5 sm:p-8 lg:overflow-y-auto lg:border-b-0 lg:border-r">
             <div className="flex items-center gap-2 text-caption uppercase text-ink3">
               <ClipboardCheck className="h-4 w-4 text-primary" aria-hidden />
               Decision check
             </div>
             <h1 className="mt-3 text-heading text-ink">{step.title}</h1>
             <p className="mt-4 text-body font-medium leading-7 text-ink">{quiz.question}</p>
-            <div className="mt-5 flex flex-col gap-2.5">
+            <div className="mt-5 flex flex-col gap-2.5" role="radiogroup" aria-label={quiz.question}>
               {quiz.options.map((option, index) => {
                 const active = selectedAnswer === option;
                 const correct = answered && option === quiz.correctAnswer;
                 const wrongPick = answered && active && !correct;
                 return (
-                  <button
+                  <label
                     className={cx(
-                      "flex items-start gap-3 rounded-[5px] border p-3.5 text-left text-small font-medium transition",
+                      "flex min-h-11 cursor-pointer items-start gap-3 rounded-[5px] border p-3.5 text-left text-small font-medium transition",
                       correct
                         ? "border-primary bg-greenSoft text-ink"
                         : wrongPick
@@ -610,15 +659,14 @@ function ExerciseScreen({
                             : "border-border bg-surface text-ink hover:border-borderStrong"
                     )}
                     key={option}
-                    onClick={() => setSelectedAnswer(option)}
-                    type="button"
                   >
+                    <input className="sr-only" type="radio" name="lesson-decision-check" value={option} checked={active} onChange={() => setSelectedAnswer(option)} />
                     <span className={cx("flex h-6 w-6 flex-none items-center justify-center rounded-[5px] text-caption font-semibold", correct ? "bg-primary text-white" : "bg-surfaceSubtle text-ink2")}>
                       {String.fromCharCode(65 + index)}
                     </span>
                     <span className="pt-0.5">{option}</span>
                     {correct ? <CheckCircle2 className="ml-auto h-5 w-5 flex-none text-primary" aria-hidden /> : null}
-                  </button>
+                  </label>
                 );
               })}
             </div>
@@ -633,13 +681,20 @@ function ExerciseScreen({
           </section>
 
           {/* Right — a real money-decision canvas, not a code editor */}
-          <section className="flex min-h-0 flex-col overflow-hidden bg-surfaceInk p-6 text-white sm:p-8">
+          <section className="flex min-h-0 flex-col overflow-visible bg-surfaceInk p-5 text-white sm:p-8 lg:overflow-y-auto">
             <div className="flex items-center justify-between gap-3">
               <p className="text-caption uppercase text-white/55">Decision canvas</p>
               <span className="rounded-[5px] border border-white/15 px-2.5 py-1 text-caption text-white/70">KES · educational</span>
             </div>
 
-            {worked ? <CanvasWorked worked={worked} /> : decisionCheck ? <CanvasChecklist check={decisionCheck} /> : <CanvasDefault />}
+            {answered ? (
+              worked ? <CanvasWorked worked={worked} /> : decisionCheck ? <CanvasChecklist check={decisionCheck} /> : <CanvasDefault />
+            ) : (
+              <div className="mt-5 rounded-[6px] border border-white/10 bg-white/[0.04] p-4">
+                <p className="text-small font-semibold text-white">Make your choice first.</p>
+                <p className="mt-1 text-small leading-6 text-white/70">The decision canvas will open after you answer, so you can test your own judgement before seeing the worked reasoning.</p>
+              </div>
+            )}
 
             <div className="mt-5 grid gap-2.5 sm:grid-cols-2">
               {canvasLinks.map(({ label, href, Icon }) => (
@@ -658,8 +713,8 @@ function ExerciseScreen({
               {isLastStep ? (
                 <button
                   className="inline-flex w-full items-center justify-center gap-2 rounded-[5px] bg-primary px-4 py-3 text-small font-semibold text-white transition hover:bg-primaryStrong disabled:opacity-60"
-                  disabled={!answered || completing || completed}
-                  onClick={onComplete}
+                  disabled={!isCorrect || completing || completed}
+                  onClick={() => onComplete()}
                   type="button"
                 >
                   {completed ? <CheckCircle2 className="h-4 w-4" aria-hidden /> : null}
@@ -667,8 +722,8 @@ function ExerciseScreen({
                 </button>
               ) : (
                 <Link
-                  aria-disabled={!answered}
-                  className={cx("inline-flex w-full items-center justify-center gap-2 rounded-[5px] bg-primary px-4 py-3 text-small font-semibold text-white transition hover:bg-primaryStrong", !answered && "pointer-events-none opacity-60")}
+                  aria-disabled={!isCorrect}
+                  className={cx("inline-flex w-full items-center justify-center gap-2 rounded-[5px] bg-primary px-4 py-3 text-small font-semibold text-white transition hover:bg-primaryStrong", !isCorrect && "pointer-events-none opacity-60")}
                   href={nextHref}
                 >
                   Continue <ArrowRight className="h-4 w-4" aria-hidden />
@@ -757,18 +812,17 @@ function LessonMapPanel({ lesson, stepIndex, steps }: { lesson: LessonDetail; st
   const start = clamp(stepIndex - 2, 0, Math.max(0, steps.length - visibleCount));
   const visibleSteps = steps.slice(start, start + visibleCount);
   return (
-    <aside className="hidden min-h-0 lg:block">
-      <div className="flex h-full min-h-0 flex-col overflow-hidden rounded-[7px] border border-border bg-surfaceInk p-4 text-white shadow-[0_10px_28px_rgba(11,18,32,0.09)]">
+    <aside className="hidden min-h-0 self-start lg:sticky lg:top-20 lg:block">
+      <div className="flex max-h-[calc(100dvh-7rem)] min-h-0 flex-col overflow-hidden border-r border-border p-4 text-ink">
         <div className="flex flex-none items-center justify-between gap-3">
-          <p className="text-caption uppercase text-white/55">Lesson map</p>
-          <span className="rounded-[5px] bg-white/10 px-2 py-1 text-caption text-white/75">{stepIndex + 1}/{steps.length}</span>
+          <p className="text-caption text-ink3">Lesson map</p>
+          <span className="text-caption tabular-nums text-ink3">{stepIndex + 1}/{steps.length}</span>
         </div>
         <h2 className="mt-4 flex-none text-subhead font-semibold leading-snug">{lesson.track_title}</h2>
-        <p className="mt-1.5 flex-none text-small leading-6 text-white/70">{lesson.summary}</p>
-        <div className="mt-4 h-1.5 flex-none overflow-hidden rounded-pill bg-white/10">
+        <div className="mt-4 h-1.5 flex-none overflow-hidden rounded-pill bg-border">
           <div className="h-full rounded-pill bg-accent" style={{ width: `${Math.round(((stepIndex + 1) / Math.max(steps.length, 1)) * 100)}%` }} />
         </div>
-        <div className="mt-4 flex min-h-0 flex-1 flex-col gap-2.5 overflow-hidden">
+        <div className="mt-4 flex min-h-0 flex-1 flex-col divide-y divide-border overflow-y-auto pr-1">
           {visibleSteps.map((item, offset) => {
             const index = start + offset;
             const active = index === stepIndex;
@@ -776,15 +830,16 @@ function LessonMapPanel({ lesson, stepIndex, steps }: { lesson: LessonDetail; st
             const sub = item.kind === "exercise" ? item.quiz.question : item.text;
             return (
               <Link
-                className={cx("block flex-none rounded-[6px] border p-3 text-small leading-5 transition", active ? "border-accent bg-white/10" : "border-white/10 bg-white/[0.03] hover:border-white/25")}
+                className={cx("block min-h-11 flex-none px-2 py-4 text-small leading-5 transition", active ? "bg-surfaceSubtle text-primary" : "text-ink2 hover:bg-surfaceSubtle")}
+                aria-current={active ? "step" : undefined}
                 href={lessonStepHref(lesson.id, index)}
                 key={`${item.kind}-${index}`}
               >
-                <span className="flex items-center gap-2 font-semibold text-white">
+                <span className="flex items-start gap-2 font-semibold">
                   {item.kind === "exercise" ? <ClipboardCheck className="h-3.5 w-3.5 flex-none text-accent" aria-hidden /> : null}
-                  <span className="truncate">{index + 1}. {label}</span>
+                  <span>{index + 1}. {label}</span>
                 </span>
-                {sub ? <span className="mt-1 line-clamp-2 block text-white/65">{sub}</span> : null}
+                {active && sub ? <span className="mt-2 line-clamp-3 text-ink3">{sub}</span> : null}
               </Link>
             );
           })}
@@ -795,30 +850,74 @@ function LessonMapPanel({ lesson, stepIndex, steps }: { lesson: LessonDetail; st
 }
 
 function CourseOutlineOverlay({
-  activeLessonIndex,
+  completedLessonIds,
   currentLessonId,
   lessons,
   onClose,
   open,
   title
 }: {
-  activeLessonIndex: number;
+  completedLessonIds: number[];
   currentLessonId: number;
   lessons: LessonSummary[];
   onClose: () => void;
   open: boolean;
   title: string;
 }) {
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const focusClose = window.requestAnimationFrame(() => closeRef.current?.focus());
+
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        onClose();
+        return;
+      }
+      if (event.key !== "Tab" || !dialogRef.current) return;
+      const controls = Array.from(dialogRef.current.querySelectorAll<HTMLElement>('button:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])'));
+      if (controls.length === 0) return;
+      const first = controls[0];
+      const last = controls[controls.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    }
+
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      window.cancelAnimationFrame(focusClose);
+      window.removeEventListener("keydown", onKeyDown);
+      document.body.style.overflow = previousOverflow;
+      previousFocus?.focus();
+    };
+  }, [onClose, open]);
+
   if (!open) return null;
   return (
-    <div className="fixed inset-0 z-50 bg-surfaceInk/55 px-4 py-8 backdrop-blur-sm" role="dialog" aria-modal="true">
-      <div className="mx-auto flex max-h-[86vh] max-w-3xl flex-col overflow-hidden rounded-[6px] border border-border bg-surface shadow-soft">
+    <div
+      className="fixed inset-0 z-50 bg-surfaceInk/55 px-4 py-8 backdrop-blur-sm"
+      onMouseDown={(event) => {
+        if (event.target === event.currentTarget) onClose();
+      }}
+    >
+      <div ref={dialogRef} className="mx-auto flex max-h-[86vh] max-w-3xl flex-col overflow-hidden rounded-[6px] border border-border bg-surface shadow-soft" role="dialog" aria-label={`${title} course outline`} aria-modal="true" tabIndex={-1}>
         <div className="flex flex-none items-center justify-between gap-4 border-b border-border px-5 py-4">
           <div>
             <p className="text-caption uppercase text-ink3">Course outline</p>
             <h2 className="mt-1 text-heading text-ink">{title}</h2>
           </div>
-          <button className="flex h-9 w-9 items-center justify-center rounded-[5px] border border-borderStrong text-ink hover:bg-surfaceSubtle" onClick={onClose} type="button" aria-label="Close outline">
+          <button ref={closeRef} className="flex h-11 w-11 min-w-11 flex-none items-center justify-center rounded-[5px] border border-borderStrong text-ink hover:bg-surfaceSubtle" onClick={onClose} type="button" aria-label="Close outline">
             <X className="h-4 w-4" aria-hidden />
           </button>
         </div>
@@ -826,7 +925,7 @@ function CourseOutlineOverlay({
           <div className="divide-y divide-border rounded-[6px] border border-border">
             {lessons.map((item, index) => {
               const active = item.id === currentLessonId;
-              const done = index < activeLessonIndex;
+              const done = completedLessonIds.includes(item.id);
               return (
                 <Link
                   className={cx("grid gap-3 p-4 text-small transition sm:grid-cols-[36px_1fr_auto] sm:items-center", active ? "bg-greenSoft/50" : "hover:bg-surfaceSubtle")}
@@ -871,16 +970,16 @@ function CompleteButton({
 }) {
   if (completed) {
     return (
-      <span className="inline-flex min-h-10 items-center gap-2 rounded-[5px] bg-greenSoft px-4 text-small font-semibold text-primary">
+      <span className="inline-flex min-h-11 items-center gap-2 rounded-[5px] bg-greenSoft px-4 text-small font-semibold text-primary">
         <CheckCircle2 className="h-4 w-4" aria-hidden /> Completed +{lesson.xp_reward} XP
       </span>
     );
   }
   return (
     <button
-      className="inline-flex min-h-10 items-center gap-2 rounded-[5px] bg-primary px-5 text-small font-semibold text-white transition hover:bg-primaryStrong disabled:opacity-60"
+      className="inline-flex min-h-11 items-center gap-2 rounded-[5px] bg-primary px-5 text-small font-semibold text-white transition hover:bg-primaryStrong disabled:opacity-60"
       disabled={disabled || completing}
-      onClick={onComplete}
+      onClick={() => onComplete()}
       type="button"
     >
       {completing ? "Saving…" : isAuthenticated ? "Mark lesson complete" : "Sign in to save"}
@@ -890,17 +989,6 @@ function CompleteButton({
 
 // Presentation art: soft Kenya Green rings + a faint PesaRoute watermark, so
 // slides read as branded decks rather than plain cards. Tokenised, aria-hidden.
-function SlidePattern() {
-  return (
-    <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
-      <div className="absolute -right-24 -top-24 h-[360px] w-[360px] rounded-full border border-accent/18" />
-      <div className="absolute -right-8 top-8 h-[250px] w-[250px] rounded-full border border-accent/12" />
-      <div className="absolute bottom-12 right-14 h-32 w-32 rounded-full border border-accent/20" />
-      <div className="absolute bottom-4 right-28 h-20 w-20 rounded-full border border-accent/25" />
-    </div>
-  );
-}
-
 // ---- Data → player steps ---------------------------------------------------
 
 function buildLesson(lesson: LessonDetail): LessonAssets {
