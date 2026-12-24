@@ -526,7 +526,7 @@ export function ProfessionalsScreen({
                         {request.responses[0].next_steps ? <Text style={styles.meta}>{request.responses[0].next_steps}</Text> : null}
                       </View>
                     ) : (
-                      <Text style={styles.meta}>Response placeholder: awaiting professional reply.</Text>
+                      <Text style={styles.meta}>Professional response will appear here when one is sent.</Text>
                     )}
                     {request.offers?.length ? (
                       <View style={styles.responseBox}>
@@ -537,7 +537,7 @@ export function ProfessionalsScreen({
                             <Text style={styles.meta}>
                               {offer.estimated_duration}. Status: {offer.status}. {offer.available_slots_text}
                             </Text>
-                            <Text style={styles.meta}>Educational/professional review only. No guaranteed returns.</Text>
+                            <Text style={styles.meta}>Educational/professional review only. No promised returns.</Text>
                             {offer.status === "pending" ? (
                               <Pressable
                                 accessibilityRole="button"
@@ -623,9 +623,9 @@ function makeStyles(t: Theme) {
       paddingVertical: 10
     },
     modeButtonActive: { backgroundColor: c.primary, borderColor: c.primary },
-    modeText: { color: c.textSecondary, fontSize: 13, fontWeight: "900" },
+    modeText: { color: c.textSecondary, fontSize: 13, fontWeight: "600" },
     modeTextActive: { color: c.onPrimary },
-    groupTitle: { color: c.textPrimary, fontSize: 14, fontWeight: "900", marginTop: 16 },
+    groupTitle: { color: c.textPrimary, fontSize: 14, fontWeight: "600", marginTop: 16 },
     pillRow: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 8 },
     pill: {
       backgroundColor: c.surface,
@@ -636,7 +636,7 @@ function makeStyles(t: Theme) {
       paddingVertical: 10
     },
     pillActive: { backgroundColor: c.primary, borderColor: c.primary },
-    pillText: { color: c.textSecondary, fontSize: 13, fontWeight: "700", textTransform: "capitalize" },
+    pillText: { color: c.textSecondary, fontSize: 13, fontWeight: "600", textTransform: "capitalize" },
     pillTextActive: { color: c.onPrimary },
     filterRow: { gap: 0, marginTop: 8 },
     list: { gap: 12, marginTop: 14 },
@@ -650,13 +650,13 @@ function makeStyles(t: Theme) {
       ...t.shadow("card")
     },
     cardHeader: { alignItems: "center", flexDirection: "row", gap: 10, justifyContent: "space-between" },
-    cardTitle: { color: c.textPrimary, flex: 1, fontSize: 16, fontWeight: "900" },
+    cardTitle: { color: c.textPrimary, flex: 1, fontSize: 16, fontWeight: "600" },
     badge: {
       backgroundColor: c.emeraldSoft,
       borderRadius: r.pill,
       color: c.emerald,
       fontSize: 11,
-      fontWeight: "900",
+      fontWeight: "600",
       overflow: "hidden",
       paddingHorizontal: 8,
       paddingVertical: 4,
@@ -685,7 +685,7 @@ function makeStyles(t: Theme) {
       marginTop: 12,
       paddingTop: 12
     },
-    switchLabel: { color: c.textPrimary, flex: 1, fontSize: 14, fontWeight: "800", paddingRight: 12 },
+    switchLabel: { color: c.textPrimary, flex: 1, fontSize: 14, fontWeight: "600", paddingRight: 12 },
     primaryButton: {
       alignItems: "center",
       backgroundColor: c.primary,
@@ -695,7 +695,7 @@ function makeStyles(t: Theme) {
       minHeight: 50,
       paddingHorizontal: 14
     },
-    primaryText: { color: c.onPrimary, fontSize: 14, fontWeight: "700", textAlign: "center" },
+    primaryText: { color: c.onPrimary, fontSize: 14, fontWeight: "600", textAlign: "center" },
     secondaryButton: {
       alignItems: "center",
       backgroundColor: c.surfaceAlt,
@@ -704,9 +704,9 @@ function makeStyles(t: Theme) {
       marginTop: 14,
       minHeight: 46
     },
-    secondaryText: { color: c.textPrimary, fontSize: 13, fontWeight: "700" },
+    secondaryText: { color: c.textPrimary, fontSize: 13, fontWeight: "600" },
     error: { color: c.danger, fontSize: 13, lineHeight: 19, marginTop: 10 },
-    status: { color: c.emerald, fontSize: 13, fontWeight: "900", lineHeight: 19, marginTop: 10 },
+    status: { color: c.emerald, fontSize: 13, fontWeight: "600", lineHeight: 19, marginTop: 10 },
     empty: { color: c.textSecondary, fontSize: 14, marginTop: 12 },
     responseBox: { backgroundColor: c.surfaceAlt, borderRadius: r.md, marginTop: 12, padding: 12 },
     offerBox: {
@@ -715,7 +715,7 @@ function makeStyles(t: Theme) {
       marginTop: 10,
       paddingTop: 10
     },
-    responseTitle: { color: c.textPrimary, fontSize: 13, fontWeight: "700" },
+    responseTitle: { color: c.textPrimary, fontSize: 13, fontWeight: "600" },
     disabled: { backgroundColor: c.textTertiary }
   });
 }

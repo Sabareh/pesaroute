@@ -151,9 +151,10 @@ export function AmountRangeButton({ active = false, label, onPress }: { active?:
 }
 
 export function GoalChip({ active = false, label, onPress }: { active?: boolean; label: string; onPress: () => void }) {
-  const { s } = useMp();
+  const { t, s } = useMp();
   return (
-    <Pressable accessibilityRole="button" accessibilityState={{ selected: active }} onPress={onPress} style={(state) => [s.goalChip, active && s.goalChipActive, pressedStyle(state)]}>
+    <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ selected: active }} onPress={onPress} style={(state) => [s.goalChip, active && s.goalChipActive, pressedStyle(state)]}>
+      <Ionicons name="checkmark" size={16} color={t.colors.onPrimary} accessible={false} style={{ opacity: active ? 1 : 0 }} />
       <Text style={[s.goalChipText, active && s.goalChipTextActive]}>{label}</Text>
     </Pressable>
   );
@@ -217,22 +218,45 @@ export function SimulatorCard({ meta, title, value }: { meta?: string; title: st
 
 export function ProductPassportCard({
   body,
+  freshness,
   liquidity,
   name,
   onPress,
-  risk
+  risk,
+  source
 }: {
   body: string;
+  freshness?: string;
   liquidity: string;
   name: string;
   onPress?: () => void;
   risk: string;
+  source?: string;
 }) {
   const { s } = useMp();
+  const freshnessLabel = freshness?.trim();
+  const normalizedFreshness = freshnessLabel?.toLowerCase() ?? "";
   return (
     <Pressable accessibilityRole="button" onPress={onPress} style={(state) => [s.card, pressedStyle(state)]}>
       <Text style={s.cardTitle}>{name}</Text>
       <Text numberOfLines={3} style={s.cardBody}>{body}</Text>
+      {source || freshnessLabel ? (
+        <View style={s.sourceRow}>
+          {freshnessLabel ? (
+            <View
+              style={[
+                s.sourceDot,
+                normalizedFreshness.includes("fresh") && s.sourceDotFresh,
+                normalizedFreshness.includes("acceptable") && s.sourceDotAcceptable,
+                normalizedFreshness.includes("stale") && s.sourceDotStale
+              ]}
+            />
+          ) : null}
+          <Text numberOfLines={1} style={s.sourceText}>
+            {freshnessLabel ? `${freshnessLabel} · ` : ""}{source}
+          </Text>
+        </View>
+      ) : null}
       <View style={s.badgeRow}>
         <RiskBadge level={risk} />
         <LiquidityBadge level={liquidity} />
@@ -286,11 +310,12 @@ export function LoadingState({ label = "Loading..." }: { label?: string }) {
   );
 }
 
-export function ErrorState({ message }: { message: string }) {
+export function ErrorState({ message, onRetry }: { message: string; onRetry?: () => void }) {
   const { s } = useMp();
   return (
-    <View style={s.errorState}>
+    <View accessibilityLiveRegion="polite" style={s.errorState}>
       <Text style={s.errorText}>{message}</Text>
+      {onRetry ? <SecondaryButton onPress={onRetry}>Try again</SecondaryButton> : null}
     </View>
   );
 }
@@ -302,14 +327,14 @@ export const maliPrimeText = StyleSheet.create({
   eyebrow: {
     color: maliPrime.colors.primary,
     fontSize: 12,
-    fontWeight: "900",
+    fontWeight: "600",
     letterSpacing: 0,
     textTransform: "uppercase"
   },
   title: {
     color: maliPrime.colors.textPrimary,
     fontSize: 32,
-    fontWeight: "700",
+    fontWeight: "600",
     lineHeight: 38
   },
   subtitle: {
@@ -320,7 +345,7 @@ export const maliPrimeText = StyleSheet.create({
   sectionTitle: {
     color: maliPrime.colors.textPrimary,
     fontSize: 16,
-    fontWeight: "700"
+    fontWeight: "600"
   }
 });
 
@@ -334,10 +359,10 @@ export function useMaliText() {
 function makeText(t: Theme) {
   const c = t.colors;
   return StyleSheet.create({
-    eyebrow: { color: c.primary, fontSize: 12, fontWeight: "900", letterSpacing: 0, textTransform: "uppercase" },
-    title: { color: c.textPrimary, fontSize: 32, fontWeight: "700", lineHeight: 38 },
+    eyebrow: { color: c.primary, fontSize: 12, fontWeight: "600", letterSpacing: 0, textTransform: "uppercase" },
+    title: { color: c.textPrimary, fontSize: 32, fontWeight: "600", lineHeight: 38 },
     subtitle: { color: c.textSecondary, fontSize: 16, lineHeight: 24 },
-    sectionTitle: { color: c.textPrimary, fontSize: 16, fontWeight: "700" }
+    sectionTitle: { color: c.textPrimary, fontSize: 16, fontWeight: "600" }
   });
 }
 
@@ -356,8 +381,7 @@ function makeStyles(t: Theme) {
       borderColor: c.border,
       borderRadius: r.lg,
       borderWidth: 1,
-      padding: sp.lg,
-      ...shadow
+      padding: sp.lg
     },
     cardAlt: {
       backgroundColor: c.surfaceAlt
@@ -393,7 +417,7 @@ function makeStyles(t: Theme) {
     primaryButton: {
       alignItems: "center",
       backgroundColor: c.primary,
-      borderRadius: r.md,
+      borderRadius: r.pill,
       justifyContent: "center",
       minHeight: 52,
       paddingHorizontal: sp.lg
@@ -401,13 +425,13 @@ function makeStyles(t: Theme) {
     primaryButtonText: {
       color: c.onPrimary,
       fontSize: 15,
-      fontWeight: "700"
+      fontWeight: "600"
     },
     secondaryButton: {
       alignItems: "center",
       backgroundColor: c.surface,
       borderColor: c.borderStrong,
-      borderRadius: r.md,
+      borderRadius: r.pill,
       borderWidth: 1,
       justifyContent: "center",
       minHeight: 50,
@@ -416,7 +440,7 @@ function makeStyles(t: Theme) {
     secondaryButtonText: {
       color: c.textPrimary,
       fontSize: 14,
-      fontWeight: "700"
+      fontWeight: "600"
     },
     disabled: {
       backgroundColor: c.textTertiary
@@ -446,18 +470,25 @@ function makeStyles(t: Theme) {
     amountButtonText: {
       color: c.textPrimary,
       fontSize: 16,
-      fontWeight: "700"
+      fontWeight: "600"
     },
     amountButtonTextActive: {
       color: c.onPrimary
     },
     goalChip: {
+      alignItems: "center",
+      flexDirection: "row",
+      gap: 6,
       backgroundColor: c.surface,
       borderColor: c.border,
       borderRadius: r.pill,
       borderWidth: 1,
+      justifyContent: "center",
+      minHeight: 48,
+      minWidth: 48,
+      maxWidth: "100%",
       paddingHorizontal: 14,
-      paddingVertical: 10
+      paddingVertical: 8
     },
     goalChipActive: {
       backgroundColor: c.primary,
@@ -465,8 +496,9 @@ function makeStyles(t: Theme) {
     },
     goalChipText: {
       color: c.textSecondary,
+      flexShrink: 1,
       fontSize: 13,
-      fontWeight: "700"
+      fontWeight: "600"
     },
     goalChipTextActive: {
       color: c.onPrimary
@@ -492,7 +524,7 @@ function makeStyles(t: Theme) {
     cardTitle: {
       color: c.textPrimary,
       fontSize: 16,
-      fontWeight: "700"
+      fontWeight: "600"
     },
     cardTitleSpaced: {
       marginTop: 12
@@ -500,7 +532,7 @@ function makeStyles(t: Theme) {
     cardValue: {
       color: c.textPrimary,
       fontSize: 18,
-      fontWeight: "700",
+      fontWeight: "600",
       lineHeight: 25,
       marginTop: 8
     },
@@ -513,7 +545,7 @@ function makeStyles(t: Theme) {
     cardAccent: {
       color: c.textPrimary,
       fontSize: 13,
-      fontWeight: "700",
+      fontWeight: "600",
       marginTop: 8
     },
     cardBody: {
@@ -522,6 +554,33 @@ function makeStyles(t: Theme) {
       lineHeight: 21,
       marginTop: 8
     },
+    sourceRow: {
+      alignItems: "center",
+      flexDirection: "row",
+      gap: 7,
+      marginTop: 10
+    },
+    sourceDot: {
+      backgroundColor: c.textTertiary,
+      borderRadius: 4,
+      height: 8,
+      width: 8
+    },
+    sourceDotFresh: {
+      backgroundColor: c.emerald
+    },
+    sourceDotAcceptable: {
+      backgroundColor: c.amber
+    },
+    sourceDotStale: {
+      backgroundColor: c.danger
+    },
+    sourceText: {
+      color: c.textTertiary,
+      flex: 1,
+      fontSize: 12,
+      fontWeight: "600"
+    },
     badgeRow: {
       flexDirection: "row",
       flexWrap: "wrap",
@@ -529,36 +588,27 @@ function makeStyles(t: Theme) {
       marginTop: 12
     },
     badge: {
-      backgroundColor: c.surfaceMuted,
-      borderRadius: r.pill,
       color: c.textSecondary,
       fontSize: 11,
-      fontWeight: "700",
-      overflow: "hidden",
-      paddingHorizontal: 9,
-      paddingVertical: 5,
-      textTransform: "capitalize"
+      fontWeight: "600",
+      lineHeight: 16
     },
     badgeEmerald: {
-      backgroundColor: c.emeraldSoft,
       color: c.emerald
     },
     badgeAmber: {
-      backgroundColor: c.amberSoft,
       color: c.amber
     },
     badgeDanger: {
-      backgroundColor: c.dangerSoft,
       color: c.danger
     },
     badgeMuted: {
-      backgroundColor: c.surfaceMuted,
       color: c.textSecondary
     },
     emptyTitle: {
       color: c.textPrimary,
       fontSize: 16,
-      fontWeight: "700",
+      fontWeight: "600",
       textAlign: "center"
     },
     emptyBody: {

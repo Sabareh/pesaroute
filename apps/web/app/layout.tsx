@@ -1,11 +1,27 @@
 import type { Metadata } from "next";
+import "@fontsource-variable/inter/wght.css";
 import "./globals.css";
 import { AppFrame } from "./components/AppFrame";
 import { AuthProvider } from "./lib/auth";
 
 export const metadata: Metadata = {
-  title: "PesaRoute | Kenya-first investment decisions",
-  description: "Educational comparison, simulation, scam checks, journaling, and private portfolio mirroring for Kenyan investors."
+  metadataBase: new URL("https://pesaroute.co.ke"),
+  title: {
+    template: "%s | PesaRoute",
+    default: "PesaRoute — Understand the route before you invest | Kenya"
+  },
+  description:
+    "PesaRoute helps Kenyans learn, compare, simulate, journal, and prepare evidence-based questions before moving money into MMFs, SACCOs, Treasury bills, stocks, land, chamas, and global investments.",
+  openGraph: {
+    type: "website",
+    siteName: "PesaRoute",
+    locale: "en_KE",
+    images: ["/og/og-default.png"]
+  },
+  twitter: {
+    card: "summary_large_image",
+    images: ["/og/og-default.png"]
+  }
 };
 
 // Sets the theme class before first paint to avoid a flash. Saved choice wins;

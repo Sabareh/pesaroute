@@ -187,6 +187,9 @@ export function CheckoutScreen({
       </PremiumCard>
 
       <View style={styles.card}>
+        <Text style={styles.paymentTrust}>
+          M-Pesa STK prompt to your own phone — we never ask for your PIN. Cancel anytime.
+        </Text>
         <Text style={styles.label}>M-Pesa phone number</Text>
         <TextInput
           autoComplete="tel"
@@ -197,7 +200,6 @@ export function CheckoutScreen({
           style={styles.input}
           value={phoneNumber}
         />
-        <Text style={styles.notice}>We never ask for your M-Pesa PIN inside PesaRoute.</Text>
         <Text style={styles.notice}>Only approve the prompt on your phone if the amount is correct.</Text>
       </View>
 
@@ -274,10 +276,10 @@ function makeStyles(t: Theme) {
       padding: 16,
       ...t.shadow("card")
     },
-    itemTitle: { color: c.textPrimary, fontSize: 17, fontWeight: "900" },
-    amount: { color: c.textPrimary, fontSize: 24, fontWeight: "700", marginTop: 6 },
+    itemTitle: { color: c.textPrimary, fontSize: 17, fontWeight: "600" },
+    amount: { color: c.textPrimary, fontSize: 24, fontWeight: "600", marginTop: 6 },
     copy: { color: c.textSecondary, fontSize: 13, lineHeight: 20, marginTop: 6 },
-    label: { color: c.textPrimary, fontSize: 14, fontWeight: "900" },
+    label: { color: c.textPrimary, fontSize: 14, fontWeight: "600" },
     input: {
       backgroundColor: c.surfaceAlt,
       borderColor: c.border,
@@ -290,6 +292,7 @@ function makeStyles(t: Theme) {
       paddingHorizontal: 12
     },
     notice: { color: c.textSecondary, fontSize: 12, lineHeight: 18, marginTop: 8 },
+    paymentTrust: { color: c.textSecondary, fontSize: 13, lineHeight: 19, marginBottom: 12 },
     statusCard: {
       backgroundColor: c.surface,
       borderColor: c.border,
@@ -298,10 +301,10 @@ function makeStyles(t: Theme) {
       marginTop: 14,
       padding: 14
     },
-    statusTitle: { color: c.textPrimary, fontSize: 14, fontWeight: "700" },
-    waitingTitle: { color: c.amber, fontSize: 14, fontWeight: "900" },
-    successTitle: { color: c.emerald, fontSize: 14, fontWeight: "900" },
-    errorTitle: { color: c.danger, fontSize: 14, fontWeight: "900" },
+    statusTitle: { color: c.textPrimary, fontSize: 14, fontWeight: "600" },
+    waitingTitle: { color: c.amber, fontSize: 14, fontWeight: "600" },
+    successTitle: { color: c.emerald, fontSize: 14, fontWeight: "600" },
+    errorTitle: { color: c.danger, fontSize: 14, fontWeight: "600" },
     error: { color: c.danger, fontSize: 13, lineHeight: 19, marginTop: 12 },
     actions: { gap: 10, marginTop: 16 },
     primaryButton: {
@@ -312,7 +315,7 @@ function makeStyles(t: Theme) {
       minHeight: 48
     },
     disabledButton: { opacity: 0.55 },
-    primaryText: { color: c.onPrimary, fontSize: 13, fontWeight: "900" },
+    primaryText: { color: c.onPrimary, fontSize: 13, fontWeight: "600" },
     secondaryButton: {
       alignItems: "center",
       backgroundColor: c.surfaceAlt,
@@ -320,6 +323,6 @@ function makeStyles(t: Theme) {
       justifyContent: "center",
       minHeight: 46
     },
-    secondaryText: { color: c.textPrimary, fontSize: 13, fontWeight: "700" }
+    secondaryText: { color: c.textPrimary, fontSize: 13, fontWeight: "600" }
   });
 }

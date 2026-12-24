@@ -1,13 +1,13 @@
 export function freshnessLabel(status: string | null | undefined): string {
   switch (status) {
     case "fresh":
-      return "Fresh data";
+      return "Recently checked";
     case "acceptable":
       return "Acceptable age";
     case "stale":
       return "Data may be stale";
     default:
-      return "Freshness unknown";
+      return "Review status unknown";
   }
 }
 

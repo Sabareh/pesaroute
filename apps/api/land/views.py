@@ -291,11 +291,7 @@ class LandCompareView(APIView):
 
 
 class LandCountyMarketListView(generics.ListAPIView):
-    """All 47 counties with indicative land-market averages + subcounties.
-
-    Educational learning data only. The web joins this to the real Kenya county
-    boundaries (geoBoundaries ADM1) by `name`/`code`.
-    """
+    """County geography with sourced asking prices; unsupported valuations stay null."""
 
     permission_classes = [AllowAny]
     serializer_class = LandCountyMarketSerializer

@@ -1,15 +1,6 @@
-// PesaRoute mobile design tokens — "MaliPrime Liquid" (light + dark).
-//
-// These mirror the web canonical tokens in apps/web/app/globals.css so both
-// platforms speak one visual language. Primary is PesaRoute blue; `emerald` is
-// the distinct success/positive green (kept separate so "up/good" reads green
-// while brand actions read blue). Never hardcode colours in screens — read them
-// from useTheme() so light/dark both work.
-//
-// Note on readability: `amber` and `danger` are tuned to stay legible as text.
-// The brief's bright amber (#F59E0B) is unreadable as body text on white, so the
-// light amber is a slightly deeper, AA-friendlier tone; the bright value still
-// lives on soft backgrounds via `amberSoft`.
+// Shared expressive financial-learning palette; see DESIGN.md.
+// Primary actions use indigo. Green remains a semantic completion colour.
+// Read colours through useTheme; primary fills pair with onPrimary in each theme.
 
 export type ColorTokens = {
   // surfaces
@@ -25,7 +16,7 @@ export type ColorTokens = {
   border: string;
   borderStrong: string;
   // brand + semantic
-  primary: string; // CTAs, links, active states (white text)
+  primary: string; // CTAs, links, active states; pair fills with onPrimary
   primaryPressed: string; // pressed / hover CTA
   onPrimary: string; // text/icon on primary fills
   navy: string; // deep chrome (hero bands, drawer)
@@ -44,26 +35,26 @@ export type ColorTokens = {
 };
 
 export const lightColors: ColorTokens = {
-  page: "#F7F8FB",
+  page: "#F6F9FC",
   surface: "#FFFFFF",
-  surfaceAlt: "#F1F4F9",
-  surfaceMuted: "#EEF2F6",
-  textPrimary: "#0B1220",
-  textSecondary: "#5B6472",
-  textTertiary: "#7A8493",
-  border: "#E5EAF0",
-  borderStrong: "#CBD5E1",
-  primary: "#2457FF",
-  primaryPressed: "#1D46CC",
+  surfaceAlt: "#EEF3F7",
+  surfaceMuted: "#E6EDF3",
+  textPrimary: "#0A2540",
+  textSecondary: "#425466",
+  textTertiary: "#697386",
+  border: "#DCE6EE",
+  borderStrong: "#AFC2D4",
+  primary: "#533AFD",
+  primaryPressed: "#4434D4",
   onPrimary: "#FFFFFF",
-  navy: "#0B1B33",
+  navy: "#0A2540",
   onNavy: "#EDF1F8",
-  emerald: "#0FA36B",
-  emeraldSoft: "#E7F7EF",
-  amber: "#B4791C",
+  emerald: "#0C8A57",
+  emeraldSoft: "#E7F4EC",
+  amber: "#A16207",
   amberSoft: "#FEF3C7",
-  danger: "#E5484D",
-  dangerSoft: "#FEE2E2",
+  danger: "#C1121F",
+  dangerSoft: "#FDE8E8",
   purple: "#6D5DFB",
   info: "#0284C7",
   overlay: "rgba(11,18,32,0.45)",
@@ -71,47 +62,47 @@ export const lightColors: ColorTokens = {
 };
 
 export const darkColors: ColorTokens = {
-  page: "#07111F",
-  surface: "#0D1B2E",
-  surfaceAlt: "#12233A",
-  surfaceMuted: "#182B45",
-  textPrimary: "#F8FAFC",
-  textSecondary: "#B6C2D2",
-  textTertiary: "#8795A8",
-  border: "#24364F",
-  borderStrong: "#38506D",
-  primary: "#4F7CFF",
-  primaryPressed: "#3A63DB",
-  onPrimary: "#FFFFFF",
-  navy: "#0B1B33",
-  onNavy: "#EDF1F8",
-  emerald: "#18C77A",
-  emeraldSoft: "#0F2F25",
-  amber: "#FBBF24",
-  amberSoft: "#3A2A0A",
-  danger: "#F87171",
-  dangerSoft: "#3A1114",
-  purple: "#8B7CFF",
-  info: "#38BDF8",
-  overlay: "rgba(0,0,0,0.62)",
+  page: "#051424",
+  surface: "#0A2540",
+  surfaceAlt: "#10304E",
+  surfaceMuted: "#173B5C",
+  textPrimary: "#F4F6F2",
+  textSecondary: "#BECBD8",
+  textTertiary: "#8FA1B3",
+  border: "#244A6A",
+  borderStrong: "#41698A",
+  primary: "#A69BFF",
+  primaryPressed: "#B8AFFF",
+  onPrimary: "#171B36",
+  navy: "#051424",
+  onNavy: "#F1F5F1",
+  emerald: "#3CC58A",
+  emeraldSoft: "#163126",
+  amber: "#E6B84D",
+  amberSoft: "#382F18",
+  danger: "#EE7777",
+  dangerSoft: "#381D1D",
+  purple: "#A097E8",
+  info: "#6AAFC4",
+  overlay: "rgba(8,10,8,0.68)",
   shadow: "#000000"
 };
 
 // Shared, theme-independent scales (match the web Tailwind config where sensible).
-export const radius = { sm: 8, md: 10, lg: 14, xl: 16, xxl: 22, pill: 999 } as const;
+export const radius = { sm: 6, md: 8, lg: 8, xl: 12, xxl: 16, pill: 999 } as const;
 
 export const spacing = { xs: 4, sm: 8, md: 12, lg: 16, xl: 20, xxl: 24, xxxl: 32 } as const;
 
 // Type scale — sizes/weights only (colour is applied separately from tokens).
 export const typography = {
-  display: { fontSize: 32, fontWeight: "700", lineHeight: 38, letterSpacing: -0.5 },
-  title: { fontSize: 24, fontWeight: "700", lineHeight: 30, letterSpacing: -0.3 },
-  heading: { fontSize: 18, fontWeight: "700", lineHeight: 24 },
+  display: { fontSize: 32, fontWeight: "600", lineHeight: 38, letterSpacing: 0 },
+  title: { fontSize: 24, fontWeight: "600", lineHeight: 30, letterSpacing: 0 },
+  heading: { fontSize: 18, fontWeight: "600", lineHeight: 24 },
   subtitle: { fontSize: 16, fontWeight: "400", lineHeight: 24 },
   body: { fontSize: 15, fontWeight: "400", lineHeight: 22 },
   small: { fontSize: 13, fontWeight: "400", lineHeight: 18 },
   caption: { fontSize: 12, fontWeight: "600", lineHeight: 16, letterSpacing: 0.3 },
-  eyebrow: { fontSize: 12, fontWeight: "800", lineHeight: 16, letterSpacing: 0.6, textTransform: "uppercase" }
+  eyebrow: { fontSize: 12, fontWeight: "600", lineHeight: 16, letterSpacing: 0, textTransform: "uppercase" }
 } as const;
 
 // Themed elevation. RN shadows (iOS) + elevation (Android). Dark uses deeper,
@@ -129,8 +120,8 @@ export function makeShadow(shadowColor: string, isDark: boolean, level: "card" |
   return {
     shadowColor,
     shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: isDark ? 0.45 : 0.06,
-    shadowRadius: isDark ? 3 : 2,
-    elevation: 1
+    shadowOpacity: 0,
+    shadowRadius: 0,
+    elevation: 0
   };
 }

@@ -12,7 +12,7 @@ export type ScamCheckResult = {
 };
 
 const redFlags: Record<string, string> = {
-  "guaranteed return": "Legitimate investments do not promise risk-free returns.",
+  "promised fixed return": "Legitimate investments should explain risk instead of promising a fixed outcome.",
   "20% monthly": "Very high fixed monthly returns are a common fraud signal.",
   "recruit people": "Recruitment-driven returns can indicate a pyramid scheme.",
   "limited slots": "Artificial scarcity can pressure rushed decisions.",

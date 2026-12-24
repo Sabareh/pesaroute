@@ -135,6 +135,17 @@ class Command(BaseCommand):
                 errors.append(f"{label}: missing {field}.")
         if len(lesson.get("sections", [])) < 3:
             errors.append(f"{label}: expected at least 3 teaching sections.")
+        errors.extend(self._validate_hero_image(label, lesson.get("hero_image")))
+        errors.extend(self._validate_named_blocks(label, "key_concepts", lesson.get("key_concepts", []), "text"))
+        errors.extend(self._validate_worked_examples(label, lesson.get("worked_examples", [])))
+        errors.extend(self._validate_decision_checks(label, lesson.get("decision_checks", [])))
+        errors.extend(self._validate_action_block(label, "quiz_prompt", lesson.get("quiz_prompt")))
+        errors.extend(self._validate_action_block(label, "simulator_cta", lesson.get("simulator_cta")))
+        errors.extend(self._validate_action_block(label, "journal_prompt", lesson.get("journal_prompt")))
+        errors.extend(
+            self._validate_action_block(label, "professional_review_cta", lesson.get("professional_review_cta"))
+        )
+        errors.extend(self._validate_action_block(label, "premium_extension", lesson.get("premium_extension")))
         lesson_type = lesson.get("lesson_type", LearningLesson.LessonType.ARTICLE)
         if lesson_type not in LearningLesson.LessonType.values:
             errors.append(f"{label}: unknown lesson_type {lesson_type}.")
@@ -163,6 +174,84 @@ class Command(BaseCommand):
         for source_key in source_keys:
             if source_key not in SOURCE_CATALOG:
                 errors.append(f"{label}: unknown source key {source_key}.")
+        return errors
+
+    def _validate_hero_image(self, label: str, image: dict | None) -> list[str]:
+        if not image:
+            return []
+        errors = []
+        if not image.get("src"):
+            errors.append(f"{label}: hero_image.src is required.")
+        if not image.get("alt") or len(image.get("alt", "")) < 12:
+            errors.append(f"{label}: hero_image.alt must describe the image.")
+        return errors
+
+    def _validate_named_blocks(self, label: str, field: str, blocks: list[dict], text_key: str) -> list[str]:
+        errors = []
+        for index, block in enumerate(blocks or [], start=1):
+            block_label = f"{label}:{field}[{index}]"
+            if not block.get("title"):
+                errors.append(f"{block_label}: missing title.")
+            if not block.get(text_key):
+                errors.append(f"{block_label}: missing {text_key}.")
+            banned_phrase = find_banned_learning_phrase(block.get("title", ""), block.get(text_key, ""))
+            if banned_phrase:
+                errors.append(f"{block_label}: banned phrase '{banned_phrase}'.")
+        return errors
+
+    def _validate_worked_examples(self, label: str, examples: list[dict]) -> list[str]:
+        errors = []
+        for index, example in enumerate(examples or [], start=1):
+            example_label = f"{label}:worked_examples[{index}]"
+            if not example.get("title"):
+                errors.append(f"{example_label}: missing title.")
+            if not example.get("text") and not example.get("steps"):
+                errors.append(f"{example_label}: needs text or steps.")
+            banned_phrase = find_banned_learning_phrase(
+                example.get("title", ""),
+                example.get("text", ""),
+                " ".join(example.get("steps", [])),
+                example.get("result", ""),
+            )
+            if banned_phrase:
+                errors.append(f"{example_label}: banned phrase '{banned_phrase}'.")
+        return errors
+
+    def _validate_decision_checks(self, label: str, checks: list[dict]) -> list[str]:
+        errors = []
+        for index, check in enumerate(checks or [], start=1):
+            check_label = f"{label}:decision_checks[{index}]"
+            if not check.get("title"):
+                errors.append(f"{check_label}: missing title.")
+            if len(check.get("items", [])) < 2:
+                errors.append(f"{check_label}: expected at least 2 items.")
+            banned_phrase = find_banned_learning_phrase(check.get("title", ""), " ".join(check.get("items", [])))
+            if banned_phrase:
+                errors.append(f"{check_label}: banned phrase '{banned_phrase}'.")
+        return errors
+
+    def _validate_action_block(self, label: str, field: str, block: dict | None) -> list[str]:
+        if not block:
+            return []
+        errors = []
+        if field == "quiz_prompt":
+            if not block.get("question"):
+                errors.append(f"{label}:{field}: missing question.")
+            if len(block.get("options", [])) < 2:
+                errors.append(f"{label}:{field}: expected at least 2 options.")
+        else:
+            if not block.get("title"):
+                errors.append(f"{label}:{field}: missing title.")
+            if not block.get("text") and not block.get("items"):
+                errors.append(f"{label}:{field}: needs text or items.")
+        banned_phrase = find_banned_learning_phrase(
+            block.get("title", ""),
+            block.get("text", ""),
+            block.get("question", ""),
+            " ".join(block.get("items", [])),
+        )
+        if banned_phrase:
+            errors.append(f"{label}:{field}: banned phrase '{banned_phrase}'.")
         return errors
 
     def _validate_resource(self, track_slug: str, resource: dict) -> list[str]:
@@ -406,10 +495,37 @@ class Command(BaseCommand):
     def _lesson_blocks(self, lesson: dict) -> list[dict]:
         blocks = [
             {"type": "heading", "text": lesson["title"]},
-            {"type": "paragraph", "text": lesson["introduction"]},
         ]
+        if lesson.get("hero_image"):
+            blocks.append({"type": "hero_image", **lesson["hero_image"]})
+        if lesson.get("hook"):
+            blocks.append({"type": "hook", "text": lesson["hook"]})
+        blocks.append({"type": "paragraph", "text": lesson["introduction"]})
+        for concept in lesson.get("key_concepts", []):
+            blocks.append({"type": "key_concept", "title": concept["title"], "text": concept["text"]})
         for section in lesson.get("sections", []):
-            blocks.append({"type": "paragraph", "text": section})
+            if isinstance(section, dict):
+                blocks.append(
+                    {
+                        "type": section.get("type", "key_concept"),
+                        "title": section.get("title", ""),
+                        "text": section.get("text", ""),
+                    }
+                )
+            else:
+                blocks.append({"type": "paragraph", "text": section})
+        for example in lesson.get("worked_examples", []):
+            block = {
+                "type": "worked_example",
+                "title": example["title"],
+                "text": example.get("text", ""),
+                "amount": example.get("amount", ""),
+                "currency": example.get("currency", "KES"),
+                "steps": example.get("steps", []),
+                "result": example.get("result", ""),
+                "assumptions": example.get("assumptions", []),
+            }
+            blocks.append({key: value for key, value in block.items() if value not in ("", [], None)})
         blocks.extend(
             [
                 {
@@ -418,7 +534,21 @@ class Command(BaseCommand):
                     "text": lesson["scenario"]["text"],
                 },
                 {"type": "caution", "title": "Mistake to avoid", "text": lesson["mistake"]},
-                {"type": "checklist", "title": "Action step", "items": [lesson["action"]]},
+            ]
+        )
+        decision_checks = lesson.get("decision_checks", [])
+        if decision_checks:
+            for check in decision_checks:
+                blocks.append({"type": "decision_check", "title": check["title"], "items": check["items"]})
+        else:
+            blocks.append({"type": "checklist", "title": "Action step", "items": [lesson["action"]]})
+        for field in ("quiz_prompt", "simulator_cta", "journal_prompt", "professional_review_cta"):
+            if lesson.get(field):
+                blocks.append({"type": field, **lesson[field]})
+        if lesson.get("premium_extension"):
+            blocks.append({"type": "premium_extension", **lesson["premium_extension"]})
+        blocks.extend(
+            [
                 {"type": "key_takeaway", "text": lesson["takeaway"]},
                 {
                     "type": "source_note",

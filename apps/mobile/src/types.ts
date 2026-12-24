@@ -426,6 +426,11 @@ export type LandListingRow = {
   advertiser: string;
   listing_url: string;
   is_sponsored: boolean;
+  plot_size_acres: string;
+  price_basis: string;
+  observed_at: string;
+  last_checked_at: string;
+  evidence_status: "current" | "stale" | "needs_review" | "unavailable";
 };
 
 export type LandCountyMarketRow = {
@@ -433,9 +438,11 @@ export type LandCountyMarketRow = {
   name: string;
   region: string;
   tier: string;
-  avg_price_per_acre: string;
-  appreciation_pct: string;
-  rental_yield_pct: string;
+  avg_price_per_acre: string | null;
+  appreciation_pct: string | null;
+  rental_yield_pct: string | null;
+  data_basis: "asking_prices" | "unavailable";
+  asking_price_summary: { price_points: number; providers: number; current_price_points: number; latest_observed_at: string | null; basis: string };
   subcounties: Array<{ name: string; avg_price_per_acre: string; appreciation_pct: string }>;
   listings: LandListingRow[];
 };

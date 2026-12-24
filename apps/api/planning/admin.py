@@ -147,7 +147,7 @@ class StagedProductUpdateAdmin(admin.ModelAdmin):
         ):
             if publish_staged_product_update(update):
                 count += 1
-        self.message_user(request, f"Published {count} staged update(s) as ProductRateSnapshot records.")
+        self.message_user(request, f"Published {count} staged update(s) as rate snapshots or reviewed loan terms.")
 
 
 admin.site.register(InvestmentGoal)

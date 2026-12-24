@@ -9,7 +9,7 @@ const SEEN_KEY = "pesaroute_sim_intro_seen";
 const STEPS = [
   "Practise before using real money - every figure here is an educational estimate.",
   "Choose real Kenyan products or generic categories to explore.",
-  "Rates always show their source and freshness; missing rates use a custom educational rate.",
+  "Rates show their reference and review status; missing rates use a custom educational rate.",
   "Save your reasoning to your private journal.",
   "Ask a verified professional when you need to."
 ];
@@ -54,7 +54,7 @@ export function SimulateIntro() {
 
       <Modal open={open} onClose={close}>
         <p className="text-xs font-semibold uppercase text-textTertiary">PesaRoute simulator</p>
-        <h2 className="mt-2 text-2xl font-semibold tracking-[-0.02em] text-textPrimary">Practise before using real money</h2>
+        <h2 className="mt-2 text-2xl font-semibold text-textPrimary">Practise before using real money</h2>
         <ol className="mt-4 space-y-2 text-sm text-textSecondary">
           {STEPS.map((step, index) => (
             <li key={index} className="flex gap-3">

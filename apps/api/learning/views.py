@@ -121,7 +121,7 @@ class LearningCourseDetailView(PublicLearningCacheMixin, generics.RetrieveAPIVie
     def get_queryset(self):
         return (
             LearningCourse.objects.select_related("track")
-            .prefetch_related("lessons__content_sources")
+            .prefetch_related("lessons__content_sources", "practice_sets__questions")
             .filter(
                 status=LearningCourse.Status.PUBLISHED,
                 track__status=LearningTrack.Status.PUBLISHED,
@@ -625,6 +625,9 @@ class PracticeSetListView(PublicLearningCacheMixin, generics.ListAPIView):
             queryset = queryset.filter(kind=kind)
         if track:
             queryset = queryset.filter(track__slug=track)
+        course = self.request.query_params.get("course")
+        if course:
+            queryset = queryset.filter(course__slug=course)
         return queryset.order_by("order", "title")
 
 

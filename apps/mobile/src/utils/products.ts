@@ -235,7 +235,7 @@ export const PRODUCT_SPECIFIC_RATE_MODES = [
 export type ProductSpecificRateModeKey = (typeof PRODUCT_SPECIFIC_RATE_MODES)[number]["key"];
 
 // Plain-language description of where the rate came from. Never implies the rate
-// is verified or guaranteed.
+// is verified or certain.
 export function rateSourceNote(result: {
   rate_mode: string;
   rate_used: string | null;

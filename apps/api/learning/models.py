@@ -565,6 +565,9 @@ class PracticeSet(TimestampedModel):
     track = models.ForeignKey(
         LearningTrack, null=True, blank=True, on_delete=models.SET_NULL, related_name="practice_sets"
     )
+    course = models.ForeignKey(
+        LearningCourse, null=True, blank=True, on_delete=models.SET_NULL, related_name="practice_sets"
+    )
     is_premium = models.BooleanField(default=False)
     status = models.CharField(max_length=32, choices=Status.choices, default=Status.PUBLISHED)
     order = models.PositiveIntegerField(default=0)
@@ -576,6 +579,7 @@ class PracticeSet(TimestampedModel):
             models.Index(fields=["status", "order"]),
             models.Index(fields=["kind", "status"]),
             models.Index(fields=["track", "status"]),
+            models.Index(fields=["course", "status"]),
             models.Index(fields=["is_premium"]),
         ]
 

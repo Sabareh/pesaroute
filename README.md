@@ -33,6 +33,10 @@ cd apps/api
 pytest
 ```
 
+For the source-linked loan catalog, seed commands, scheduled refresh and manual review/import workflow, see [Loans data pipeline](docs/loans-data-pipeline.md).
+
+For daily land asking prices, sources and price review, see [Land asking-price pipeline](docs/land-data-pipeline.md).
+
 ## Docker Services
 
 Set a local secret before using Compose:
@@ -49,7 +53,9 @@ docker compose exec api python manage.py migrate
 docker compose exec api python manage.py seed_pesaroute
 ```
 
-Postgres runs on `localhost:5432`, Redis on `localhost:6379`, and the API on `localhost:8000`.
+Postgres runs on `localhost:5432`, Redis on `localhost:6379`, the API on `localhost:8000`, and the web app on `localhost:3000`.
+
+The Compose web container uses `INTERNAL_API_BASE_URL=http://api:8000` for server-rendered Next.js requests and `NEXT_PUBLIC_API_BASE_URL=http://localhost:8000` for browser requests. Override those values only when the API is exposed at a different host.
 
 ## Web Setup
 

@@ -313,7 +313,7 @@ function makeStyles(t: Theme) {
   const c = t.colors;
   const r = t.radius;
   return StyleSheet.create({
-    devTitle: { color: c.amber, fontSize: 14, fontWeight: "900" },
+    devTitle: { color: c.amber, fontSize: 14, fontWeight: "600" },
     devCopy: { color: c.amber, fontSize: 13, lineHeight: 19, marginTop: 5 },
     statusCard: {
       backgroundColor: c.emeraldSoft,
@@ -323,7 +323,7 @@ function makeStyles(t: Theme) {
       marginTop: 14,
       padding: 14
     },
-    sectionTitle: { color: c.textPrimary, fontSize: 18, fontWeight: "900", marginTop: 22 },
+    sectionTitle: { color: c.textPrimary, fontSize: 18, fontWeight: "600", marginTop: 22 },
     list: { gap: 12, marginTop: 12 },
     card: {
       backgroundColor: c.surface,
@@ -334,13 +334,13 @@ function makeStyles(t: Theme) {
       ...t.shadow("card")
     },
     cardHeader: { alignItems: "center", flexDirection: "row", gap: 10, justifyContent: "space-between" },
-    cardTitle: { color: c.textPrimary, flex: 1, fontSize: 16, fontWeight: "900" },
+    cardTitle: { color: c.textPrimary, flex: 1, fontSize: 16, fontWeight: "600" },
     badge: {
       backgroundColor: c.surfaceAlt,
       borderRadius: r.pill,
       color: c.textPrimary,
       fontSize: 11,
-      fontWeight: "900",
+      fontWeight: "600",
       overflow: "hidden",
       paddingHorizontal: 8,
       paddingVertical: 4
@@ -357,7 +357,7 @@ function makeStyles(t: Theme) {
       marginTop: 14,
       minHeight: 46
     },
-    primaryText: { color: c.onPrimary, fontSize: 13, fontWeight: "700" },
+    primaryText: { color: c.onPrimary, fontSize: 13, fontWeight: "600" },
     secondaryButton: {
       alignItems: "center",
       backgroundColor: c.surfaceAlt,
@@ -366,8 +366,8 @@ function makeStyles(t: Theme) {
       marginTop: 14,
       minHeight: 44
     },
-    secondaryText: { color: c.textPrimary, fontSize: 13, fontWeight: "700" },
-    status: { color: c.emerald, fontSize: 13, fontWeight: "700", lineHeight: 19, marginTop: 12 },
+    secondaryText: { color: c.textPrimary, fontSize: 13, fontWeight: "600" },
+    status: { color: c.emerald, fontSize: 13, fontWeight: "600", lineHeight: 19, marginTop: 12 },
     error: { color: c.danger, fontSize: 13, lineHeight: 19, marginTop: 12 }
   });
 }

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Animated, Dimensions, PanResponder, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { Animated, Linking, PanResponder, Pressable, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import Svg, { Path as SvgPath, Text as SvgText } from "react-native-svg";
 
@@ -29,9 +29,6 @@ import type {
   LandRiskScoreResult
 } from "../types";
 
-const SCREEN = Dimensions.get("window");
-const MAP_W = SCREEN.width;
-const MAP_H = Math.max(470, Math.round(SCREEN.height - 250));
 // The Land screen opts out of App.tsx's horizontal padding. The map only needs
 // to break out of this screen's own padding on the x-axis, while the top edge
 // still accounts for the app-level top padding.
@@ -39,7 +36,6 @@ const OUTER_TOP_PAD = 18;
 const BREAKOUT_X = maliPrime.spacing.lg;
 const BREAKOUT_TOP = OUTER_TOP_PAD + maliPrime.spacing.lg;
 const PEEK_H = 250;
-const EXPANDED_H = Math.max(360, MAP_H - 96);
 
 // Real Kenya county boundaries (geoBoundaries ADM1, slimmed) projected once with a
 // plain cos-lat equirectangular fit so the mobile map matches the web choropleth.
@@ -90,159 +86,9 @@ const MAP_PROJ = buildCountyPaths();
 
 type LandView = "map" | "checklist" | "compare" | "guide" | "create" | "detail" | "list";
 
-type CountyMarket = {
-  id: string;
-  name: string;
-  region: string;
-  hotspot: boolean;
-  avgAcre: string;
-  appreciation: string;
-  yieldPct: string;
-  // marker position as a percent of the map area
-  mx: number;
-  my: number;
-  r: number;
-  tone: string;
-  totalReturn: { land: number; mmf: number; tbill: number };
-  sponsored: { name: string; meta: string; price: string };
-};
-
-// When the real backend data loads, the selected county's sponsored card may be absent.
-type DisplayCounty = Omit<CountyMarket, "sponsored"> & { sponsored?: CountyMarket["sponsored"] };
-
-function fmtMillions(v: string): string {
-  const m = Number(v);
-  return m >= 1 ? `KES ${m % 1 === 0 ? m : m.toFixed(1)}M` : `KES ${Math.round(m * 1000)}k`;
-}
-function fmtKesFull(v: string): string {
-  const full = Number(v);
-  if (full >= 1_000_000) return `KES ${(full / 1_000_000).toFixed(full % 1_000_000 === 0 ? 0 : 1)}M`;
-  if (full >= 1000) return `KES ${Math.round(full / 1000)}k`;
-  return `KES ${Math.round(full)}`;
-}
-// Overlay real API metrics + sponsored listing onto a positioned county; falls
-// back to the static placeholder when the backend is unreachable.
-function mergeCounty(base: CountyMarket, api?: LandCountyMarketRow): DisplayCounty {
-  if (!api) return base;
-  const apprec = Number(api.appreciation_pct);
-  const yld = Number(api.rental_yield_pct);
-  const listing = api.listings[0];
-  return {
-    ...base,
-    region: api.region || base.region,
-    hotspot: api.tier === "Hotspot",
-    avgAcre: fmtMillions(api.avg_price_per_acre),
-    appreciation: `+${apprec}%`,
-    yieldPct: `${yld}%`,
-    totalReturn: { land: Math.round((apprec + yld) * 10) / 10, mmf: 11.8, tbill: 16 },
-    sponsored: listing ? { name: listing.name, meta: `${listing.kind} · ${listing.place}`, price: fmtKesFull(listing.price_kes) } : undefined
-  };
-}
-
-function placeholderCounty(name: string): CountyMarket {
-  return {
-    id: name,
-    name,
-    region: "Kenya",
-    hotspot: false,
-    avgAcre: "-",
-    appreciation: "-",
-    yieldPct: "-",
-    mx: 0,
-    my: 0,
-    r: 0,
-    tone: "#9FCBB0",
-    totalReturn: { land: 0, mmf: 11.8, tbill: 16 },
-    sponsored: { name: "", meta: "", price: "" }
-  };
-}
-
-// Placeholder county market data. Structured so it can be swapped for a backend
-// feed (e.g. apiClient.landCountyMarket()) without touching the UI.
-const COUNTIES: CountyMarket[] = [
-  {
-    id: "kiambu",
-    name: "Kiambu",
-    region: "Central",
-    hotspot: true,
-    avgAcre: "KES 18M",
-    appreciation: "+12%",
-    yieldPct: "6%",
-    mx: 55,
-    my: 60,
-    r: 25,
-    tone: "#2E8659",
-    totalReturn: { land: 18, mmf: 11.8, tbill: 16 },
-    sponsored: { name: "Tilisi Gardens", meta: "Serviced plots · Limuru", price: "KES 4.9M" }
-  },
-  {
-    id: "kajiado",
-    name: "Kajiado",
-    region: "Rift Valley",
-    hotspot: true,
-    avgAcre: "KES 9M",
-    appreciation: "+15%",
-    yieldPct: "4%",
-    mx: 60,
-    my: 82,
-    r: 20,
-    tone: "#1A6B45",
-    totalReturn: { land: 20, mmf: 11.8, tbill: 16 },
-    sponsored: { name: "Kitengela Acacia", meta: "50x100 plots · Kitengela", price: "KES 1.4M" }
-  },
-  {
-    id: "nakuru",
-    name: "Nakuru",
-    region: "Rift Valley",
-    hotspot: false,
-    avgAcre: "KES 6.5M",
-    appreciation: "+9%",
-    yieldPct: "5%",
-    mx: 38,
-    my: 70,
-    r: 20,
-    tone: "#5FAE81",
-    totalReturn: { land: 14, mmf: 11.8, tbill: 16 },
-    sponsored: { name: "Greenpark Estate", meta: "Quarter-acre · Nakuru East", price: "KES 2.1M" }
-  },
-  {
-    id: "machakos",
-    name: "Machakos",
-    region: "Eastern",
-    hotspot: false,
-    avgAcre: "KES 4.8M",
-    appreciation: "+8%",
-    yieldPct: "5%",
-    mx: 74,
-    my: 73,
-    r: 20,
-    tone: "#9FCBB0",
-    totalReturn: { land: 12, mmf: 11.8, tbill: 16 },
-    sponsored: { name: "Malaa Ridge", meta: "Eighth-acre · Malaa", price: "KES 0.9M" }
-  },
-  {
-    id: "nyeri",
-    name: "Nyeri",
-    region: "Central",
-    hotspot: false,
-    avgAcre: "KES 5.2M",
-    appreciation: "+7%",
-    yieldPct: "6%",
-    mx: 50,
-    my: 48,
-    r: 18,
-    tone: "#5FAE81",
-    totalReturn: { land: 11, mmf: 11.8, tbill: 16 },
-    sponsored: { name: "Mt. Kenya View", meta: "Quarter-acre · Nyeri", price: "KES 1.8M" }
-  }
-];
-
-const METRICS = [
-  { key: "price", label: "Avg price" },
-  { key: "appreciation", label: "Appreciation" },
-  { key: "yield", label: "Yield" }
-] as const;
-type MetricKey = (typeof METRICS)[number]["key"];
+const fmtKesFull = (value: string) => new Intl.NumberFormat("en-KE", { style: "currency", currency: "KES", maximumFractionDigits: 2 }).format(Number(value));
+const observedDate = (value: string) => new Date(value).toLocaleDateString("en-KE", { timeZone: "Africa/Nairobi" });
+const priceStatus = { current: "Source checked", stale: "Source check overdue", needs_review: "New evidence under review; previous price shown", unavailable: "Latest check failed; last observed price shown" };
 
 const BEFORE_YOU_PAY_STEPS = [
   {
@@ -269,12 +115,6 @@ function label(value: string): string {
   return value.replace(/_/g, " ");
 }
 
-function metricValue(county: CountyMarket, metric: MetricKey): string {
-  if (metric === "appreciation") return county.appreciation;
-  if (metric === "yield") return county.yieldPct;
-  return county.avgAcre;
-}
-
 type Props = {
   apiClient: PesaRouteApiClient;
   auth: AuthCredentials | null;
@@ -285,6 +125,11 @@ export function LandDecisionSafetyScreen({ apiClient, auth, onRequestAuth }: Pro
   const t = useTheme();
   const c = t.colors;
   const s = useMemo(() => makeStyles(t), [t]);
+  const { height: windowHeight, width: windowWidth } = useWindowDimensions();
+  const [containerWidth, setContainerWidth] = useState(0);
+  const mapWidth = Math.max(320, containerWidth || windowWidth);
+  const mapHeight = Math.max(470, Math.round(windowHeight - 250));
+  const expandedHeight = Math.max(360, mapHeight - 96);
   const mt = useMaliText();
 
   // Named colour locals sourced from the theme (kept so the SVG/JSX inline colour
@@ -317,22 +162,20 @@ export function LandDecisionSafetyScreen({ apiClient, auth, onRequestAuth }: Pro
 
   // Map state
   const [selectedName, setSelectedName] = useState<string>("Kiambu");
-  const [metric, setMetric] = useState<MetricKey>("price");
   const [expanded, setExpanded] = useState(false);
   const [marketByName, setMarketByName] = useState<Map<string, LandCountyMarketRow>>(new Map());
+  const [marketState, setMarketState] = useState<"loading" | "ready" | "failed">("loading");
   const sheetH = useRef(new Animated.Value(PEEK_H)).current;
   const apiRow = marketByName.get(selectedName);
-  const fallbackCounty = COUNTIES.find((c) => c.name === selectedName) ?? placeholderCounty(selectedName);
-  const county = apiRow ? mergeCounty(fallbackCounty, apiRow) : fallbackCounty;
-  const metricNum = (api: LandCountyMarketRow) =>
-    metric === "appreciation" ? Number(api.appreciation_pct) : metric === "yield" ? Number(api.rental_yield_pct) : Number(api.avg_price_per_acre);
+  const pricePoints = apiRow?.listings.filter((listing) => Boolean(listing.observed_at && listing.price_basis)) ?? [];
+  const metricNum = (api: LandCountyMarketRow) => api.asking_price_summary?.price_points ?? 0;
   const metricVals = [...marketByName.values()].map(metricNum);
   const metricLo = metricVals.length ? Math.min(...metricVals) : 0;
   const metricHi = metricVals.length ? Math.max(...metricVals) : 1;
   const colorForCounty = (name: string) => {
     const api = marketByName.get(name);
     if (!api) return c.surfaceMuted;
-    const frac = metricHi === metricLo ? 1 : (metricNum(api) - metricLo) / (metricHi - metricLo);
+    const frac = metricHi === metricLo ? (metricHi > 0 ? 1 : 0) : (metricNum(api) - metricLo) / (metricHi - metricLo);
     return SCALE[Math.min(SCALE.length - 1, Math.floor(frac * SCALE.length))];
   };
   const selPath = MAP_PROJ.paths.find((p) => p.name === selectedName);
@@ -425,19 +268,27 @@ export function LandDecisionSafetyScreen({ apiClient, auth, onRequestAuth }: Pro
 
   useEffect(() => {
     Animated.timing(sheetH, {
-      toValue: expanded ? EXPANDED_H : PEEK_H,
+      toValue: expanded ? expandedHeight : PEEK_H,
       duration: 240,
       useNativeDriver: false
     }).start();
-  }, [expanded, sheetH]);
+  }, [expanded, expandedHeight, sheetH]);
 
-  // Pull the real indicative county market data (public endpoint).
-  useEffect(() => {
-    void apiClient
-      .landCountyMarket()
-      .then((rows) => setMarketByName(new Map(rows.map((r) => [r.name, r]))))
-      .catch(() => {});
+  // Sourced asking prices by county (public endpoint).
+  const loadMarket = useCallback(async () => {
+    setMarketState("loading");
+    try {
+      const rows = await apiClient.landCountyMarket();
+      setMarketByName(new Map(rows.map((r) => [r.name, r])));
+      setMarketState("ready");
+    } catch {
+      setMarketState("failed");
+    }
   }, [apiClient]);
+
+  useEffect(() => {
+    void loadMarket();
+  }, [loadMarket]);
 
   const loadList = useCallback(async () => {
     if (!auth) return;
@@ -645,8 +496,8 @@ export function LandDecisionSafetyScreen({ apiClient, auth, onRequestAuth }: Pro
 
   function renderMap() {
     return (
-      <View style={s.mapBreakout}>
-        <View style={[s.mapArea, { height: MAP_H }]}>
+      <View style={[s.mapBreakout, { width: mapWidth }]}>
+        <View style={[s.mapArea, { height: mapHeight }]}>
           {/* real Kenya county boundaries — drag to pan, pinch / +- to zoom */}
           <Animated.View
             style={[s.mapSvg, { transform: [{ translateX: mapPan.x }, { translateY: mapPan.y }, { scale: mapScale }] }]}
@@ -675,17 +526,19 @@ export function LandDecisionSafetyScreen({ apiClient, auth, onRequestAuth }: Pro
           </Animated.View>
 
           {/* zoom + recenter controls */}
-          <View style={s.zoomControls} pointerEvents="box-none">
-            <Pressable accessibilityRole="button" accessibilityLabel="Zoom in" onPress={() => zoomMap(1.5)} style={({ pressed }) => [s.zoomBtn, pressed && s.pressed]}>
-              <Ionicons name="add" size={22} color={INK} />
-            </Pressable>
-            <Pressable accessibilityRole="button" accessibilityLabel="Zoom out" onPress={() => zoomMap(1 / 1.5)} style={({ pressed }) => [s.zoomBtn, pressed && s.pressed]}>
-              <Ionicons name="remove" size={22} color={INK} />
-            </Pressable>
-            <Pressable accessibilityRole="button" accessibilityLabel="Recenter map" onPress={recenterMap} style={({ pressed }) => [s.zoomBtn, pressed && s.pressed]}>
-              <Ionicons name="scan-outline" size={18} color={INK} />
-            </Pressable>
-          </View>
+          {expanded ? null : (
+            <View style={s.zoomControls} pointerEvents="box-none">
+              <Pressable accessibilityRole="button" accessibilityLabel="Zoom in" onPress={() => zoomMap(1.5)} style={({ pressed }) => [s.zoomBtn, pressed && s.pressed]}>
+                <Ionicons name="add" size={22} color={INK} />
+              </Pressable>
+              <Pressable accessibilityRole="button" accessibilityLabel="Zoom out" onPress={() => zoomMap(1 / 1.5)} style={({ pressed }) => [s.zoomBtn, pressed && s.pressed]}>
+                <Ionicons name="remove" size={22} color={INK} />
+              </Pressable>
+              <Pressable accessibilityRole="button" accessibilityLabel="Recenter map" onPress={recenterMap} style={({ pressed }) => [s.zoomBtn, pressed && s.pressed]}>
+                <Ionicons name="scan-outline" size={18} color={INK} />
+              </Pressable>
+            </View>
+          )}
 
           {/* floating search bar */}
           <View style={s.mapTopBar} pointerEvents="box-none">
@@ -695,22 +548,8 @@ export function LandDecisionSafetyScreen({ apiClient, auth, onRequestAuth }: Pro
             </View>
           </View>
 
-          {/* metric chips */}
           <View style={s.metricRow} pointerEvents="box-none">
-            {METRICS.map((m) => {
-              const active = m.key === metric;
-              return (
-                <Pressable
-                  key={m.key}
-                  accessibilityRole="button"
-                  accessibilityState={{ selected: active }}
-                  onPress={() => setMetric(m.key)}
-                  style={[s.metricChip, active && s.metricChipActive]}
-                >
-                  <Text style={[s.metricChipText, active && s.metricChipTextActive]}>{m.label}</Text>
-                </Pressable>
-              );
-            })}
+            <View style={s.metricChip}><Text style={s.metricChipText}>Asking-price coverage, not land value</Text></View>
           </View>
 
           {/* bottom sheet */}
@@ -727,24 +566,36 @@ export function LandDecisionSafetyScreen({ apiClient, auth, onRequestAuth }: Pro
 
             <View style={s.sheetHeader}>
               <View style={{ flex: 1 }}>
-                <Text style={s.sheetEyebrow}>{county.region}</Text>
-                <Text style={s.sheetTitle}>{county.name} County</Text>
+                <Text style={s.sheetEyebrow}>{apiRow?.region ?? "Kenya"}</Text>
+                <Text style={s.sheetTitle}>{selectedName} County</Text>
               </View>
-              {county.hotspot ? (
-                <View style={s.hotspotBadge}>
-                  <Text style={s.hotspotText}>Hotspot</Text>
-                </View>
-              ) : null}
             </View>
 
             {expanded ? (
               <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={s.sheetScroll}>
-                <Text style={s.sheetSection}>Total return vs alternatives</Text>
-                <View style={{ gap: 10, marginTop: 11 }}>
-                  <ReturnBar name={`${county.name} land`} value={`~${county.totalReturn.land}%`} pct={Math.min(100, county.totalReturn.land * 3.6)} tone={ACCENT} strong />
-                  <ReturnBar name="MMF" value={`${county.totalReturn.mmf}%`} pct={Math.min(100, county.totalReturn.mmf * 3.6)} tone={SCALE[3]} />
-                  <ReturnBar name="T-bill" value={`${county.totalReturn.tbill}%`} pct={Math.min(100, county.totalReturn.tbill * 3.6)} tone={SCALE[3]} />
-                </View>
+                <Text style={s.sheetSection}>Published asking prices</Text>
+                <Text style={[mt.subtitle, { marginTop: 10 }]}>Public developer pages are checked daily. These are not completed sales or a representative county sample. County averages, growth and rental yields are unavailable.</Text>
+                {marketState === "loading" ? <Text style={[mt.subtitle, { marginTop: 12 }]}>Loading asking prices...</Text> : null}
+                {marketState === "failed" ? (
+                  <View style={{ marginTop: 12, gap: 10 }}>
+                    <Text style={mt.subtitle}>Asking prices could not be loaded. Check your connection and try again.</Text>
+                    <SecondaryButton onPress={() => void loadMarket()}>Retry</SecondaryButton>
+                  </View>
+                ) : null}
+                {marketState === "ready" && pricePoints.length === 0 ? <Text style={[mt.subtitle, { marginTop: 12 }]}>No sourced asking prices in {selectedName} yet. No example prices are substituted.</Text> : null}
+                {pricePoints.map((listing) => (
+                  <View key={listing.id} style={{ paddingVertical: 16, borderBottomWidth: 1, borderBottomColor: c.border, gap: 7 }}>
+                    <Text style={s.sponsorName}>{listing.name}</Text>
+                    <Text style={s.sponsorPrice}>{fmtKesFull(listing.price_kes)}</Text>
+                    <Text style={mt.subtitle}>{Number(listing.plot_size_acres)} acre | {listing.price_basis}</Text>
+                    <Text style={mt.subtitle}>{listing.advertiser} | {listing.place}</Text>
+                    <Text style={mt.subtitle}>Observed {observedDate(listing.observed_at)}. Last check {observedDate(listing.last_checked_at)} (EAT).</Text>
+                    <Text style={mt.subtitle}>{priceStatus[listing.evidence_status] ?? "Source status unavailable"}</Text>
+                    {/^https:\/\//i.test(listing.listing_url) ? <SecondaryButton onPress={() => { void Linking.openURL(listing.listing_url).catch(() => setError("The source page could not open. Please retry.")); }}>View source</SecondaryButton> : null}
+                    <SecondaryButton onPress={() => { setCompareForm((current) => ({ ...current, land_price: listing.price_kes })); setView("compare"); }}>Model this price</SecondaryButton>
+                  </View>
+                ))}
+                <Text style={[mt.subtitle, { marginTop: 12 }]}>Not paid placements or recommendations. Confirm availability, fees, title and ownership independently. Future returns in the comparison tool remain assumptions.</Text>
 
                 <View style={s.sheetCtaRow}>
                   <Pressable
@@ -763,33 +614,13 @@ export function LandDecisionSafetyScreen({ apiClient, auth, onRequestAuth }: Pro
                   </Pressable>
                 </View>
 
-                {county.sponsored?.name ? (
-                  <>
-                    <Text style={[s.sheetSection, { marginTop: 18 }]}>Sponsored in {county.name}</Text>
-                    <View style={s.sponsorCard}>
-                      <View style={s.sponsorThumb}>
-                        <Ionicons name="home-outline" size={30} color={c.onNavy} />
-                        <View style={s.sponsorTag}>
-                          <Text style={s.sponsorTagText}>Sponsored</Text>
-                        </View>
-                      </View>
-                      <View style={s.sponsorBody}>
-                        <View style={{ flex: 1 }}>
-                          <Text style={s.sponsorName}>{county.sponsored.name}</Text>
-                          <Text style={s.sponsorMeta}>{county.sponsored.meta}</Text>
-                        </View>
-                        <Text style={s.sponsorPrice}>{county.sponsored.price}</Text>
-                      </View>
-                    </View>
-                  </>
-                ) : null}
               </ScrollView>
             ) : (
               <View>
                 <View style={s.statRow}>
-                  <Stat label="Avg/acre" value={county.avgAcre} />
-                  <Stat label="Apprec." value={county.appreciation} tone={ACCENT} />
-                  <Stat label="Yield" value={county.yieldPct} />
+                  <Stat label="Price points" value={marketState === "ready" ? String(pricePoints.length) : "-"} />
+                  <Stat label="Developers" value={marketState === "ready" ? String(apiRow?.asking_price_summary?.providers ?? 0) : "-"} />
+                  <Stat label="Checked" value={marketState === "ready" ? String(apiRow?.asking_price_summary?.current_price_points ?? 0) : "-"} />
                 </View>
                 <Pressable
                   accessibilityRole="button"
@@ -970,7 +801,7 @@ export function LandDecisionSafetyScreen({ apiClient, auth, onRequestAuth }: Pro
 
         <View style={s.warnRow}>
           <Ionicons name="warning-outline" size={16} color={AMBER} />
-          <Text style={s.warnText}>Appreciation not guaranteed. Land is illiquid with legal &amp; transfer costs.</Text>
+          <Text style={s.warnText}>Appreciation is not certain. Land is illiquid with legal &amp; transfer costs.</Text>
         </View>
 
         <PrimaryButton disabled={loading} onPress={runComparison}>
@@ -1253,7 +1084,12 @@ export function LandDecisionSafetyScreen({ apiClient, auth, onRequestAuth }: Pro
   }
 
   return (
-    <ScrollView contentContainerStyle={s.container} keyboardShouldPersistTaps="handled" scrollEnabled={view !== "map"}>
+    <ScrollView
+      contentContainerStyle={s.container}
+      keyboardShouldPersistTaps="handled"
+      onLayout={(event) => setContainerWidth(event.nativeEvent.layout.width)}
+      scrollEnabled={view !== "map"}
+    >
       {error ? <ErrorState message={error} /> : null}
       {view === "map" ? renderMap() : null}
       {view !== "map" ? <LandNav /> : null}
@@ -1302,7 +1138,7 @@ function makeStyles(t: Theme) {
       borderWidth: 1,
       borderColor: c.border
     },
-    subTitle: { fontSize: 18, fontWeight: "700", color: INK },
+    subTitle: { fontSize: 18, fontWeight: "600", color: INK },
 
     // Land sub-nav
     landNav: { flexDirection: "row", gap: 6, flexWrap: "wrap" },
@@ -1318,11 +1154,11 @@ function makeStyles(t: Theme) {
       borderColor: c.border
     },
     landNavItemActive: { backgroundColor: ACCENT, borderColor: ACCENT },
-    landNavText: { fontSize: 12.5, fontWeight: "700", color: INK2 },
+    landNavText: { fontSize: 12.5, fontWeight: "600", color: INK2 },
     landNavTextActive: { color: c.onPrimary },
 
     // --- MAP ---
-    mapBreakout: { alignSelf: "flex-start", marginLeft: -BREAKOUT_X, marginRight: -BREAKOUT_X, marginTop: -BREAKOUT_TOP, width: MAP_W },
+    mapBreakout: { alignSelf: "flex-start", marginLeft: -BREAKOUT_X, marginRight: -BREAKOUT_X, marginTop: -BREAKOUT_TOP },
     mapArea: { backgroundColor: MAP_BG, overflow: "hidden", position: "relative", width: "100%" },
     mapSvg: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0 },
     zoomControls: { position: "absolute", right: 14, top: 110, gap: 8, zIndex: 4 },
@@ -1356,7 +1192,7 @@ function makeStyles(t: Theme) {
       transform: [{ rotate: "-8deg" }]
     },
     marker: { position: "absolute", alignItems: "center", justifyContent: "center" },
-    markerLabel: { color: c.onNavy, fontSize: 11, fontWeight: "800" },
+    markerLabel: { color: c.onNavy, fontSize: 11, fontWeight: "600" },
 
     mapTopBar: { position: "absolute", top: 12, left: 16, right: 16, zIndex: 3 },
     searchPill: {
@@ -1388,7 +1224,7 @@ function makeStyles(t: Theme) {
       elevation: 2
     },
     metricChipActive: { backgroundColor: ACCENT },
-    metricChipText: { fontSize: 11.5, fontWeight: "700", color: INK2 },
+    metricChipText: { fontSize: 11.5, fontWeight: "600", color: INK2 },
     metricChipTextActive: { color: c.onPrimary },
 
     // bottom sheet
@@ -1412,28 +1248,28 @@ function makeStyles(t: Theme) {
     handleHit: { alignItems: "center", paddingTop: 8, paddingBottom: 6 },
     handle: { width: 38, height: 4, borderRadius: 999, backgroundColor: c.borderStrong, marginBottom: 10 },
     sheetHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-    sheetEyebrow: { fontSize: 11, fontWeight: "700", letterSpacing: 0.5, textTransform: "uppercase", color: INK3 },
-    sheetTitle: { fontSize: 19, fontWeight: "700", color: INK, marginTop: 3 },
+    sheetEyebrow: { fontSize: 11, fontWeight: "600", letterSpacing: 0.5, textTransform: "uppercase", color: INK3 },
+    sheetTitle: { fontSize: 19, fontWeight: "600", color: INK, marginTop: 3 },
     hotspotBadge: { backgroundColor: AMBER_SOFT, borderRadius: 999, paddingHorizontal: 11, paddingVertical: 4 },
-    hotspotText: { fontSize: 11, fontWeight: "700", color: AMBER },
+    hotspotText: { fontSize: 11, fontWeight: "600", color: AMBER },
     sheetScroll: { paddingBottom: 24 },
-    sheetSection: { fontSize: 12, fontWeight: "700", letterSpacing: 0.4, textTransform: "uppercase", color: INK3, marginTop: 18 },
+    sheetSection: { fontSize: 12, fontWeight: "600", letterSpacing: 0.4, textTransform: "uppercase", color: INK3, marginTop: 18 },
 
     statRow: { flexDirection: "row", gap: 9, marginTop: 14 },
     statTile: { flex: 1, backgroundColor: c.page, borderRadius: 12, padding: 11 },
-    statLabel: { fontSize: 10, fontWeight: "700", color: INK3 },
-    statValue: { fontSize: 15, fontWeight: "800", color: INK, marginTop: 4 },
+    statLabel: { fontSize: 10, fontWeight: "600", color: INK3 },
+    statValue: { fontSize: 15, fontWeight: "600", color: INK, marginTop: 4 },
 
     returnRow: { flexDirection: "row", justifyContent: "space-between" },
-    returnName: { fontSize: 12.5, fontWeight: "700", color: INK2 },
-    returnValue: { fontSize: 12.5, fontWeight: "800", color: INK },
+    returnName: { fontSize: 12.5, fontWeight: "600", color: INK2 },
+    returnValue: { fontSize: 12.5, fontWeight: "600", color: INK },
     returnTrack: { height: 8, borderRadius: 999, backgroundColor: TRACK, marginTop: 6, overflow: "hidden" },
     returnFill: { height: "100%", borderRadius: 999 },
 
     sheetCtaRow: { flexDirection: "row", gap: 8, marginTop: 16 },
     sheetPrimary: { flex: 1, alignItems: "center", backgroundColor: ACCENT, borderRadius: 999, paddingVertical: 12 },
     sheetPrimaryFull: { alignItems: "center", backgroundColor: ACCENT, borderRadius: 999, paddingVertical: 14, marginTop: 14 },
-    sheetPrimaryText: { color: c.onPrimary, fontSize: 14, fontWeight: "700" },
+    sheetPrimaryText: { color: c.onPrimary, fontSize: 14, fontWeight: "600" },
     sheetGhost: {
       flex: 1,
       alignItems: "center",
@@ -1443,22 +1279,22 @@ function makeStyles(t: Theme) {
       borderRadius: 999,
       paddingVertical: 12
     },
-    sheetGhostText: { color: INK, fontSize: 14, fontWeight: "700" },
+    sheetGhostText: { color: INK, fontSize: 14, fontWeight: "600" },
 
     // sponsored
     sponsorCard: { borderWidth: 1, borderColor: c.border, borderRadius: 14, overflow: "hidden", marginTop: 10 },
     sponsorThumb: { height: 90, backgroundColor: c.navy, alignItems: "center", justifyContent: "center" },
     sponsorTag: { position: "absolute", top: 8, left: 8, backgroundColor: c.overlay, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2 },
-    sponsorTagText: { fontSize: 9, fontWeight: "800", textTransform: "uppercase", color: c.onNavy },
+    sponsorTagText: { fontSize: 9, fontWeight: "600", textTransform: "uppercase", color: c.onNavy },
     sponsorBody: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", padding: 12, gap: 10 },
-    sponsorName: { fontSize: 14, fontWeight: "700", color: INK },
+    sponsorName: { fontSize: 14, fontWeight: "600", color: INK },
     sponsorMeta: { fontSize: 11, color: INK2, marginTop: 2 },
-    sponsorPrice: { fontSize: 13, fontWeight: "800", color: INK },
+    sponsorPrice: { fontSize: 13, fontWeight: "600", color: INK },
 
     // --- CHECKLIST ---
     progressRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
     progressCaption: { fontSize: 13, color: INK2 },
-    progressCount: { fontSize: 22, fontWeight: "800", color: ACCENT },
+    progressCount: { fontSize: 22, fontWeight: "600", color: ACCENT },
     progressTrack: { height: 8, borderRadius: 999, backgroundColor: TRACK, overflow: "hidden" },
     progressFill: { height: "100%", backgroundColor: ACCENT, borderRadius: 999 },
     checkItem: {
@@ -1500,12 +1336,12 @@ function makeStyles(t: Theme) {
       borderRadius: 13,
       padding: 14
     },
-    pickTitle: { fontSize: 14, fontWeight: "700", color: INK },
+    pickTitle: { fontSize: 14, fontWeight: "600", color: INK },
 
     // --- COMPARE ---
     compareCard: { backgroundColor: c.surface, borderWidth: 1, borderColor: c.border, borderRadius: 16, padding: 16 },
     compareInputRow: { flexDirection: "row", gap: 10, marginTop: 12 },
-    inputLabel: { fontSize: 11, fontWeight: "700", letterSpacing: 0.4, textTransform: "uppercase", color: INK3 },
+    inputLabel: { fontSize: 11, fontWeight: "600", letterSpacing: 0.4, textTransform: "uppercase", color: INK3 },
     input: {
       backgroundColor: c.surface,
       borderColor: c.borderStrong,
@@ -1528,7 +1364,7 @@ function makeStyles(t: Theme) {
       backgroundColor: c.surface
     },
     scenarioChipActive: { backgroundColor: ACCENT, borderColor: ACCENT },
-    scenarioText: { fontSize: 13, fontWeight: "700", color: INK2, textTransform: "capitalize" },
+    scenarioText: { fontSize: 13, fontWeight: "600", color: INK2, textTransform: "capitalize" },
     scenarioTextActive: { color: c.onPrimary },
 
     warnRow: {
@@ -1545,18 +1381,18 @@ function makeStyles(t: Theme) {
 
     resultCard: { backgroundColor: c.surface, borderWidth: 1, borderColor: c.border, borderRadius: 16, padding: 15 },
     resultHead: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-    resultName: { fontSize: 14, fontWeight: "700", color: INK },
+    resultName: { fontSize: 14, fontWeight: "600", color: INK },
     resultMeta: { fontSize: 12.5, color: INK2, marginTop: 9 },
-    resultStrong: { color: INK, fontWeight: "800", fontSize: 15 },
+    resultStrong: { color: INK, fontWeight: "600", fontSize: 15 },
     altRow: { flexDirection: "row", gap: 10 },
     altCard: { flex: 1, backgroundColor: c.surface, borderWidth: 1, borderColor: c.border, borderRadius: 14, padding: 13 },
-    altName: { fontSize: 12, fontWeight: "700", color: INK },
+    altName: { fontSize: 12, fontWeight: "600", color: INK },
     altMeta: { fontSize: 13, color: INK2, marginTop: 6 },
 
     // --- GUIDE ---
     guideHero: { backgroundColor: SURFACE_INK, borderRadius: 18, padding: 16 },
-    guideEyebrow: { fontSize: 10.5, fontWeight: "700", letterSpacing: 0.6, textTransform: "uppercase", color: "rgba(237,241,248,0.55)" },
-    guideHeadline: { fontSize: 16, fontWeight: "700", color: c.onNavy, marginTop: 7, lineHeight: 21 },
+    guideEyebrow: { fontSize: 10.5, fontWeight: "600", letterSpacing: 0.6, textTransform: "uppercase", color: "rgba(237,241,248,0.55)" },
+    guideHeadline: { fontSize: 16, fontWeight: "600", color: c.onNavy, marginTop: 7, lineHeight: 21 },
     stepCard: {
       flexDirection: "row",
       gap: 12,
@@ -1568,20 +1404,20 @@ function makeStyles(t: Theme) {
       padding: 14
     },
     stepNum: { width: 26, height: 26, borderRadius: 999, backgroundColor: ACCENT_SOFT, alignItems: "center", justifyContent: "center" },
-    stepNumText: { fontSize: 12, fontWeight: "800", color: ACCENT },
-    stepTitle: { fontSize: 13.5, fontWeight: "700", color: INK },
+    stepNumText: { fontSize: 12, fontWeight: "600", color: ACCENT },
+    stepTitle: { fontSize: 13.5, fontWeight: "600", color: INK },
     stepBody: { fontSize: 12, color: INK2, marginTop: 4, lineHeight: 17 },
 
     // shared text
     body: { color: INK, fontSize: 14, lineHeight: 21 },
     muted: { color: INK2, fontSize: 13, lineHeight: 19 },
     field: { gap: 6 },
-    fieldLabel: { color: INK3, fontSize: 12, fontWeight: "700", textTransform: "uppercase" },
+    fieldLabel: { color: INK3, fontSize: 12, fontWeight: "600", textTransform: "uppercase" },
     flag: { borderTopColor: c.border, borderTopWidth: 1, paddingVertical: 8, gap: 2 },
-    flagTitle: { color: INK, fontSize: 13, fontWeight: "700", textTransform: "capitalize" },
+    flagTitle: { color: INK, fontSize: 13, fontWeight: "600", textTransform: "capitalize" },
 
     pill: { borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2 },
     pillBorder: { borderWidth: 1, borderColor: c.border },
-    pillText: { fontSize: 9.5, fontWeight: "800", textTransform: "uppercase" }
+    pillText: { fontSize: 9.5, fontWeight: "600", textTransform: "uppercase" }
   });
 }

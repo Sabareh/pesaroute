@@ -3,8 +3,9 @@
 import Link from "next/link";
 import { useState } from "react";
 
-import { ErrorState, PageBanner, PremiumCard, TrustBadge } from "../../components/maliprime";
+import { ErrorState, FilterChip, PageBanner, PremiumCard, TrustBadge } from "../../components/maliprime";
 import { postFinder } from "../../lib/api";
+import { siteImages } from "../../lib/siteAssets";
 import { NoAdviceNote } from "../_components";
 
 type Question = { key: string; label: string; options: Array<{ value: string; label: string }> };
@@ -42,9 +43,6 @@ type Result = {
   disclaimer: string;
 };
 
-const chip = (active: boolean) =>
-  `rounded-full border px-3 py-1.5 text-xs transition ${active ? "border-primary bg-primary text-white" : "border-border hover:border-borderStrong"}`;
-
 export function FinderWizard() {
   const [answers, setAnswers] = useState<Record<string, string>>({ goal: "first_investment" });
   const [result, setResult] = useState<Result | null>(null);
@@ -69,6 +67,7 @@ export function FinderWizard() {
         eyebrow="Product Finder"
         title="What should I understand for my goal?"
         description="This gives you products to understand and options to compare - never a recommendation to invest."
+        visual={siteImages.marketplace}
       />
 
       <PremiumCard>
@@ -78,9 +77,9 @@ export function FinderWizard() {
               <p className="text-sm font-medium text-textPrimary">{q.label}</p>
               <div className="mt-2 flex flex-wrap gap-2">
                 {q.options.map((o) => (
-                  <button key={o.value} type="button" onClick={() => setAnswers((a) => ({ ...a, [q.key]: o.value }))} className={chip(answers[q.key] === o.value)}>
+                  <FilterChip key={o.value} active={answers[q.key] === o.value} onClick={() => setAnswers((a) => ({ ...a, [q.key]: o.value }))}>
                     {o.label}
-                  </button>
+                  </FilterChip>
                 ))}
               </div>
             </div>
@@ -98,7 +97,7 @@ export function FinderWizard() {
           {result.route_to_land_safety ? (
             <PremiumCard className="border-amber/20 bg-amber/[0.06]">
               <p className="text-sm font-semibold text-amber">Land needs a safety workflow, not just a price comparison.</p>
-              <Link href="/land-decision-safety" className="mt-2 inline-block text-sm text-accent">Open Land Decision Safety</Link>
+              <Link href="/land" className="mt-2 inline-block text-sm text-accent">Open Land overview</Link>
             </PremiumCard>
           ) : null}
 

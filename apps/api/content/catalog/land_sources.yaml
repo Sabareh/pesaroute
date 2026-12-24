@@ -1,0 +1,107 @@
+# Only explicit public asking prices; no generated prices or appreciation.
+provider: Optiven
+homepage: https://www.optiven.co.ke/
+sources:
+  - key: optiven-juja
+    url: https://www.optiven.co.ke/featured-properties/optiven-juja/
+    county: Kiambu
+    place: Juja
+    title_marker: Optiven Juja
+    offers:
+      - key: optiven-juja-eighth
+        name: Optiven Juja - eighth acre
+        start: Investment
+        end: Financing By
+        area_marker: 1/8 Acre plots
+        acres: '0.125'
+        pattern: 'Cash price \(Within 30 Days\)\s*[-–]\s*Ksh\s*([\d,]+)'
+        price_basis: Cash within 30 days; per plot
+  - key: optiven-furaha
+    url: https://www.optiven.co.ke/properties/furaha-farms-kajiado-county/
+    county: Kajiado
+    place: Kajiado
+    title_marker: Furaha Farms
+    offers:
+      - key: optiven-furaha-eighth
+        name: Furaha Farms - eighth acre
+        start: 'Investment ⅛ Acre Plots'
+        end: '1 Acre Plots'
+        area_marker: '⅛ Acre Plots'
+        acres: '0.125'
+        pattern: 'Cash Price:\s*Ksh\s*([\d,]+)(?![\d.]*M)'
+        price_basis: Listed cash price; per plot
+      - key: optiven-furaha-acre
+        name: Furaha Farms - one acre
+        start: '1 Acre Plots Cash Price'
+        end: Financing By
+        area_marker: '1 Acre Plots'
+        acres: '1'
+        pattern: 'Cash Price:\s*Ksh\s*([\d.]+)M'
+        multiplier: 1000000
+        price_basis: Listed cash price before any limited-time sale; per plot
+  - key: optiven-oasis
+    url: https://www.optiven.co.ke/properties/the-great-oasis-gardens-nanyuki/
+    county: Laikipia
+    place: Nanyuki
+    title_marker: The Great Oasis Gardens
+    offers:
+      - key: optiven-oasis-eighth
+        name: Great Oasis Gardens - eighth acre
+        start: '⅛ Acre Plots'
+        end: '¼ Acre Plots'
+        area_marker: '⅛ Acre Plots'
+        acres: '0.125'
+        pattern: 'Cash 30 days\s*[-–]\s*KSh\s*([\d,]+)'
+        price_basis: Cash within 30 days; per plot
+      - key: optiven-oasis-quarter
+        name: Great Oasis Gardens - quarter acre
+        start: '¼ Acre Plots'
+        end: '½ Acre Plots'
+        area_marker: '¼ Acre Plots'
+        acres: '0.25'
+        pattern: 'Cash 30 days\s*[-–]\s*KSh\s*([\d,]+)'
+        price_basis: Cash within 30 days; per plot
+      - key: optiven-oasis-half
+        name: Great Oasis Gardens - half acre
+        start: '½ Acre Plots'
+        end: '1 Acre Plots'
+        area_marker: '½ Acre Plots'
+        acres: '0.5'
+        pattern: 'Cash 30 days\s*[-–]\s*KSh\s*([\d,]+)'
+        price_basis: Cash within 30 days; per plot
+      - key: optiven-oasis-acre
+        name: Great Oasis Gardens - one acre
+        start: '1 Acre Plots'
+        end: Financing By
+        area_marker: '1 Acre Plots'
+        acres: '1'
+        pattern: 'Cash 30 days\s*[-–]\s*KSh\s*([\d,]+)'
+        price_basis: Cash within 30 days; per plot
+  - key: optiven-malindi-9
+    url: https://www.optiven.co.ke/featured-properties/malindi-gardens-phase-9/
+    county: Kilifi
+    place: Malindi
+    title_marker: Malindi Gardens Phase 9
+    offers:
+      - key: optiven-malindi-9-eighth
+        name: Malindi Gardens Phase 9 - eighth acre
+        start: Investment Offer
+        end: Financing By
+        area_marker: '⅛ Acre Plots'
+        acres: '0.125'
+        pattern: 'Cash Price:\s*Ksh\s*([\d,]+)(?![\d.]*M)'
+        price_basis: Listed cash price; per plot
+  - key: optiven-kithimani
+    url: https://www.optiven.co.ke/properties/kithimani-springs-by-optiven/
+    county: Machakos
+    place: Kithimani
+    title_marker: Kithimani Springs by Optiven
+    offers:
+      - key: optiven-kithimani-eighth
+        name: Kithimani Springs - eighth acre
+        start: Size 1/8 Acre Plots
+        end: Financing By
+        area_marker: 1/8 Acre Plots
+        acres: '0.125'
+        pattern: 'Cash within 30 Days\s*[-–]\s*Ksh\s*([\d,]+)'
+        price_basis: Cash within 30 days; per plot

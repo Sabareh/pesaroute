@@ -1,12 +1,14 @@
 "use client";
 
+import { ArrowRight, Bookmark, ChevronLeft, LockKeyhole, Share2 } from "lucide-react";
 import Link from "next/link";
+import TopicArt from "../../../components/TopicArt";
+import ParticleGlobe from "../../../components/ParticleGlobe";
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
-import { PremiumCard, TrustBadge } from "../../../components/maliprime";
 import { useAuth } from "../../../lib/auth";
-import { learningApi, type CourseOutline, type LessonSummary, type TrackOutline } from "../../../lib/learning";
-import { LessonTypeBadge, PremiumGate, ProgressBar } from "../../ui";
+import { learningApi, type CourseOutline, type TrackOutline } from "../../../lib/learning";
+import { LearningLoadError, LearningPageSkeleton, PremiumGate, SignInModal } from "../../ui";
 
 export default function TrackDetailPage() {
   const params = useParams<{ slug: string }>();
@@ -16,211 +18,195 @@ export default function TrackDetailPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [gateOpen, setGateOpen] = useState(false);
+  const [signInOpen, setSignInOpen] = useState(false);
   const [saved, setSaved] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [actionError, setActionError] = useState<string | null>(null);
+  const [completedLessonIds, setCompletedLessonIds] = useState<number[] | null>(null);
+  const [retryKey, setRetryKey] = useState(0);
 
   useEffect(() => {
     if (!ready || !slug) return;
     let active = true;
     setLoading(true);
+    setError(null);
     learningApi
       .trackOutline(slug, token)
       .then((data) => active && setTrack(data))
       .catch(() => active && setError("Could not load this track."))
       .finally(() => active && setLoading(false));
+    if (token) {
+      learningApi
+        .progress(token)
+        .then((data) => active && setCompletedLessonIds(data.completed_lessons.map((lesson) => lesson.id)))
+        .catch(() => active && setCompletedLessonIds(null));
+    } else {
+      setCompletedLessonIds(null);
+    }
     return () => {
       active = false;
     };
-  }, [ready, slug, token]);
+  }, [ready, slug, token, retryKey]);
 
-  if (loading || !ready) return <p className="text-sm text-textSecondary">Loading track…</p>;
-  if (error || !track) return <p className="rounded-lg border border-danger/15 bg-danger/[0.06] px-4 py-3 text-sm text-danger">{error || "Not found."}</p>;
+  if (loading || !ready) return <LearningPageSkeleton label="Loading learning track" showBack />;
+  if (error || !track) return <LearningLoadError message={error || "This learning track is not available."} onRetry={() => setRetryKey((value) => value + 1)} />;
 
   const lessonCount = track.courses.reduce(
-    (sum, course) => sum + course.lessons.length + course.modules.reduce((s, m) => s + m.lessons.length, 0),
+    (sum, course) => sum + course.lessons.length + course.modules.reduce((moduleSum, module) => moduleSum + module.lessons.length, 0),
     0
   );
-  const simCount = countLessonType(track, "simulation") + countLessonType(track, "simulator");
-  const journalCount = countLessonType(track, "journal_prompt");
-  const xpAvailable = lessonCount * 10;
+  const startHref = firstCourseHref(track);
 
-  async function saveTrack() {
-    if (!token || !track) {
-      setGateOpen(false);
+  async function saveTrack(authenticatedToken?: string) {
+    const saveToken = authenticatedToken || token;
+    if (!saveToken || !track) {
+      setSignInOpen(true);
       return;
     }
+    if (saving || saved) return;
+    setSaving(true);
+    setActionError(null);
     try {
-      await learningApi.saveLibrary(track.id, token);
+      await learningApi.saveLibrary(track.id, saveToken);
       setSaved(true);
     } catch {
       setSaved(false);
+      setActionError("This track could not be saved. Check your connection and try again.");
+    } finally {
+      setSaving(false);
     }
   }
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[1fr_280px]">
-      <div className="space-y-6">
-        <div>
-          <Link href="/learn/tracks" className="text-sm text-textSecondary hover:text-textPrimary">
-            ← All tracks
-          </Link>
-          <div className="mt-2 flex items-center gap-2">
-            <p className="text-xs font-semibold uppercase text-textTertiary capitalize">{track.level} track</p>
-            {track.is_premium ? <TrustBadge tone="amber">Premium</TrustBadge> : null}
-          </div>
-          <h1 className="mt-1 text-2xl font-semibold tracking-[-0.02em]">{track.title}</h1>
-          <p className="mt-2 text-sm leading-6 text-textSecondary">{track.description}</p>
-          <div className="mt-3 flex flex-wrap gap-2 text-xs text-textTertiary">
+    <div className="mx-auto max-w-5xl">
+      <Link href="/learn/tracks" className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-textSecondary transition hover:text-textPrimary">
+        <ChevronLeft className="h-4 w-4" aria-hidden /> All tracks
+      </Link>
+
+      <header className="grid gap-x-8 border-b border-border pb-8 pt-3 md:grid-cols-[minmax(0,1fr)_280px]">
+        <div className="max-w-3xl">
+          <h1 className="pr-page-title">{track.title}</h1>
+          <p className="mt-4 max-w-3xl text-base leading-7 text-textSecondary">{track.description}</p>
+          <p className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-textTertiary">
+            <span>{formatLabel(track.level)}</span>
+            <span aria-hidden>·</span>
             <span>{track.courses.length} course{track.courses.length === 1 ? "" : "s"}</span>
-            <span>·</span>
-            <span>{simCount} simulation{simCount === 1 ? "" : "s"}</span>
-            <span>·</span>
-            <span>{journalCount} journal prompt{journalCount === 1 ? "" : "s"}</span>
-            <span>·</span>
-            <span>~{track.estimated_minutes} min</span>
-            <span>·</span>
-            <span>{xpAvailable} XP available</span>
-          </div>
-          <div className="mt-4">
-            <ProgressBar value={0} label="Track progress" />
-          </div>
-          <div className="mt-4 flex flex-wrap gap-3">
-            <Link
-              href={firstLessonHref(track) || "#"}
-              className="inline-flex min-h-11 items-center justify-center rounded-full bg-primary px-5 text-sm font-semibold text-white transition hover:bg-primaryDark"
-            >
-              Start track
+            <span aria-hidden>·</span>
+            <span>{lessonCount} lessons</span>
+            <span aria-hidden>·</span>
+            <span>About {track.estimated_minutes} min</span>
+            {track.is_premium ? <><span aria-hidden>·</span><span className="inline-flex items-center gap-1 font-semibold"><LockKeyhole className="h-3.5 w-3.5" aria-hidden /> Premium</span></> : null}
+          </p>
+        </div>
+
+        <div className="mt-6 flex flex-wrap items-start gap-2">
+          {startHref ? (
+            <Link href={startHref} className="inline-flex min-h-11 items-center gap-2 rounded-[6px] bg-primary px-5 text-sm font-semibold text-white transition hover:bg-primaryDark">
+              Start track <ArrowRight className="h-4 w-4" aria-hidden />
             </Link>
-            <button
-              type="button"
-              onClick={token ? saveTrack : () => setGateOpen(false)}
-              className="inline-flex min-h-11 items-center justify-center rounded-full border border-border bg-surface px-5 text-sm font-semibold text-textPrimary transition hover:bg-surfaceSubtle"
-            >
-              {saved ? "Saved to library ✓" : token ? "Save to library" : "Sign in to save"}
-            </button>
-          </div>
+          ) : track.is_premium ? (
+            <button type="button" onClick={() => setGateOpen(true)} className="inline-flex min-h-11 items-center rounded-[6px] bg-primary px-5 text-sm font-semibold text-white transition hover:bg-primaryDark">Unlock track</button>
+          ) : (
+            <button type="button" disabled className="inline-flex min-h-11 items-center rounded-[6px] bg-surfaceMuted px-5 text-sm font-semibold text-textSecondary">Courses coming soon</button>
+          )}
+          <button type="button" onClick={() => saveTrack()} disabled={saving || saved} className="inline-flex min-h-11 items-center gap-2 rounded-[6px] border border-borderStrong px-4 text-sm font-semibold text-textPrimary transition hover:bg-surfaceSubtle disabled:opacity-60">
+            <Bookmark className="h-4 w-4" aria-hidden /> {saved ? "Saved" : saving ? "Saving…" : token ? "Save track" : "Sign in to save"}
+          </button>
+          <button type="button" onClick={() => void shareCurrentPage(track.title)} className="inline-flex h-11 w-11 items-center justify-center rounded-[6px] border border-borderStrong text-textPrimary transition hover:bg-surfaceSubtle" aria-label="Share track">
+            <Share2 className="h-4 w-4" aria-hidden />
+          </button>
         </div>
+        <TopicArt subject={track.title} className="mt-6 aspect-[2/1] md:col-start-2 md:row-span-2 md:row-start-1 md:mt-0 md:aspect-square" priority />
+      </header>
 
-        {track.courses.map((course) => (
-          <CourseAccordion key={course.id} course={course} onLockedClick={() => setGateOpen(true)} />
-        ))}
-      </div>
-
-      <aside className="space-y-4">
-        <PremiumCard>
-          <p className="text-xs font-semibold uppercase text-textTertiary">Prerequisites</p>
-          <p className="mt-2 text-sm text-textSecondary">
-            None required. Start with Money Foundations if you are new to investing terms.
-          </p>
-        </PremiumCard>
-        <PremiumCard>
-          <p className="text-xs font-semibold uppercase text-textTertiary">Resources</p>
-          <Link href="/learn/resources" className="mt-2 inline-block text-sm font-semibold text-emerald underline">
-            Guides, checklists &amp; glossary
-          </Link>
-        </PremiumCard>
-        <PremiumCard>
-          <p className="text-xs font-semibold uppercase text-textTertiary">Professional review</p>
-          <p className="mt-2 text-sm text-textSecondary">Want a verified professional to review your plan?</p>
-          <Link href="/professional/dashboard" className="mt-2 inline-block text-sm font-semibold text-emerald underline">
-            Request scoped review
-          </Link>
-        </PremiumCard>
-      </aside>
-
-      <PremiumGate open={gateOpen} onClose={() => setGateOpen(false)} />
-    </div>
-  );
-}
-
-function CourseAccordion({ course, onLockedClick }: { course: CourseOutline; onLockedClick: () => void }) {
-  const [open, setOpen] = useState(true);
-  const moduleLessons = course.modules.flatMap((module) => module.lessons);
-  const allLessons = [...moduleLessons, ...course.lessons];
-
-  return (
-    <PremiumCard>
-      <button type="button" onClick={() => setOpen((value) => !value)} className="flex w-full items-center justify-between text-left">
-        <div>
-          <h2 className="text-base font-semibold">{course.title}</h2>
-          <p className="text-xs text-textSecondary">
-            {allLessons.length} lesson{allLessons.length === 1 ? "" : "s"} · ~{course.estimated_minutes} min
-          </p>
-        </div>
-        <span className="text-textTertiary">{open ? "−" : "+"}</span>
-      </button>
-      {open ? (
-        <div className="mt-4 space-y-4">
-          <Link href={`/learn/courses/${course.slug}`} className="inline-block text-sm font-semibold text-emerald underline">
-            Open course detail
-          </Link>
-          {course.modules.map((module) => (
-            <div key={module.id}>
-              <p className="text-xs font-semibold uppercase text-textTertiary">{module.title}</p>
-              <ul className="mt-2 space-y-1.5">
-                {module.lessons.map((lesson) => (
-                  <LessonRow key={lesson.id} lesson={lesson} onLockedClick={onLockedClick} />
-                ))}
-              </ul>
-            </div>
-          ))}
-          {course.lessons.length > 0 ? (
-            <ul className="space-y-1.5">
-              {course.lessons.map((lesson) => (
-                <LessonRow key={lesson.id} lesson={lesson} onLockedClick={onLockedClick} />
-              ))}
-            </ul>
-          ) : null}
+      {actionError ? (
+        <div className="flex items-center justify-between gap-4 border-b border-danger/20 py-4" role="alert">
+          <p className="text-sm text-danger">{actionError}</p>
+          <button type="button" onClick={() => setActionError(null)} className="min-h-11 shrink-0 text-sm font-semibold text-danger underline underline-offset-4">Dismiss</button>
         </div>
       ) : null}
-    </PremiumCard>
-  );
-}
 
-function LessonRow({ lesson, onLockedClick }: { lesson: LessonSummary; onLockedClick: () => void }) {
-  const content = (
-    <div className="flex items-center justify-between gap-3 rounded-lg border border-border bg-surface px-3 py-2">
-      <div className="min-w-0">
-        <p className="truncate text-sm font-medium text-textPrimary">{lesson.title}</p>
-        <p className="text-xs text-textTertiary">~{lesson.estimated_minutes} min · {lesson.xp_reward} XP</p>
-      </div>
-      <div className="flex flex-none items-center gap-2">
-        <LessonTypeBadge type={lesson.lesson_type} />
-        {lesson.locked ? <span className="text-xs text-textTertiary">🔒</span> : null}
-      </div>
+      <nav aria-label="Track support" className="flex flex-wrap gap-x-6 gap-y-2 border-b border-border py-4 text-sm">
+        <span className="inline-flex min-h-11 w-full items-center text-textSecondary sm:w-auto">{track.slug === "money-foundations" ? "No prior course required" : "No prior course required; Money Foundations may help with unfamiliar terms"}</span>
+        <Link href="/learn/resources" className="inline-flex min-h-11 min-w-11 items-center justify-center font-semibold text-primary underline underline-offset-4">Guides</Link>
+        <Link href="/learn/practice" className="inline-flex min-h-11 min-w-11 items-center justify-center font-semibold text-primary underline underline-offset-4">Practice</Link>
+        <Link href="/product-passports" className="inline-flex min-h-11 min-w-11 items-center justify-center font-semibold text-primary underline underline-offset-4">Product passports</Link>
+      </nav>
+
+      <section className="pt-8" aria-labelledby="track-courses-title">
+        <h2 id="track-courses-title" className="text-2xl font-semibold text-textPrimary">Courses</h2>
+        <p className="mt-2 max-w-2xl text-sm leading-6 text-textSecondary">Follow the courses in order. Lessons, practice, and simulations stay inside the course flow.</p>
+        {track.courses.length > 0 ? (
+          <div className="mt-5 divide-y divide-border border-y border-border">
+            {track.courses.map((course, index) => (
+              <CourseRow key={course.id} course={course} index={index + 1} completedLessonIds={completedLessonIds} signedIn={Boolean(token)} />
+            ))}
+          </div>
+        ) : (
+          <p className="mt-5 border-y border-border py-8 text-sm text-textSecondary">Courses for this track are not published yet.</p>
+        )}
+      </section>
+
+      {/(global|etf|diaspora)/.test(track.slug) ? <div className="mt-10"><ParticleGlobe /></div> : null}
+      <PremiumGate open={gateOpen} onClose={() => setGateOpen(false)} />
+      <SignInModal open={signInOpen} onClose={() => setSignInOpen(false)} onSuccess={(authenticatedToken) => saveTrack(authenticatedToken)} />
     </div>
   );
-  if (lesson.locked) {
-    return (
-      <li>
-        <button type="button" onClick={onLockedClick} className="block w-full text-left">
-          {content}
-        </button>
-      </li>
-    );
-  }
+}
+
+function CourseRow({ course, index, completedLessonIds, signedIn }: { course: CourseOutline; index: number; completedLessonIds: number[] | null; signedIn: boolean }) {
+  const allLessons = [...course.modules.flatMap((module) => module.lessons), ...course.lessons];
+  const locked = allLessons.length > 0 && allLessons.every((lesson) => lesson.locked);
+  const completedCount = completedLessonIds ? allLessons.filter((lesson) => completedLessonIds.includes(lesson.id)).length : 0;
+  const progressPct = allLessons.length > 0 ? Math.round((completedCount / allLessons.length) * 100) : 0;
+
   return (
-    <li>
-      <Link href={`/learn/lessons/${lesson.id}`} className="block">
-        {content}
-      </Link>
-    </li>
+    <Link href={`/learn/courses/${course.slug}`} className="pr-learn-deferred-row group grid min-h-32 grid-cols-[36px_minmax(0,1fr)] gap-4 py-5 transition active:bg-surfaceSubtle/60 hover:bg-surfaceSubtle/60 sm:grid-cols-[52px_minmax(0,1fr)_190px_24px] sm:items-center sm:px-3">
+      <span className="text-sm font-semibold tabular-nums text-textTertiary">{String(index).padStart(2, "0")}</span>
+      <span className="min-w-0">
+        <span className="flex flex-wrap items-center gap-3">
+          <span className="text-base font-semibold text-textPrimary">{course.title}</span>
+          {locked ? <span className="inline-flex items-center gap-1 text-xs font-semibold text-textSecondary"><LockKeyhole className="h-3.5 w-3.5" aria-hidden /> Locked</span> : null}
+        </span>
+        <span className="mt-1 block max-w-2xl text-sm leading-6 text-textSecondary">{course.description}</span>
+        <span className="mt-2 block text-xs text-textTertiary">{allLessons.length} lesson{allLessons.length === 1 ? "" : "s"} · About {course.estimated_minutes} min</span>
+      </span>
+      <span className="col-span-2 sm:col-span-1">
+        {completedLessonIds ? (
+          <>
+            <span className="flex justify-between gap-3 text-xs text-textSecondary"><span>{progressPct > 0 ? "Continue" : "Not started"}</span><span className="tabular-nums">{completedCount}/{allLessons.length}</span></span>
+            <span className="mt-2 block h-1.5 overflow-hidden rounded-full bg-surfaceMuted" role="progressbar" aria-label={`${course.title}: ${progressPct}% complete`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={progressPct}>
+              <span className="block h-full bg-primary" style={{ width: `${progressPct}%` }} />
+            </span>
+          </>
+        ) : (
+          <span className="text-xs leading-5 text-textTertiary">{signedIn ? "Progress temporarily unavailable" : "Sign in to keep progress"}</span>
+        )}
+      </span>
+      <ArrowRight className="hidden h-4 w-4 text-textTertiary transition group-hover:translate-x-1 group-hover:text-primary sm:block" aria-hidden />
+    </Link>
   );
 }
 
-function countLessonType(track: TrackOutline, type: string): number {
-  return track.courses.reduce(
-    (sum, course) =>
-      sum +
-      course.lessons.filter((lesson) => lesson.lesson_type === type).length +
-      course.modules.reduce((s, module) => s + module.lessons.filter((lesson) => lesson.lesson_type === type).length, 0),
-    0
-  );
+function firstCourseHref(track: TrackOutline): string | null {
+  const course = track.courses[0];
+  return course ? `/learn/courses/${course.slug}` : null;
 }
 
-function firstLessonHref(track: TrackOutline): string | null {
-  for (const course of track.courses) {
-    const lesson = course.modules.flatMap((module) => module.lessons)[0] || course.lessons[0];
-    if (lesson && !lesson.locked) return `/learn/lessons/${lesson.id}`;
+function formatLabel(value: string): string {
+  return value.replace(/_/g, " ").replace(/\b\w/g, (letter) => letter.toUpperCase());
+}
+
+async function shareCurrentPage(title: string) {
+  const url = window.location.href;
+  const nav = navigator as Navigator & { share?: (data: { title: string; url: string }) => Promise<void> };
+  if (nav.share) {
+    try {
+      await nav.share({ title, url });
+      return;
+    } catch {
+      return;
+    }
   }
-  return null;
+  await navigator.clipboard?.writeText(url);
 }

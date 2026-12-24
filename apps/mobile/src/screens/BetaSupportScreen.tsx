@@ -42,7 +42,7 @@ export function BetaSupportScreen({
         {
           category,
           message: message.trim(),
-          screenshot_placeholder: "Screenshot upload placeholder"
+          screenshot_placeholder: "Screenshot upload pending"
         },
         auth
       );
@@ -86,7 +86,7 @@ export function BetaSupportScreen({
           textAlignVertical="top"
           value={message}
         />
-        <Text style={styles.copy}>Screenshot upload is a placeholder for now. Keep sensitive financial details out of feedback.</Text>
+        <Text style={styles.copy}>Coming soon: screenshot upload. For now, describe what happened in the app.</Text>
       </PremiumCard>
 
       {status ? <Text style={styles.status}>{status}</Text> : null}
@@ -102,7 +102,7 @@ function makeStyles(t: Theme) {
   const c = t.colors;
   const r = t.radius;
   return StyleSheet.create({
-    cardTitle: { color: c.textPrimary, fontSize: 16, fontWeight: "700" },
+    cardTitle: { color: c.textPrimary, fontSize: 16, fontWeight: "600" },
     copy: { color: c.textSecondary, fontSize: 13, lineHeight: 19, marginTop: 10 },
     pillRow: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 12 },
     pill: {
@@ -114,7 +114,7 @@ function makeStyles(t: Theme) {
       paddingVertical: 10
     },
     pillActive: { backgroundColor: c.primary, borderColor: c.primary },
-    pillText: { color: c.textSecondary, fontSize: 13, fontWeight: "700" },
+    pillText: { color: c.textSecondary, fontSize: 13, fontWeight: "600" },
     pillTextActive: { color: c.onPrimary },
     textArea: {
       backgroundColor: c.surfaceAlt,
@@ -135,9 +135,9 @@ function makeStyles(t: Theme) {
       marginTop: 16,
       minHeight: 50
     },
-    primaryText: { color: c.onPrimary, fontSize: 14, fontWeight: "700" },
+    primaryText: { color: c.onPrimary, fontSize: 14, fontWeight: "600" },
     disabled: { opacity: 0.55 },
-    status: { color: c.emerald, fontSize: 13, fontWeight: "700", lineHeight: 19, marginTop: 12 },
+    status: { color: c.emerald, fontSize: 13, fontWeight: "600", lineHeight: 19, marginTop: 12 },
     error: { color: c.danger, fontSize: 13, lineHeight: 19, marginTop: 12 }
   });
 }

@@ -174,8 +174,8 @@ class PracticeQuestionInline(admin.TabularInline):
 
 @admin.register(PracticeSet)
 class PracticeSetAdmin(admin.ModelAdmin):
-    list_display = ("title", "kind", "track", "status", "is_premium", "order", "xp_reward")
-    list_filter = ("kind", "status", "is_premium", "track")
+    list_display = ("title", "kind", "track", "course", "status", "is_premium", "order", "xp_reward")
+    list_filter = ("kind", "status", "is_premium", "track", "course")
     prepopulated_fields = {"slug": ("title",)}
     search_fields = ("title", "description")
     inlines = [PracticeQuestionInline]

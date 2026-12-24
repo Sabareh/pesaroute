@@ -24,14 +24,29 @@ const config: Config = {
         ink3: channel("ink3"),
         primary: channel("primary"),
         primaryStrong: channel("primaryStrong"),
+        primaryText: channel("primaryText"),
+        primarySoft: channel("primarySoft"),
         accent: channel("accent"),
         greenSoft: channel("greenSoft"),
         warning: channel("warning"),
         danger: channel("danger"),
         info: channel("info"),
+        infoSoft: channel("infoSoft"),
         violet: channel("violet"),
+        stagePlan: channel("stagePlan"),
+        stagePlanSoft: channel("stagePlanSoft"),
+        stageSimulate: channel("stageSimulate"),
+        stageSimulateSoft: channel("stageSimulateSoft"),
+        stageResearch: channel("stageResearch"),
+        stageResearchSoft: channel("stageResearchSoft"),
+        stageCompare: channel("stageCompare"),
+        stageCompareSoft: channel("stageCompareSoft"),
+        stageReview: channel("stageReview"),
+        stageReviewSoft: channel("stageReviewSoft"),
         surfaceInk: channel("surfaceInk"),
         surfaceMuted: channel("surfaceMuted"),
+        deepGreen: channel("deepGreen"),
+        gold: channel("gold"),
         emeraldSoft: channel("emeraldSoft"),
         amberSoft: channel("amberSoft"),
         dangerSoft: channel("dangerSoft"),
@@ -68,22 +83,22 @@ const config: Config = {
         bannerText: channel("bannerText"),
         bannerMuted: channel("bannerMuted")
       },
-      // Radius scale: pill for actions & chips, card for cards/inputs/banners.
+      // Sections are unframed; contained artifacts and controls use precise corners.
       borderRadius: {
-        control: "10px", // small - tight insets, list rows, small controls
-        card: "16px", // medium - cards, inputs, banners, modals
-        panel: "22px", // large - hero & feature panels
+        control: "6px", // inputs, compact controls
+        card: "8px", // repeated items and modals
+        panel: "8px", // genuinely contained tools
         pill: "9999px" // buttons, chips, badges, toggles
       },
-      // 7-step type scale (system font stack, weights 400/500/600).
+      // Stripe-led editorial type scale, adapted for readable financial education.
       fontSize: {
-        display: ["60px", { lineHeight: "1.05", letterSpacing: "-0.04em", fontWeight: "600" }],
-        title: ["36px", { lineHeight: "1.1", letterSpacing: "-0.025em", fontWeight: "600" }],
-        heading: ["24px", { lineHeight: "1.2", letterSpacing: "-0.02em", fontWeight: "600" }],
-        subhead: ["18px", { lineHeight: "1.3", letterSpacing: "-0.01em", fontWeight: "600" }],
-        body: ["16px", { lineHeight: "1.6" }],
+        display: ["56px", { lineHeight: "1.04", letterSpacing: "0", fontWeight: "800" }],
+        title: ["40px", { lineHeight: "1.1", letterSpacing: "0", fontWeight: "800" }],
+        heading: ["28px", { lineHeight: "1.15", letterSpacing: "0", fontWeight: "400" }],
+        subhead: ["20px", { lineHeight: "1.3", letterSpacing: "0", fontWeight: "500" }],
+        body: ["16px", { lineHeight: "1.55" }],
         small: ["14px", { lineHeight: "1.55" }],
-        caption: ["12px", { lineHeight: "1.4", letterSpacing: "0.06em", fontWeight: "600" }]
+        caption: ["12px", { lineHeight: "1.4", letterSpacing: "0", fontWeight: "500" }]
       },
       boxShadow: {
         card: "var(--shadow-card)",

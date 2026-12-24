@@ -1,0 +1,152 @@
+# Provider-page facts reviewed 2026-09-07. No APR, guaranteed offer, or computed repayment.
+# Kept outside kenya_products so the nightly investment import cannot overwrite reviewed loan terms.
+checked_on: '2026-09-07'
+products:
+  - slug: kcb-personal-non-check-off-loan
+    automated_refresh: false
+    name: Personal Unsecured Non-check Off Loan
+    provider: KCB Bank Kenya
+    provider_slug: kcb-bank-kenya
+    website: https://ke.kcbgroup.com/
+    source_url: https://ke.kcbgroup.com/products/personal-unsecured-non-check-off-loan
+    start_marker: Back to Unsecured Loans
+    end_marker: You might also be interested in
+    patterns:
+      minimum_amount: 'amounts between Kes ([\d,]+)'
+      maximum_amount: 'and Kes ([\d.]+) Million'
+      maximum_term_months: 'up to (\d+) months'
+    maximum_multiplier: 1000000
+    terms:
+      minimum_amount: '20000'
+      maximum_amount: '4000000'
+      maximum_term_months: 48
+      advertised_rate: null
+      rate_period: not_disclosed
+      rate_basis: not_disclosed
+      rate_notes: Not published on the product page. Request a dated interest rate, pricing basis and APR.
+      fees_notes: Not published on the product page. Request all fees, insurance and taxes in the written quote.
+      eligibility: Salaried customers with a KCB account active for at least three months; the page also mentions self-employed applicants. Confirm which criteria apply.
+      security: Advertised as unsecured; confirm contractual recovery and set-off rights.
+      repayment_notes: Up to 48 months, subject to the lender's assessment and written schedule.
+      early_repayment: Not published on the product page; request settlement charges and conditions.
+      late_payment: Not published on the product page; request default charges and collection terms.
+      missing_fields: [APR, Interest rate and basis, Full fees and taxes, Total repayment, Early settlement terms, Default charges]
+    documents: [National ID or passport, KRA PIN, Employer introduction letter, Three recent payslips]
+  - slug: kcb-personal-check-off-loan
+    automated_refresh: false
+    name: Personal Unsecured Check Off Loan
+    provider: KCB Bank Kenya
+    provider_slug: kcb-bank-kenya
+    website: https://ke.kcbgroup.com/
+    source_url: https://ke.kcbgroup.com/products/personal-unsecured-check-off
+    start_marker: Back to Unsecured Loans
+    end_marker: You might also be interested in
+    patterns:
+      minimum_amount: 'amounts between Kes ([\d,]+)'
+      maximum_amount: 'and Kes ([\d.]+) Million'
+      maximum_term_months: 'up to (\d+) months'
+    maximum_multiplier: 1000000
+    terms:
+      minimum_amount: '20000'
+      maximum_amount: '10000000'
+      maximum_term_months: 120
+      advertised_rate: null
+      rate_period: not_disclosed
+      rate_basis: not_disclosed
+      rate_notes: Not published on the product page. Request the applicable rate, pricing basis and APR.
+      fees_notes: Not published in full; the page says charges exclude tax. Request an inclusive quote.
+      eligibility: Government employees or employees of organisations with a KCB check-off agreement.
+      security: Employer guarantee is required; confirm consequences if employment ends.
+      repayment_notes: Employer remits monthly repayments; maximum published term is 120 months.
+      early_repayment: Not published on the product page; request settlement conditions.
+      late_payment: Not published on the product page; confirm responsibility for delayed employer remittances.
+      missing_fields: [APR, Interest rate and basis, Full fees and taxes, Total repayment, Early settlement terms, Default charges]
+    documents: [National ID or passport, KRA PIN, Three recent payslips]
+  - slug: kcb-m-pesa-loan
+    automated_refresh: false
+    name: KCB M-PESA Loan
+    provider: KCB Bank Kenya
+    provider_slug: kcb-bank-kenya
+    website: https://ke.kcbgroup.com/
+    source_url: https://ke.kcbgroup.com/products/kcb-mpesa-loan
+    start_marker: Back to Mobile Loans
+    end_marker: You might also be interested in
+    patterns:
+      minimum_amount: 'Minimum KCB M-PESA Loan is Kes ([\d,]+)'
+      advertised_rate: 'KCB M-PESA loan rate at ([\d.]+)%'
+    required_marker: one-month repayment period
+    terms:
+      minimum_amount: '1000'
+      maximum_amount: null
+      maximum_term_months: 1
+      advertised_rate: '8.80'
+      rate_period: not_disclosed
+      rate_basis: not_disclosed
+      rate_notes: Provider page displays 8.80% alongside a one-month term. It does not identify this as APR or explain the rate basis; no annualisation is applied here.
+      fees_notes: Not fully itemised on the product page. Confirm included charges, taxes and net amount received.
+      eligibility: Subject to the customer's lender-assigned limit. Multiple loans are allowed within that limit.
+      security: Not published on the product page; confirm set-off and collection rights in the agreement.
+      repayment_notes: One-month repayment period. Obtain the exact due date and total amount repayable.
+      early_repayment: Not published on the product page; confirm whether any charge is refundable.
+      late_payment: Not published on the product page; request extension and default charges.
+      missing_fields: [APR, Rate basis and period, Full fees and taxes, Maximum eligible amount, Total repayment, Security terms, Early settlement terms, Default charges]
+    documents: []
+  - slug: co-operative-bank-personal-loan
+    automated_refresh: true
+    name: Co-op Bank Personal Loan
+    provider: Co-operative Bank of Kenya
+    provider_slug: co-operative-bank-of-kenya
+    website: https://www.co-opbank.co.ke/
+    source_url: https://www.co-opbank.co.ke/borrow/personal-loan/
+    start_marker: Imagine the possibilities
+    end_marker: Other Loan Offerings
+    patterns:
+      minimum_amount: 'Minimum loan amount of Ksh ([\d,]+)'
+      maximum_amount: 'Maximum loan amount: KES ([\d,]+)'
+      maximum_term_months: 'Maximum term of up to (\d+) months'
+    terms:
+      minimum_amount: '50000'
+      maximum_amount: '10000000'
+      maximum_term_months: 132
+      advertised_rate: null
+      rate_period: not_disclosed
+      rate_basis: not_disclosed
+      rate_notes: Not published on the product page. A borrower-specific written rate and APR are needed.
+      fees_notes: Not published in full. Insurance covers death and permanent disability, not retrenchment; request the premium and other charges.
+      eligibility: Regular income and salary transfer to Co-op Bank. Non-check-off customers need six months of active salary-account history; scheme rules differ.
+      security: Unsecured availability depends on employer and scheme; confirm individual conditions.
+      repayment_notes: Up to 132 months. Published limits are not guaranteed approval; obtain a written repayment schedule.
+      early_repayment: Not published on the product page; request settlement conditions.
+      late_payment: Not published on the product page; request default charges and collection terms.
+      missing_fields: [APR, Interest rate and basis, Full fees and taxes, Total repayment, Early settlement terms, Default charges]
+    documents: [National ID, Three recent payslips, KRA PIN]
+  - slug: stanbic-unsecured-personal-loan
+    automated_refresh: false
+    name: Stanbic Unsecured Personal Loan
+    provider: Stanbic Bank Kenya
+    provider_slug: stanbic-bank-kenya
+    website: https://www.stanbicbank.co.ke/
+    source_url: https://www.stanbicbank.co.ke/kenya/personal/products-and-services/borrow-for-your-needs/unsecured-personal-loan
+    start_marker: How it works
+    end_marker: We also offer
+    patterns:
+      minimum_amount: 'Minimum Loan Amount of Kes\. ([\d,]+)'
+      maximum_amount: 'Maximum Loan Amount of Kes\. ([\d.]+) million'
+      maximum_term_months: 'Maximum Loan Term of (\d+) months'
+    maximum_multiplier: 1000000
+    terms:
+      minimum_amount: '100000'
+      maximum_amount: '7000000'
+      maximum_term_months: 96
+      advertised_rate: null
+      rate_period: not_disclosed
+      rate_basis: not_disclosed
+      rate_notes: Personalised rate; no numeric rate or APR is published on the product page.
+      fees_notes: Facility fees and credit life insurance are mentioned without a full price breakdown.
+      eligibility: Lender eligibility assessment applies; the published maximum is conditional.
+      security: Advertised as unsecured. Confirm set-off and other recovery rights in the contract.
+      repayment_notes: Up to 96 months; top-up may be available after six months of repayments, subject to assessment.
+      early_repayment: Not published on the product page; request settlement conditions.
+      late_payment: Not published on the product page; request default charges and collection terms.
+      missing_fields: [APR, Interest rate and basis, Full fees and taxes, Total repayment, Early settlement terms, Default charges]
+    documents: [National ID, Proof of residence, Three months bank statements or a recent payslip, KRA PIN]

@@ -128,15 +128,19 @@ class GlobalRouteSimulationView(SimulationAPIView):
 
 
 def product_base_queryset():
-    return InvestmentProduct.objects.select_related("category", "provider").prefetch_related(
-        "source_references__source",
-        "fee_schedules__source_reference__source",
-        "liquidity_rules__source_reference__source",
-        Prefetch(
-            "rate_snapshots",
-            to_attr="prefetched_current_rates",
-            queryset=ProductRateSnapshot.objects.filter(is_current=True).order_by("-snapshot_date"),
-        ),
+    return (
+        InvestmentProduct.objects.exclude(product_type=InvestmentProduct.ProductType.LOAN)
+        .select_related("category", "provider")
+        .prefetch_related(
+            "source_references__source",
+            "fee_schedules__source_reference__source",
+            "liquidity_rules__source_reference__source",
+            Prefetch(
+                "rate_snapshots",
+                to_attr="prefetched_current_rates",
+                queryset=ProductRateSnapshot.objects.filter(is_current=True).order_by("-snapshot_date"),
+            ),
+        )
     )
 
 
@@ -315,8 +319,10 @@ class CategoryCompareSimulationView(APIView):
         serializer = CategoryCompareSimulationSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         data = serializer.validated_data
-        queryset = InvestmentProduct.objects.select_related("category", "provider").filter(
-            published_status=InvestmentProduct.PublishedStatus.PUBLISHED
+        queryset = (
+            InvestmentProduct.objects.select_related("category", "provider")
+            .filter(published_status=InvestmentProduct.PublishedStatus.PUBLISHED)
+            .exclude(product_type=InvestmentProduct.ProductType.LOAN)
         )
         if data.get("category"):
             queryset = queryset.filter(Q(category__slug=data["category"]) | Q(category__name__iexact=data["category"]))
@@ -343,9 +349,12 @@ class CategoryCompareSimulationView(APIView):
 
 
 def _published_products():
-    return InvestmentProduct.objects.select_related("category", "provider").prefetch_related(
-        "fee_schedules", "liquidity_rules", "rate_snapshots"
-    ).filter(published_status=InvestmentProduct.PublishedStatus.PUBLISHED)
+    return (
+        InvestmentProduct.objects.select_related("category", "provider")
+        .prefetch_related("fee_schedules", "liquidity_rules", "rate_snapshots")
+        .filter(published_status=InvestmentProduct.PublishedStatus.PUBLISHED)
+        .exclude(product_type=InvestmentProduct.ProductType.LOAN)
+    )
 
 
 class ProductSpecificSimulationView(APIView):

@@ -14,6 +14,8 @@ SACCO_TYPES = {InvestmentProduct.ProductType.SACCO_DEPOSIT, InvestmentProduct.Pr
 
 
 def _current_snapshot(obj):
+    if obj.product_type == InvestmentProduct.ProductType.LOAN:
+        return None
     return obj.rate_snapshots.filter(is_current=True).order_by("-snapshot_date").first()
 
 
@@ -80,6 +82,7 @@ class MarketplaceProductCardSerializer(_ProductBase):
             "provider_name",
             "category_name",
             "product_type",
+            "loan_terms",
             "currency",
             "annual_yield",
             "yield_type",
@@ -131,6 +134,7 @@ class MarketplaceProductDetailSerializer(_ProductBase):
             "provider_name",
             "category_name",
             "product_type",
+            "loan_terms",
             "currency",
             "regulator",
             "regulator_category",

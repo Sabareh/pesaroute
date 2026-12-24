@@ -14,6 +14,7 @@ import {
   SectionHeader,
   TrustBadge
 } from "../components/maliprime";
+import { siteImages } from "../lib/siteAssets";
 import { type PublicPassport, publicPassports } from "./catalog";
 
 export const metadata: Metadata = {
@@ -58,10 +59,10 @@ export default async function ProductPassportsPage({
             body="Educational passports show category, risk, liquidity, minimum amount, regulator context, beginner mistakes, documents, route notes, and disclosures before a user acts elsewhere."
           />
           <EditorialImage
-            alt="A phone and planning notebook representing educational investment product passport discovery."
+            alt={siteImages.marketplace.alt}
             caption="Product passports explain how to verify a route before acting outside PesaRoute."
             imgClassName="aspect-[16/9]"
-            src="/images/route-planning-phone.jpg"
+            src={siteImages.marketplace.src}
           />
         </header>
 
@@ -130,7 +131,7 @@ export default async function ProductPassportsPage({
 
         <section className="mt-10 grid gap-4 md:grid-cols-3">
           <PremiumCard>
-            <h2 className="text-lg font-semibold tracking-[-0.01em]">Compare with</h2>
+            <h2 className="text-lg font-semibold">Compare with</h2>
             <p className="mt-2 text-sm leading-6 text-textSecondary">
               Placeholder for side-by-side comparison. It will stay educational and avoid implying rankings.
             </p>
@@ -139,7 +140,7 @@ export default async function ProductPassportsPage({
             <EmptyState title="No matching passports" body="Try a broader category, risk level, or liquidity level." />
           ) : (
             <PremiumCard>
-              <h2 className="text-lg font-semibold tracking-[-0.01em]">{filteredPassports.length} passports shown</h2>
+              <h2 className="text-lg font-semibold">{filteredPassports.length} passports shown</h2>
               <p className="mt-2 text-sm leading-6 text-textSecondary">
                 Results are ordered for educational scanning. They are not rankings or recommendations.
               </p>

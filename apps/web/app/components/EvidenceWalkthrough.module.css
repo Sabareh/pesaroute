@@ -1,0 +1,40 @@
+.section { display: grid; gap: 28px; align-items: center; padding-block: 32px; border-bottom: 1px solid var(--c-border); color: rgb(var(--c-ink)); }
+.document { background: rgb(var(--c-surface)); border: 1px solid var(--c-borderStrong); border-radius: 4px; padding: 20px; box-shadow: 0 16px 38px rgba(30,55,80,.07); }
+.docHeader { display: flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 500; }
+.docHeader span:last-child { margin-left: auto; font-size: 12px; font-weight: 400; color: rgb(var(--c-ink2)); }
+.disclosure, .note { font-size: 12px; line-height: 1.6; color: rgb(var(--c-ink2)); margin-top: 12px; }
+.document dl { margin-top: 16px; }
+.document dl > div { border-top: 1px solid var(--c-border); padding: 8px 0 12px; }
+.document button { width: 100%; min-height: 44px; display: flex; align-items: center; gap: 8px; text-align: left; font-size: 13px; color: rgb(var(--c-ink2)); }
+.document button svg:last-child { margin-left: auto; }
+.document button[aria-pressed="true"] { color: rgb(var(--c-primaryText)); font-weight: 600; }
+.document button:focus-visible { outline: 2px solid rgb(var(--c-primaryText)); outline-offset: 2px; }
+.document dd { position: relative; overflow: hidden; font-size: 14px; padding: 8px 10px; border-radius: 3px; }
+.document dd::before { content: ""; position: absolute; inset: 0; background: rgb(var(--c-primarySoft)); transform: scaleX(0); transform-origin: left; transition: transform 420ms cubic-bezier(.16,1,.3,1); }
+.document dd.selected::before { transform: scaleX(1); }
+.document dd span { position: relative; }
+.document [data-active="true"] button svg:last-child { transform: translateX(3px); }
+.document button svg:last-child { transition: transform 240ms cubic-bezier(.16,1,.3,1); }
+.explanation h3 { font-size: 24px; line-height: 1.3; font-weight: 500; }
+.reading > p { font-size: 15px; line-height: 1.7; color: rgb(var(--c-ink2)); margin-top: 12px; }
+.reading { animation: extract 420ms cubic-bezier(.16,1,.3,1); min-height: 260px; }
+.readingControls { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 18px; font-size: 12px; color: rgb(var(--c-ink2)); }
+.readingControls strong { margin-left: 8px; font-variant-numeric: tabular-nums; font-weight: 500; }
+.readingControls > div { display: flex; }
+.readingControls button { display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid var(--c-border); color: rgb(var(--c-primaryText)); background: rgb(var(--c-surface)); }
+.readingControls button:disabled { opacity: .4; cursor: not-allowed; }
+.readingControls button:focus-visible { outline: 2px solid currentColor; outline-offset: -3px; }
+.trace { height: 36px; width: 100%; position: relative; }
+.trace::after { content: ""; position: absolute; width: 2px; left: 24px; inset-block: 0; background: #8063f3; }
+.trace svg { display: none; }
+.traceBase, .traceSignal { fill: none; stroke-width: 2; vector-effect: non-scaling-stroke; }
+.traceBase { stroke: #d1dae5; }
+.traceSignal { stroke: #8063f3; stroke-dasharray: 1; animation: trace 750ms cubic-bezier(.16,1,.3,1); }
+@keyframes trace { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes extract { from { opacity: .65; transform: translateX(-12px); clip-path: inset(0 0 6% 0); } to { opacity: 1; transform: none; clip-path: inset(0); } }
+.next { margin-top: 20px; padding-block: 16px; border-block: 1px solid var(--c-border); }
+.next span { display: block; font-size: 12px; color: rgb(var(--c-ink2)); }
+.next strong { display: block; margin-top: 5px; font-size: 15px; font-weight: 500; }
+@media (min-width: 900px) { .section { grid-template-columns: minmax(0,1fr) 80px minmax(0,1fr); gap: 0; } .trace { height: 320px; } .trace svg { display: block; width: 100%; height: 100%; overflow: visible; } .trace::after { display: none; } .reading { min-height: 290px; } }
+@media (max-width: 899px) { .section { gap: 0; } .reading { min-height: 250px; } }
+@media (prefers-reduced-motion: reduce) { .document dd::before, .document button svg:last-child { transition: none; } .traceSignal, .reading { animation: none; } }

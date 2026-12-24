@@ -1,0 +1,717 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-09-06T19:45:25.000Z",
+  "title": "Design System: PesaRoute",
+  "extensions": {
+    "fluidAndGlobe": {
+      "date": "2026-09-07",
+      "homepageRefinement": "Standalone decorative transition ribbons removed after the hero and before the final action; preserve contextual teaching graphics and the globe",
+      "record": "docs/fluid-and-globe-2026-09-07.md",
+      "supersedes": "Earlier CSS-only ribbon and native-no-3D implementation descriptions; product and typography rules remain unchanged",
+      "shader": "Original 3D gradient Perlin noise, shared GLSL source, five colours",
+      "web": "Raw WebGL fluid ribbons; Three.js geographic Points scene on Home and global learning tracks",
+      "native": "Expo GL fluid bands on Home, Learn, Marketplace; raw-GL geographic globe on Home and Learn; explicit Play",
+      "particles": 10774,
+      "geography": "Natural Earth 110m land, public domain; no ocean points or implied product coverage",
+      "globeRadiansPerSecond": 0.065,
+      "webDprCap": 2,
+      "fluidPixelBudget": 1800000,
+      "fallback": "CSS/native static colour and code-generated 42KB geographic WebP",
+      "verificationLimit": "Web and Expo-web visual checks plus native bundle exports; not physical-device GPU or frame-rate certification"
+    },
+    "productMotion": {
+      "reference": "https://stripe.com/payments/elements",
+      "record": "docs/stripe-product-motion-2026-09-06.md",
+      "scope": "Web Home, Simulate, Markets, learning illustrations, Land and Methodology; no native changes in this pass",
+      "layers": ["linked product examples", "staged chart masks", "input-linked proportions", "evidence tracing", "shared selection marker", "local panel continuity"],
+      "selectionMs": 360,
+      "panelMs": 240,
+      "artifactMs": 480,
+      "traceMs": 750,
+      "finiteAutoplayMs": 2800,
+      "financialValues": "Immediate, input-derived; never animated through fictional balances",
+      "accessibility": "Reduced-motion alternatives, no automatic replay, visibility-aware finite playback, semantic text retained"
+    },
+    "colorMeta": {
+      "primary": {
+        "role": "primary",
+        "displayName": "Action Indigo",
+        "tonalRamp": [
+          "oklch(15.00% 0.2679 277.43)",
+          "oklch(26.43% 0.2679 277.43)",
+          "oklch(37.86% 0.2679 277.43)",
+          "oklch(49.29% 0.2679 277.43)",
+          "oklch(60.71% 0.2679 277.43)",
+          "oklch(72.14% 0.2679 277.43)",
+          "oklch(83.57% 0.2679 277.43)",
+          "oklch(95.00% 0.2679 277.43)"
+        ]
+      },
+      "primaryStrong": {
+        "role": "primary",
+        "displayName": "Pressed Indigo",
+        "tonalRamp": [
+          "oklch(15.00% 0.2300 276.92)",
+          "oklch(26.43% 0.2300 276.92)",
+          "oklch(37.86% 0.2300 276.92)",
+          "oklch(49.29% 0.2300 276.92)",
+          "oklch(60.71% 0.2300 276.92)",
+          "oklch(72.14% 0.2300 276.92)",
+          "oklch(83.57% 0.2300 276.92)",
+          "oklch(95.00% 0.2300 276.92)"
+        ]
+      },
+      "primaryText": {
+        "role": "primary",
+        "displayName": "Readable Indigo",
+        "tonalRamp": [
+          "oklch(15.00% 0.2679 277.43)",
+          "oklch(26.43% 0.2679 277.43)",
+          "oklch(37.86% 0.2679 277.43)",
+          "oklch(49.29% 0.2679 277.43)",
+          "oklch(60.71% 0.2679 277.43)",
+          "oklch(72.14% 0.2679 277.43)",
+          "oklch(83.57% 0.2679 277.43)",
+          "oklch(95.00% 0.2679 277.43)"
+        ]
+      },
+      "primarySoft": {
+        "role": "primary",
+        "displayName": "Learning Tint",
+        "tonalRamp": [
+          "oklch(15.00% 0.0323 289.59)",
+          "oklch(26.43% 0.0323 289.59)",
+          "oklch(37.86% 0.0323 289.59)",
+          "oklch(49.29% 0.0323 289.59)",
+          "oklch(60.71% 0.0323 289.59)",
+          "oklch(72.14% 0.0323 289.59)",
+          "oklch(83.57% 0.0323 289.59)",
+          "oklch(95.00% 0.0323 289.59)"
+        ]
+      },
+      "page": {
+        "role": "neutral",
+        "displayName": "Cool Canvas",
+        "tonalRamp": [
+          "oklch(15.00% 0.0051 247.88)",
+          "oklch(26.43% 0.0051 247.88)",
+          "oklch(37.86% 0.0051 247.88)",
+          "oklch(49.29% 0.0051 247.88)",
+          "oklch(60.71% 0.0051 247.88)",
+          "oklch(72.14% 0.0051 247.88)",
+          "oklch(83.57% 0.0051 247.88)",
+          "oklch(95.00% 0.0051 247.88)"
+        ]
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "White Surface",
+        "tonalRamp": [
+          "oklch(15.00% 0.0000 0.00)",
+          "oklch(26.43% 0.0000 0.00)",
+          "oklch(37.86% 0.0000 0.00)",
+          "oklch(49.29% 0.0000 0.00)",
+          "oklch(60.71% 0.0000 0.00)",
+          "oklch(72.14% 0.0000 0.00)",
+          "oklch(83.57% 0.0000 0.00)",
+          "oklch(95.00% 0.0000 0.00)"
+        ]
+      },
+      "surfaceSubtle": {
+        "role": "neutral",
+        "displayName": "Subtle Surface",
+        "tonalRamp": [
+          "oklch(15.00% 0.0076 241.66)",
+          "oklch(26.43% 0.0076 241.66)",
+          "oklch(37.86% 0.0076 241.66)",
+          "oklch(49.29% 0.0076 241.66)",
+          "oklch(60.71% 0.0076 241.66)",
+          "oklch(72.14% 0.0076 241.66)",
+          "oklch(83.57% 0.0076 241.66)",
+          "oklch(95.00% 0.0076 241.66)"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Decision Ink",
+        "tonalRamp": [
+          "oklch(15.00% 0.0604 251.32)",
+          "oklch(26.43% 0.0604 251.32)",
+          "oklch(37.86% 0.0604 251.32)",
+          "oklch(49.29% 0.0604 251.32)",
+          "oklch(60.71% 0.0604 251.32)",
+          "oklch(72.14% 0.0604 251.32)",
+          "oklch(83.57% 0.0604 251.32)",
+          "oklch(95.00% 0.0604 251.32)"
+        ]
+      },
+      "ink2": {
+        "role": "neutral",
+        "displayName": "Reading Ink",
+        "tonalRamp": [
+          "oklch(15.00% 0.0373 248.69)",
+          "oklch(26.43% 0.0373 248.69)",
+          "oklch(37.86% 0.0373 248.69)",
+          "oklch(49.29% 0.0373 248.69)",
+          "oklch(60.71% 0.0373 248.69)",
+          "oklch(72.14% 0.0373 248.69)",
+          "oklch(83.57% 0.0373 248.69)",
+          "oklch(95.00% 0.0373 248.69)"
+        ]
+      },
+      "ink3": {
+        "role": "neutral",
+        "displayName": "Metadata Ink",
+        "tonalRamp": [
+          "oklch(15.00% 0.0320 263.30)",
+          "oklch(26.43% 0.0320 263.30)",
+          "oklch(37.86% 0.0320 263.30)",
+          "oklch(49.29% 0.0320 263.30)",
+          "oklch(60.71% 0.0320 263.30)",
+          "oklch(72.14% 0.0320 263.30)",
+          "oklch(83.57% 0.0320 263.30)",
+          "oklch(95.00% 0.0320 263.30)"
+        ]
+      },
+      "border": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "tonalRamp": [
+          "oklch(15.00% 0.0097 252.81)",
+          "oklch(26.43% 0.0097 252.81)",
+          "oklch(37.86% 0.0097 252.81)",
+          "oklch(49.29% 0.0097 252.81)",
+          "oklch(60.71% 0.0097 252.81)",
+          "oklch(72.14% 0.0097 252.81)",
+          "oklch(83.57% 0.0097 252.81)",
+          "oklch(95.00% 0.0097 252.81)"
+        ]
+      },
+      "borderStrong": {
+        "role": "neutral",
+        "displayName": "Strong Boundary",
+        "tonalRamp": [
+          "oklch(15.00% 0.0483 248.43)",
+          "oklch(26.43% 0.0483 248.43)",
+          "oklch(37.86% 0.0483 248.43)",
+          "oklch(49.29% 0.0483 248.43)",
+          "oklch(60.71% 0.0483 248.43)",
+          "oklch(72.14% 0.0483 248.43)",
+          "oklch(83.57% 0.0483 248.43)",
+          "oklch(95.00% 0.0483 248.43)"
+        ]
+      },
+      "emerald": {
+        "role": "tertiary",
+        "displayName": "Completion Green",
+        "tonalRamp": [
+          "oklch(15.00% 0.1160 158.69)",
+          "oklch(26.43% 0.1160 158.69)",
+          "oklch(37.86% 0.1160 158.69)",
+          "oklch(49.29% 0.1160 158.69)",
+          "oklch(60.71% 0.1160 158.69)",
+          "oklch(72.14% 0.1160 158.69)",
+          "oklch(83.57% 0.1160 158.69)",
+          "oklch(95.00% 0.1160 158.69)"
+        ]
+      },
+      "warning": {
+        "role": "tertiary",
+        "displayName": "Caution Amber",
+        "tonalRamp": [
+          "oklch(15.00% 0.1207 66.44)",
+          "oklch(26.43% 0.1207 66.44)",
+          "oklch(37.86% 0.1207 66.44)",
+          "oklch(49.29% 0.1207 66.44)",
+          "oklch(60.71% 0.1207 66.44)",
+          "oklch(72.14% 0.1207 66.44)",
+          "oklch(83.57% 0.1207 66.44)",
+          "oklch(95.00% 0.1207 66.44)"
+        ]
+      },
+      "danger": {
+        "role": "tertiary",
+        "displayName": "Risk Red",
+        "tonalRamp": [
+          "oklch(15.00% 0.2019 25.94)",
+          "oklch(26.43% 0.2019 25.94)",
+          "oklch(37.86% 0.2019 25.94)",
+          "oklch(49.29% 0.2019 25.94)",
+          "oklch(60.71% 0.2019 25.94)",
+          "oklch(72.14% 0.2019 25.94)",
+          "oklch(83.57% 0.2019 25.94)",
+          "oklch(95.00% 0.2019 25.94)"
+        ]
+      },
+      "info": {
+        "role": "secondary",
+        "displayName": "Information Blue",
+        "tonalRamp": [
+          "oklch(15.00% 0.1389 241.97)",
+          "oklch(26.43% 0.1389 241.97)",
+          "oklch(37.86% 0.1389 241.97)",
+          "oklch(49.29% 0.1389 241.97)",
+          "oklch(60.71% 0.1389 241.97)",
+          "oklch(72.14% 0.1389 241.97)",
+          "oklch(83.57% 0.1389 241.97)",
+          "oklch(95.00% 0.1389 241.97)"
+        ]
+      },
+      "surfaceInk": {
+        "role": "neutral",
+        "displayName": "Brand Dark",
+        "tonalRamp": [
+          "oklch(15.00% 0.0962 276.24)",
+          "oklch(26.43% 0.0962 276.24)",
+          "oklch(37.86% 0.0962 276.24)",
+          "oklch(49.29% 0.0962 276.24)",
+          "oklch(60.71% 0.0962 276.24)",
+          "oklch(72.14% 0.0962 276.24)",
+          "oklch(83.57% 0.0962 276.24)",
+          "oklch(95.00% 0.0962 276.24)"
+        ]
+      },
+      "ribbonTurquoise": {
+        "role": "secondary",
+        "displayName": "Ribbon Turquoise",
+        "purpose": "Native and section-edge artwork. Web spectrum locally starts at #33D8CB; not a financial-status token.",
+        "tonalRamp": [
+          "oklch(15.00% 0.1304 186.80)",
+          "oklch(26.43% 0.1304 186.80)",
+          "oklch(37.86% 0.1304 186.80)",
+          "oklch(49.29% 0.1304 186.80)",
+          "oklch(60.71% 0.1304 186.80)",
+          "oklch(72.14% 0.1304 186.80)",
+          "oklch(83.57% 0.1304 186.80)",
+          "oklch(95.00% 0.1304 186.80)"
+        ]
+      },
+      "ribbonCoral": {
+        "role": "secondary",
+        "displayName": "Ribbon Coral",
+        "purpose": "Multi-hue component artwork, not error, loss, or investment performance.",
+        "tonalRamp": [
+          "oklch(15.00% 0.1558 32.30)",
+          "oklch(26.43% 0.1558 32.30)",
+          "oklch(37.86% 0.1558 32.30)",
+          "oklch(49.29% 0.1558 32.30)",
+          "oklch(60.71% 0.1558 32.30)",
+          "oklch(72.14% 0.1558 32.30)",
+          "oklch(83.57% 0.1558 32.30)",
+          "oklch(95.00% 0.1558 32.30)"
+        ]
+      },
+      "ribbonAmber": {
+        "role": "secondary",
+        "displayName": "Ribbon Amber",
+        "purpose": "Multi-hue component artwork, separate from semantic caution amber.",
+        "tonalRamp": [
+          "oklch(15.00% 0.1277 74.50)",
+          "oklch(26.43% 0.1277 74.50)",
+          "oklch(37.86% 0.1277 74.50)",
+          "oklch(49.29% 0.1277 74.50)",
+          "oklch(60.71% 0.1277 74.50)",
+          "oklch(72.14% 0.1277 74.50)",
+          "oklch(83.57% 0.1277 74.50)",
+          "oklch(95.00% 0.1277 74.50)"
+        ]
+      },
+      "ribbonViolet": {
+        "role": "secondary",
+        "displayName": "Ribbon Violet",
+        "purpose": "Multi-hue component artwork, separate from indigo actions and selection.",
+        "tonalRamp": [
+          "oklch(15.00% 0.2064 287.85)",
+          "oklch(26.43% 0.2064 287.85)",
+          "oklch(37.86% 0.2064 287.85)",
+          "oklch(49.29% 0.2064 287.85)",
+          "oklch(60.71% 0.2064 287.85)",
+          "oklch(72.14% 0.2064 287.85)",
+          "oklch(83.57% 0.2064 287.85)",
+          "oklch(95.00% 0.2064 287.85)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Inter Hero",
+        "purpose": "Current Home hero: 40px/800, line-height 1.06; fixed steps to 56px at 640px, 64px at 1024px, and 72px at 1536px. Earlier 46/62/72px role is historical; not a compact-tool scale."
+      },
+      "headline": {
+        "displayName": "Inter Page Title",
+        "purpose": "Shared page title: 28px/800, then 40px at 640px. Source-specific roles coexist."
+      },
+      "title": {
+        "displayName": "Inter Component Title",
+        "purpose": "Restrained 20px/500 subhead; LearningFigure has local 1.35 line-height and an 18px compact variant."
+      },
+      "body": {
+        "displayName": "Inter Body",
+        "purpose": "Readable 16px practical explanations; body utility line-height 1.55."
+      },
+      "control": {
+        "displayName": "Inter Action",
+        "purpose": "14px/600 shared action labels with zero tracking."
+      },
+      "label": {
+        "displayName": "Inter Field Label",
+        "purpose": "13px/600 field labels; other metadata varies by context, always zero tracking."
+      }
+    },
+    "shadows": [
+      {
+        "name": "card",
+        "value": "none",
+        "purpose": "Current flat card baseline; PremiumCard has no default shadow."
+      },
+      {
+        "name": "overlay",
+        "value": "inset 0 1px 0 rgb(255 255 255 / 0.1), 0 50px 100px -20px rgb(50 50 93 / 0.25), 0 30px 60px -30px rgb(0 0 0 / 0.3)",
+        "purpose": "Light-mode layered shadow on actual dialog and mobile navigation surfaces."
+      },
+      {
+        "name": "overlay-dark",
+        "value": "inset 0 1px 0 rgb(255 255 255 / 0.1), 0 40px 80px -20px rgb(0 0 0 / 0.6), 0 20px 40px -20px rgb(0 0 0 / 0.5)",
+        "purpose": "html.dark overlay override; content remains opaque."
+      },
+      {
+        "name": "action",
+        "value": "0 4px 8px -2px rgb(50 50 93 / 0.18), 0 2px 4px -1px rgb(10 37 64 / 0.12)",
+        "purpose": "Eligible fine-pointer hover lift for shared actions."
+      },
+      {
+        "name": "action-dark",
+        "value": "0 4px 10px -2px rgb(0 0 0 / 0.4)",
+        "purpose": "html.dark action-shadow override."
+      },
+      {
+        "name": "soft",
+        "value": "0 16px 40px rgba(17, 17, 15, 0.08)",
+        "purpose": "Retained selective light elevation, not the new overlay recipe or default section style."
+      },
+      {
+        "name": "soft-dark",
+        "value": "0 24px 60px rgba(0, 0, 0, 0.5)",
+        "purpose": "Retained html.dark soft-shadow override."
+      }
+    ],
+    "motion": [
+      {
+        "name": "duration-control",
+        "value": "220ms",
+        "purpose": "Implemented shared action and navigation underline feedback with explicit properties."
+      },
+      {
+        "name": "duration-composition",
+        "value": "400ms",
+        "purpose": "Defined in CSS but no consumer found in the inspected app; not a completed retiming of all sequences."
+      },
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Current shared control easing; not a reverse-engineered Stripe timing claim."
+      },
+      {
+        "name": "ribbon-colour-loop",
+        "value": "16s cubic-bezier(.45,0,.55,1) infinite alternate",
+        "purpose": "Colour transform on the two Home transition ribbons only, while visible, foreground, motion allowed, sampled saveData off, and local Pause off."
+      },
+      {
+        "name": "ribbon-light-loop",
+        "value": "13s cubic-bezier(.45,0,.55,1) infinite alternate",
+        "purpose": "Light transform on eligible Home transition ribbons; same gates as the colour loop."
+      },
+      {
+        "name": "ribbon-finite-light",
+        "value": "900ms cubic-bezier(.16,1,.3,1) 1 both",
+        "purpose": "Single light pass on web accents and MoneySculpture backdrop, not a loop; resumes only while eligible."
+      },
+      {
+        "name": "native-ribbon-entry",
+        "value": "620ms Easing.out(Easing.cubic)",
+        "purpose": "Finite RN Animated entry, 16 layout units before the target; useNativeDriver true and isInteraction false."
+      },
+      {
+        "name": "native-ribbon-selection",
+        "value": "280ms Easing.out(Easing.cubic)",
+        "purpose": "Finite labelled goal/panel/purpose response within -14 to +14 layout units. AppState and Reduce Motion settle it; no continuous native loop."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px"
+      },
+      {
+        "name": "content-frame",
+        "value": "1280px"
+      },
+      {
+        "name": "learning-figure-wide",
+        "value": "1000px"
+      },
+      {
+        "name": "home-hero-xl",
+        "value": "1536px"
+      },
+      {
+        "name": "money-scene-compact-max",
+        "value": "760px"
+      }
+    ],
+    "diagonalColourSystem": {
+      "recordedDate": "2026-09-06",
+      "record": "docs/diagonal-colour-system-2026-09-06.md",
+      "scope": "Implemented colour/motion extension, not a redesign roadmap or whole-website Stripe-parity verdict.",
+      "web": {
+        "source": [
+          "apps/web/app/components/ColorRibbon.tsx",
+          "apps/web/app/components/ColorRibbon.module.css",
+          "apps/web/app/globals.css"
+        ],
+        "placements": {
+          "transition": [
+            "Home after photographic hero, before existing MoneySculpture (spectrum)",
+            "Home before final CTA (warm)"
+          ],
+          "stage": [
+            "Behind existing MoneySculpture inside isolated scene (warm)"
+          ],
+          "accent": [
+            "Learn (spectrum)",
+            "Markets including category routes (cool)",
+            "Simulate (warm)",
+            "Land (warm)",
+            "Pricing (warm)",
+            "Methodology (cool)"
+          ],
+          "diagonalDark": [
+            "Home simulator narrative",
+            "Home privacy narrative"
+          ],
+          "diagonalCool": [
+            "Learn costs example",
+            "Land evidence practice",
+            "Pricing planned-access statement"
+          ]
+        },
+        "geometry": {
+          "backgroundSkew": "-6deg",
+          "accentSkew": "-1.5deg",
+          "transitionHeight": "184px; 110px below 640px",
+          "accentHeight": "48px; 28px below 640px",
+          "accentTopMargin": "16px; 12px below 640px",
+          "sectionBlockMarginPadding": "88px/56px; 44px/28px below 640px",
+          "stage": "Absolute z-index -1; plane vertical insets 48%/5%, 52%/10% below 640px; existing scene 440px, 290px up to 760px",
+          "control": "44x44px, 6px corners; labelled Pause/Play only on transitions when motion allowed",
+          "content": "Upright; no transform on headings, controls, tables, figures, or section content"
+        },
+        "motionGates": "IntersectionObserver visibility AND document foreground AND reduced motion off AND sampled saveData off AND local Pause off. Starts paused; forced-colours hides ribbons.",
+        "limits": "data-motion indicates eligibility/play state, not active movement after a finite pass. No connection-change subscription. Local light transition/stage surfaces do not establish universal dark parity.",
+        "homeAmount": "Six choices retained in solid decision-start panel, including private; heading, feedback, stops, and finder link follow selection."
+      },
+      "native": {
+        "source": "apps/mobile/src/components/DiagonalSection.tsx",
+        "placements": [
+          {
+            "screen": "HomeScreen",
+            "size": "compact",
+            "height": 40,
+            "position": "selected labelled goal"
+          },
+          {
+            "screen": "LearnScreen",
+            "size": "overview",
+            "height": 48,
+            "position": "active learning panel"
+          },
+          {
+            "screen": "MarketplaceScreen",
+            "size": "compact",
+            "height": 40,
+            "position": "selected purpose in home/Compare introduction"
+          },
+          {
+            "screen": "SimulatorsScreen",
+            "size": "quiet",
+            "height": 28,
+            "position": "default 0.5, entry only"
+          }
+        ],
+        "dependencies": "Existing React Native Animated and react-native-svg LinearGradient; no new package",
+        "layout": "Default gutter 18 RN units; edge-to-edge clipped SVG join, upright children on themed surface/page colours, per-instance gradient IDs",
+        "motion": "Finite entry/selection only, target clamp -14..14 units. Pending/failed Reduce Motion read settles artwork; AppState and Reduce Motion stop animation. Resume alone does not replay entry; no viewport observer.",
+        "accessibility": "Decorative join ignores pointer input and is hidden from accessibility; children remain normal readable content.",
+        "excluded": "Native Land, native 3D, new native Inter rollout, and physical OS conformance verification"
+      },
+      "budget": "No new package, raster/video asset, or rendering engine. Existing Three.js and fallbacks retained. Timings/dimensions are implementation limits, not measured FPS, battery, memory, network, or page-performance results.",
+      "reference": {
+        "origin": "User-recorded Stripe reference video, not PesaRoute build capture; live Elements reportedly reinspected",
+        "duration": "3:13.51",
+        "dimensions": "1902x904",
+        "studyFrames": [
+          "artifacts/stripe-video-study-2026-09-06/contact-sheet.jpg",
+          "artifacts/stripe-video-study-2026-09-06/elements-motion.jpg",
+          "artifacts/stripe-video-study-2026-09-06/pricing-motion.jpg"
+        ],
+        "restriction": "Do not embed or label these Stripe frames as PesaRoute output; no copied Stripe assets in product or generated-image changes"
+      },
+      "verification": {
+        "provenance": "Implementation/parent handoff; not rerun in this documentation-only pass",
+        "web": "Final optimized build after picker fix: 26.7s compilation, 139 static pages, exit 0; lint/typecheck and 8 editorial/3D logic tests passed",
+        "mobile": "Gradient owner final typecheck and parent reconfirmation of typecheck, 28 tests, Expo dependency check passed; no mobile lint result",
+        "dom": "Initial and final rounds each 18/18: six routes x 390/768/1440, true sizes, no horizontal overflow, no broken visible images, one ribbon on each checked route. Exact six names not supplied; not a Home ribbon count or screenshot matrix.",
+        "inlineWeb": "Representative final phone/desktop Home and nonblank ready MoneySculpture; expense values 10000/30000/10000, Pause data-motion paused, private heading/finder query, -6deg background matrix with upright copy",
+        "inlineNative": "Expo-web 390px final Home/Learn/Compare/Simulators without overflow; Emergency fund selection translateX -10 toward -13.932 transient; earlier dark-theme browser preview",
+        "review": "Independent scoped code verdict SHIP, no actionable defects; not visual/full-site Stripe parity",
+        "limitations": "Inline-only partial visual evidence, no exportable screenshot files/full captured matrix. CUA read-only wrapper lacks canvas getContext: no direct pixel check. No physical OS font/Reduce Motion, complete accessibility, or performance audit."
+      },
+      "history": "Earlier 2026-09-06 shared-style statement 'no angled section was added' and blanket 'native unchanged' apply to their earlier passes only. Older 130/55 checks and pixel evidence do not verify this extension."
+    }
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Current 6px shared primary action: 44px minimum height, eligible fine-pointer lift, press reset, visible focus, and reduced-motion suppression. Preview uses the real learning destination; it does not add a disabled API to ActionProps.",
+      "html": "<a class=\"ds-btn-primary\" href=\"/learn\">Start learning<svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 12h14m-7-7 7 7-7 7\"/></svg></a>",
+      "css": ".ds-btn-primary { font-family: var(--font-sans, \"Inter Variable\", Inter, \"Segoe UI\", sans-serif); letter-spacing: 0; display: inline-flex; min-height: 44px; align-items: center; justify-content: center; gap: 8px; border: 0; border-radius: 6px; background: rgb(var(--c-primary, 83 58 253)); color: #fff; padding: 0 20px; font-size: 14px; font-weight: 600; line-height: 20px; cursor: pointer; transform: translateY(0); transition: transform var(--duration-control, 220ms) var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1)), background-color var(--duration-control, 220ms) var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1)), border-color var(--duration-control, 220ms) var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1)), box-shadow var(--duration-control, 220ms) var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1)), color var(--duration-control, 220ms) var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1)); } .ds-btn-primary:hover { background: rgb(var(--c-primaryStrong, 68 52 212));  } .ds-btn-primary:focus-visible { outline: 3px solid rgb(var(--c-primaryText, 83 58 253)); outline-offset: 3px; box-shadow: 0 0 0 1px rgb(var(--c-surface, 255 255 255)); } @media (hover: hover) and (pointer: fine) { .ds-btn-primary:not(:disabled):not([aria-disabled=\"true\"]):hover { transform: translateY(-2px); box-shadow: var(--shadow-action, 0 4px 8px -2px rgb(50 50 93 / 0.18), 0 2px 4px -1px rgb(10 37 64 / 0.12)); } } .ds-btn-primary:not(:disabled):not([aria-disabled=\"true\"]):active { transform: translateY(0); box-shadow: none; } .ds-btn-primary svg { transition: transform var(--duration-control, 220ms) var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1)); } .ds-btn-primary:not(:disabled):not([aria-disabled=\"true\"]):hover svg { transform: translateX(2px); } @media (prefers-reduced-motion: reduce) { .ds-btn-primary, .ds-btn-primary:not(:disabled):not([aria-disabled=\"true\"]):hover, .ds-btn-primary:not(:disabled):not([aria-disabled=\"true\"]):active, .ds-btn-primary:not(:disabled):not([aria-disabled=\"true\"]):hover svg { transform: none; } } .ds-btn-primary { text-decoration: none; }"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Current supporting action with an opaque themed surface, hairline border, stronger hover boundary, and shared action feedback.",
+      "html": "<a class=\"ds-btn-secondary\" href=\"/marketplace/compare\">Compare options<svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 12h14m-7-7 7 7-7 7\"/></svg></a>",
+      "css": ".ds-btn-secondary { font-family: var(--font-sans, \"Inter Variable\", Inter, \"Segoe UI\", sans-serif); letter-spacing: 0; display: inline-flex; min-height: 44px; align-items: center; justify-content: center; gap: 8px; border: 1px solid var(--c-border, #e3e8ee); border-radius: 6px; background: rgb(var(--c-surface, 255 255 255)); color: rgb(var(--c-ink, 10 37 64)); padding: 0 20px; font-size: 14px; font-weight: 600; line-height: 20px; cursor: pointer; transform: translateY(0); transition: transform var(--duration-control, 220ms) var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1)), background-color var(--duration-control, 220ms) var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1)), border-color var(--duration-control, 220ms) var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1)), box-shadow var(--duration-control, 220ms) var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1)), color var(--duration-control, 220ms) var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1)); } .ds-btn-secondary:hover { background: rgb(var(--c-surfaceSubtle, 238 243 247)); border-color: var(--c-borderStrong, #a8c3de); } .ds-btn-secondary:focus-visible { outline: 3px solid rgb(var(--c-primaryText, 83 58 253)); outline-offset: 3px; box-shadow: 0 0 0 1px rgb(var(--c-surface, 255 255 255)); } @media (hover: hover) and (pointer: fine) { .ds-btn-secondary:not(:disabled):not([aria-disabled=\"true\"]):hover { transform: translateY(-2px); box-shadow: var(--shadow-action, 0 4px 8px -2px rgb(50 50 93 / 0.18), 0 2px 4px -1px rgb(10 37 64 / 0.12)); } } .ds-btn-secondary:not(:disabled):not([aria-disabled=\"true\"]):active { transform: translateY(0); box-shadow: none; } .ds-btn-secondary svg { transition: transform var(--duration-control, 220ms) var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1)); } .ds-btn-secondary:not(:disabled):not([aria-disabled=\"true\"]):hover svg { transform: translateX(2px); } @media (prefers-reduced-motion: reduce) { .ds-btn-secondary, .ds-btn-secondary:not(:disabled):not([aria-disabled=\"true\"]):hover, .ds-btn-secondary:not(:disabled):not([aria-disabled=\"true\"]):active, .ds-btn-secondary:not(:disabled):not([aria-disabled=\"true\"]):hover svg { transform: none; } } .ds-btn-secondary { text-decoration: none; }"
+    },
+    {
+      "name": "Standard Card",
+      "kind": "card",
+      "refersTo": "card-standard",
+      "description": "PremiumCard is flat, 6px-cornered, and padded 20px/24px; card/panel tokens elsewhere cap at 8px. A noninteractive record, not a floating section.",
+      "html": "<article class=\"ds-card\"><h3>Check access before yield</h3><p>Keep the source date and withdrawal terms beside the figure you compare.</p></article>",
+      "css": ".ds-card { font-family: var(--font-sans, \"Inter Variable\", Inter, \"Segoe UI\", sans-serif); letter-spacing: 0; border: 1px solid var(--c-border, #e3e8ee); border-radius: 6px; background: rgb(var(--c-surface, 255 255 255)); color: rgb(var(--c-ink, 10 37 64)); padding: 20px; } .ds-card h3 { margin: 0 0 8px; font-size: 18px; line-height: 28px; font-weight: 600; } .ds-card p { margin: 0; color: rgb(var(--c-ink2, 66 84 102)); font-size: 14px; line-height: 24px; } @media (min-width: 640px) { .ds-card { padding: 24px; } }"
+    },
+    {
+      "name": "Text Field",
+      "kind": "input",
+      "refersTo": "field-standard",
+      "description": "Current Field/Input visual recipe: 6px corners, 14px input text, labelled wrapper, focus ring, and disabled opacity. Its compact default does not certify the 44px touch-target goal.",
+      "html": "<label class=\"ds-field\"><span>Search products</span><input type=\"search\" placeholder=\"Money market fund\" /></label>",
+      "css": ".ds-field { font-family: var(--font-sans, \"Inter Variable\", Inter, \"Segoe UI\", sans-serif); letter-spacing: 0; display: block; color: rgb(var(--c-ink2, 66 84 102)); font-size: 13px; font-weight: 600; line-height: 1.5; } .ds-field > span { display: block; margin-bottom: 6px; } .ds-field input { font-family: var(--font-sans, \"Inter Variable\", Inter, \"Segoe UI\", sans-serif); letter-spacing: 0; display: block; width: 100%; border: 1px solid var(--c-border, #e3e8ee); border-radius: 6px; background: rgb(var(--c-surface, 255 255 255)); color: rgb(var(--c-ink, 10 37 64)); padding: 8px 12px; font-size: 14px; line-height: 20px; font-weight: 400; transition: border-color 150ms cubic-bezier(0.4, 0, 0.2, 1), box-shadow 150ms cubic-bezier(0.4, 0, 0.2, 1); } .ds-field input::placeholder { color: rgb(var(--c-ink3, 105 115 134)); } .ds-field input:focus { outline: none; border-color: rgb(var(--c-primary, 83 58 253) / 0.5); } .ds-field input:focus-visible { box-shadow: 0 0 0 4px rgb(var(--c-accent, 102 94 253) / 0.25); } .ds-field input:disabled { opacity: 0.6; }"
+    },
+    {
+      "name": "Filter Chip",
+      "kind": "chip",
+      "refersTo": "filter-chip",
+      "description": "Current pill-shaped filter recipe, distinct from the display-only GoalChip. Selected and unselected specimens are static state previews, not a simulated filtering workflow.",
+      "html": "<div class=\"ds-chip-row\"><button type=\"button\" class=\"ds-chip\" aria-pressed=\"false\">Emergency fund</button><button type=\"button\" class=\"ds-chip\" aria-pressed=\"true\">First investment</button></div>",
+      "css": ".ds-chip-row { display: flex; flex-wrap: wrap; gap: 8px; } .ds-chip { font-family: var(--font-sans, \"Inter Variable\", Inter, \"Segoe UI\", sans-serif); letter-spacing: 0; border: 1px solid var(--c-border, #e3e8ee); border-radius: 9999px; background: transparent; color: rgb(var(--c-ink2, 66 84 102)); padding: 7px 14px; font-size: 13px; line-height: 1.5; font-weight: 600; cursor: pointer; transition: border-color 150ms cubic-bezier(0.4, 0, 0.2, 1), color 150ms cubic-bezier(0.4, 0, 0.2, 1); } .ds-chip:not([aria-pressed=\"true\"]):hover { border-color: var(--c-borderStrong, #a8c3de); } .ds-chip[aria-pressed=\"true\"] { border-color: rgb(var(--c-primary, 83 58 253)); background: rgb(var(--c-primary, 83 58 253)); color: #fff; } .ds-chip:focus-visible { outline: none; box-shadow: 0 0 0 4px rgb(var(--c-accent, 102 94 253) / 0.25); }"
+    },
+    {
+      "name": "Site Navigation",
+      "kind": "nav",
+      "refersTo": "app-navigation",
+      "description": "Open AppFrame navigation with a 2px left-origin underline and aria-current active state, not the obsolete green pill shell. Marketing active-state logic is not asserted to be identical.",
+      "html": "<nav class=\"ds-nav\" aria-label=\"PesaRoute\"><a href=\"/learn\" aria-current=\"page\">Learn</a><a href=\"/simulate\">Simulate</a><a href=\"/marketplace\">Markets</a></nav>",
+      "css": ".ds-nav { font-family: var(--font-sans, \"Inter Variable\", Inter, \"Segoe UI\", sans-serif); letter-spacing: 0; display: flex; flex-wrap: wrap; background: rgb(var(--c-surface, 255 255 255)); } .ds-nav a { position: relative; display: inline-flex; min-height: 44px; align-items: center; padding: 0 12px; color: rgb(var(--c-ink2, 66 84 102)); font-size: 14px; line-height: 20px; text-decoration: none; transition: color var(--duration-control, 220ms) var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1)); } .ds-nav a[aria-current=\"page\"] { color: rgb(var(--c-primaryText, 83 58 253)); font-weight: 600; } .ds-nav a:hover { color: rgb(var(--c-primaryText, 83 58 253)); } .ds-nav a::after { content: \"\"; position: absolute; inset-inline: 12px; bottom: 0; height: 2px; background: currentColor; transform: scaleX(0); transform-origin: left; transition: transform var(--duration-control, 220ms) var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1)); } .ds-nav a:is(:hover, :focus-visible, [aria-current=\"page\"])::after { transform: scaleX(1); } .ds-nav a:focus-visible { outline: 3px solid rgb(var(--c-primaryText, 83 58 253)); outline-offset: 3px; box-shadow: 0 0 0 1px rgb(var(--c-surface, 255 255 255)); } @media (prefers-reduced-motion: reduce) { .ds-nav a::after { transition: none; } }"
+    },
+    {
+      "name": "Dialog Surface",
+      "kind": "custom",
+      "refersTo": "dialog",
+      "description": "Static preview of the current 8px opaque dialog surface and multilayer elevation. Runtime Modal owns focus trapping, dismissal, scroll locking, and focus return; this CSS specimen does not simulate that behavior.",
+      "html": "<section class=\"ds-dialog\"><h2>Calculation detail</h2><p>Illustrative inputs and assumptions remain visible with the result.</p></section>",
+      "css": ".ds-dialog { font-family: var(--font-sans, \"Inter Variable\", Inter, \"Segoe UI\", sans-serif); letter-spacing: 0; position: relative; max-width: 448px; border: 1px solid var(--c-border, #e3e8ee); border-radius: 8px; background: rgb(var(--c-surface, 255 255 255)); color: rgb(var(--c-ink, 10 37 64)); padding: 24px 48px 24px 24px; box-shadow: var(--shadow-overlay, inset 0 1px 0 rgb(255 255 255 / 0.1), 0 50px 100px -20px rgb(50 50 93 / 0.25), 0 30px 60px -30px rgb(0 0 0 / 0.3)); } .ds-dialog h2 { margin: 0 0 12px; font-size: 24px; line-height: 32px; font-weight: 600; } .ds-dialog p { margin: 0; font-size: 14px; line-height: 24px; color: rgb(var(--c-ink2, 66 84 102)); }"
+    },
+    {
+      "name": "Colour Ribbon Accent",
+      "kind": "custom",
+      "description": "Static framework-free specimen of the implemented spectrum accent: -1.5-degree background-only plane, 48px/28px height. It intentionally does not autoplay or simulate runtime visibility/preference/pause gates.",
+      "html": "<div class=\"ds-ribbon-accent\" aria-hidden=\"true\"><div class=\"ds-ribbon-plane\"><div class=\"ds-ribbon-colour\"></div><div class=\"ds-ribbon-light\"></div></div></div>",
+      "css": ".ds-ribbon-accent { position: relative; isolation: isolate; overflow: hidden; width: 100%; height: 48px; margin-top: 16px; pointer-events: none; } .ds-ribbon-plane { position: absolute; inset: 20% -5%; overflow: hidden; transform: skewY(-1.5deg) translateZ(0); background: #33d8cb; box-shadow: inset 0 1px 0 rgb(255 255 255 / 50%); } .ds-ribbon-colour { position: absolute; inset: -70% -20%; background: linear-gradient(115deg, #33d8cb 0%, #5acbe5 20%, #8063f3 42%, #ec75b6 59%, #ff836b 78%, #ffc168 100%); } .ds-ribbon-light { position: absolute; inset: -100% -40%; background: linear-gradient(165deg, transparent 31%, rgb(255 240 187 / 35%) 40%, rgb(91 240 219 / 45%) 49%, transparent 58%); transform: translateX(-10%) rotate(-4deg); } @media (max-width: 639px) { .ds-ribbon-accent { height: 28px; margin-top: 12px; } } @media (forced-colors: active) { .ds-ribbon-accent { display: none; } }"
+    },
+    {
+      "name": "Diagonal Narrative Section",
+      "kind": "custom",
+      "description": "Static dark narrative-section specimen with the implemented -6-degree pseudo-element plane and turquoise/violet edge marks. Copy is upright and unframed; this is neither a build screenshot nor a native renderer.",
+      "html": "<section class=\"ds-diagonal\"><h2>Test the trade-offs before you test your money.</h2></section>",
+      "css": ".ds-diagonal { position: relative; isolation: isolate; margin-block: 88px; padding-block: 56px; color: #fff; font-family: var(--font-sans, \"Inter Variable\", Inter, \"Segoe UI\", sans-serif); letter-spacing: 0; } .ds-diagonal::before { content: \"\"; position: absolute; z-index: -1; inset: 0; background: #0a2540; transform: skewY(-6deg) translateZ(0); } .ds-diagonal::after { content: \"\"; position: absolute; top: -8px; right: 7%; width: 152px; height: 10px; background: #32d8cb; box-shadow: 72px -10px 0 #8063f3; transform: skewY(-6deg); pointer-events: none; } .ds-diagonal h2 { max-width: 530px; margin: 0; padding-inline: 20px; font-size: 24px; line-height: 1.25; font-weight: 500; overflow-wrap: break-word; } @media (max-width: 639px) { .ds-diagonal { margin-block: 44px; padding-block: 28px; } .ds-diagonal::after { width: 82px; right: 20%; height: 7px; box-shadow: 48px -7px 0 #8063f3; } }"
+    }
+  ],
+  "narrative": {
+    "northStar": "Expressive Financial Learning",
+    "overview": "Stripe.com remains the primary system-level design reference, specifically [Stripe Elements](https://stripe.com/payments/elements). PesaRoute remains Expressive Financial Learning, grounded in Kenyan investment education and decision support. This record documents the implemented extension, not a new whole-website redesign plan or a claim of Stripe parity.\n\nThe working product must lead. A learner changes an assumption, inspects a calculation, compares evidence, or advances an explanation inside a stable composition. Original code-rendered illustrations support those actual tasks; they do not lead every tool or substitute for a working result. Photography supplies genuine context. Warmth, substantial multi-hue media, and technical clarity belong together without making the operational interface noisy.\n\n**Current extension, 2026-09-06:** original CSS multi-hue ribbons now separate Home's photo hero from the existing MoneySculpture and precede its final CTA; a finite gradient stage sits behind the model. Background-only diagonal light/dark sections keep content upright. Compact accents appear on Learn, Markets (including categories), Simulate, Land, Pricing, and Methodology. Home's six-choice amount picker, including private mode, now sits in the solid decision-start panel; the hero uses fixed 40/56/64/72px sizes. Native now has DiagonalSection on Home, Learn, Marketplace, and Simulators using existing Animated and react-native-svg, with no new package. Native Land is not changed by this extension; native sculpture/3D and a new native Inter rollout are not claimed.\n\nThe [diagonal colour implementation record](docs/diagonal-colour-system-2026-09-06.md) holds the exact placement, motion, budget, provenance, and evidence limits. The user-recorded Stripe video and sampled study frames are reference material, not PesaRoute build captures. Live Elements was reportedly inspected again. No Stripe assets were copied into the product and no generated images were changed.\n\n**Latest supplied verification:** the final optimized web build after the picker fix passed (26.7s compilation, 139 static pages, exit 0), alongside lint/typecheck and eight editorial/3D logic tests. Native typecheck, 28 logic tests, and Expo dependency checks passed after the gradient fix and were reconfirmed by the parent run. Both the initial and final 18 DOM checks (six routes at 390/768/1440px) passed: true viewport sizes, no horizontal overflow or broken visible images, and one ribbon on each checked route. Fresh representative inline desktop/phone screenshots showed nonblank, ready 3D, ribbons, and upright copy across diagonal boundaries; interactions confirmed Pause, private-range heading/finder-link changes, and the expense values KES 10,000/30,000/10,000. Final Expo-web screenshots at 390px covered Home, Learn, Compare, and Simulators without overflow; a selected goal changed the ribbon transform, and an earlier native dark-theme browser preview was inspected. The independent scoped code verdict was SHIP with no actionable defects, not a visual or whole-site parity verdict. No direct canvas-pixel read, exported full screenshot matrix, physical OS font/reduce-motion verification, or new build/test run by this documentation pass is claimed.\n\nThis file is the applied design authority. Frontmatter records selected current primitives; the schema-v2 sidecar extends them with motion, depth, metadata, and framework-free previews. PRODUCT.md governs product truth. DESIGN-stripe.md and older studies are historical references, not competing authority. Their photo-only, green-primary, system-font, pill-button, homepage-only 3D, \"no angled section was added,\" and blanket \"native unchanged\" statements must not override this current scope.",
+    "keyCharacteristics": [
+      "Elements-informed composition around real PesaRoute tasks and inspectable state.",
+      "Neutral working surfaces and indigo actions, with turquoise, coral, amber, and violet ribbons separate from financial status.",
+      "Bundled web Inter Variable, zero letter spacing, and fixed responsive type sizes.",
+      "Upright content on shared rails; background-only diagonals and compact native section joins.",
+      "Visibility-gated web loops, finite accent/native motion, readable static states, and explicit evidence limits."
+    ],
+    "rules": [
+      {
+        "name": "The Product State Rule",
+        "body": "A demonstration must expose a supported PesaRoute action and its meaningful consequence; artwork alone does not establish Elements-level composition.",
+        "section": "overview"
+      },
+      {
+        "name": "The Evidence Color Rule",
+        "body": "A supplied field, a green value, or a completed visual sequence is not proof of safety, authenticity, or a suitable investment.",
+        "section": "colors"
+      },
+      {
+        "name": "The Main Title Rule",
+        "body": "Give main page titles and true heroes stronger weight; do not spread hero scale or weight across sections, panels, and controls. Keep letter spacing at 0 and use explicit breakpoint sizes, never viewport-width fonts.",
+        "section": "typography"
+      },
+      {
+        "name": "The Shared Rail Rule",
+        "body": "Align headings, controls, results, graphics, and source metadata to the same local rails. Put the task before secondary context and preserve corresponding comparison facts on phones.",
+        "section": "layout"
+      },
+      {
+        "name": "The Earned Depth Rule",
+        "body": "Keep reading and operational sections opaque and mostly flat. Use layered shadows for actual overlays and modelled depth for teaching, not decorative stacks of UI cards.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Upright Content Rule",
+        "body": "Skew only background artwork: web section planes and large ribbons use -6 degrees, compact accents -1.5 degrees. Keep headings, controls, tables, model labels, and native children upright and outside the decorative transform.",
+        "section": "shapes"
+      },
+      {
+        "name": "The Motion Budget Rule",
+        "body": "Keep repeated ribbon motion confined to the two gated Home transitions. Accents/stage and native joins are finite; decoration never gates reading, input, private-range selection, or the existing 3D controls.",
+        "section": "components"
+      }
+    ],
+    "dos": [
+      "Do treat Stripe Elements as the primary system-level acceptance reference for the whole website, not just its palette.",
+      "Do lead decision tools with real supported inputs, results, assumptions, and source states; use sculpture art where it helps teach or discover.",
+      "Do keep indigo action roles, labelled semantic states, neutral data surfaces, and multi-hue instructional media distinct.",
+      "Do use bundled Inter Variable, zero letter spacing, stronger main titles, shared rails, and stable responsive dimensions.",
+      "Do retain keyboard focus, disabled-state behavior, optional motion, readable static/error/loading states, and private offline boundaries.",
+      "Do skew only background planes, keep all content upright, and retain solid working surfaces around controls and evidence.",
+      "Do keep ribbon loops visibility/preference/pause gated and other new colour motion finite.",
+      "Do label illustrative values, fictional documents, missing fields, provenance, and unproduced media honestly.",
+      "Do verify each affected surface and state before claiming Elements-level composition or a ship verdict."
+    ],
+    "donts": [
+      "Don't equate a shared-style pass, an earlier route matrix, or inline visual confirmation with independent whole-site approval.",
+      "Don't treat every page as a hero or put a sculpture beside every heading; do not nest card shells or exceed 8px card/panel corners.",
+      "Don't replace the photographic hero with a gradient; the implemented ribbons and model backdrop are separate, bounded artwork. Avoid decorative orbs, glowing meshes, blur across working tables, negative tracking, and viewport-width fonts.",
+      "Don't import Stripe payment interfaces, assets, proprietary fonts, copy, customer claims, SQL, analytics, MCP connectors, or AI workflows into PesaRoute.",
+      "Don't invent returns, endorsements, completed checks, playable videos, account linking, money movement, or services that the product does not provide.",
+      "Don't canonize leftover kickers, legacy hero cards, one-off hover effects, or stale CSS comments as the next surface's design language.",
+      "Don't claim untested Stripe mobile/performance behavior, exact reverse engineering, native 3D, physical-device coverage, or produced video.",
+      "Don't relabel Stripe study frames as build captures, treat inline samples as an exported matrix, or claim direct canvas-pixel verification for this extension."
+    ]
+  }
+}

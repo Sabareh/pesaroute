@@ -31,11 +31,14 @@ Web: homepage, learn hub/explore/tracks/courses/lessons/practice/assessments/res
 - Mobile `tsc` — clean. Web `tsc` / `lint` / `build`, mobile `test:logic`, backend `pytest` — see `docs/ui-qa-report.md`.
 - Light + dark emulator walkthrough on `PesaRoute_API_35`.
 
+## Follow-up fixes (2026-07-05)
+- **Logo/icons recoloured** green→blue across every web + mobile brand asset (selective HSL hue-rotation of green-hued pixels only, preserving navy, grey, and anti-aliased edges); refs cache-busted to `?v=3`. Verified on the main logo + mobile app icon.
+- **Shared web form primitives** added — `Input` / `Select` / `Textarea` / `Field` / `FilterChip` in `app/components/maliprime.tsx` — and adopted across virtual-portfolio, land/compare, marketplace compare/products/finder, and the professional composer.
+- **Web states standardized** — the professional portal's inline `<p>` loading/empty states now use `LoadingState` / `EmptyState`.
+- **Placeholder screens re-audited** — watchlist, brief, virtual-portfolio, finder, scoped-context, provider/products, payments/status, and mobile Pricing/Checkout were found already content-complete (real data / educational), so no stubs remained.
+- **Mobile dark walkthrough** — drawer, Land map, Auth, and Home verified correct in dark on the emulator.
+
 ## Remaining design debt
-- **Placeholder screens** still need real content (not styling): mobile Pricing/Checkout; web finder/watchlist/brief/virtual-portfolio, several professional/provider pages, payments/terms.
-- **Web state consistency**: a few pages still use inline `<p>Loading…</p>` rather than `LoadingState`/`EmptyState`/`ErrorState` — standardize opportunistically.
-- **Shared web inputs**: no dedicated `Input`/`Select`/`FilterChip` primitives yet (one-off inputs remain); introduce and adopt over time.
-- **Web focus-visible**: extend beyond buttons to all sidebar links / chips / toggles.
-- **Land choropleth**: green data-viz ramp is theme-picked but not tokenized; fine as data-viz.
-- **Logo asset**: the raster `pesaroute-logo.png` is still green-shielded; recolour to blue if a fully-blue brand mark is wanted (SVG `BrandLockup` already renders blue).
-- **Amber token**: single text-safe amber (`#B4791C`) merges former warning tones; acceptable, AA-legible.
+- **Backend-blocked stubs**: `professional/profile` renders mock data and `provider/product-passport-editor` can't persist — both need new backend endpoints, which are out of scope (no new features / backend unchanged). UIs are polished but not wired.
+- **Land choropleth (mobile dark)**: the green data-viz ramp reads subtly on the dark map background; could brighten the low end of the dark ramp.
+- **Amber token**: single text-safe amber (`#B4791C`) merges former warning tones; acceptable and AA-legible.

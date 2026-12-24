@@ -7,6 +7,7 @@ from land.models import (
     LandDueDiligenceItem,
     LandListing,
     LandOpportunity,
+    LandPriceObservation,
     LandRiskFlag,
     LandSubcountyMarket,
 )
@@ -52,6 +53,9 @@ class LandListingInline(admin.TabularInline):
     extra = 1
     fields = ("name", "kind", "place", "price_kes", "tag1", "tag2", "advertiser", "listing_url", "is_active")
 
+    def get_queryset(self, request):
+        return super().get_queryset(request).filter(is_example=True)
+
 
 @admin.register(LandCountyMarket)
 class LandCountyMarketAdmin(admin.ModelAdmin):
@@ -68,3 +72,21 @@ class LandListingAdmin(admin.ModelAdmin):
     list_editable = ("is_active",)
     search_fields = ("name", "place", "advertiser", "county__name")
     list_select_related = ("county",)
+
+    def get_readonly_fields(self, request, obj=None):
+        if obj and not obj.is_example:
+            return [field.name for field in LandListing._meta.fields if field.name != "is_active"]
+        return ("source", "source_key", "is_example", "observed_at", "last_checked_at", "data_status")
+
+
+@admin.register(LandPriceObservation)
+class LandPriceObservationAdmin(admin.ModelAdmin):
+    list_display = ("listing", "source", "status", "checked_at", "reviewed_by")
+    list_filter = ("status", "source")
+    readonly_fields = [field.name for field in LandPriceObservation._meta.fields]
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False

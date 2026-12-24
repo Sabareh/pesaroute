@@ -2,12 +2,332 @@
   "track": {"title": "Money Market Funds", "slug": "money-market-funds", "description": "Beginner lessons for understanding Kenyan MMFs, yield language, fees, tax, withdrawals, and provider checks.", "level": "beginner", "target_user_type": "general", "estimated_minutes": 58, "is_premium": false, "order": 3},
   "course": {"title": "Money Market Funds: Core route", "slug": "money-market-funds-core", "description": "Learn how MMFs work before treating them as savings or emergency routes."},
   "lessons": [
-    {"title": "What is a Money Market Fund?", "slug": "what-is-a-money-market-fund", "lesson_type": "article", "summary": "An MMF pools money and invests mainly in short-term instruments.", "estimated_minutes": 7, "xp_reward": 10, "difficulty": "beginner", "sources": ["cma_approved_cis", "cma_investor_education"], "introduction": "A Money Market Fund pools money from many investors and invests mainly in short-term instruments. For a beginner, the important questions are provider status, withdrawal time, fees, and whether the money is needed soon.", "sections": ["MMFs are often used for short-term saving because they usually aim for liquidity, but access rules still vary by provider.", "The fund manager, trustee, custodian, fees, and fact sheet are part of the route, not background details.", "The value can grow through income from the underlying instruments, but quoted figures can change."], "scenario": {"title": "First salary saver", "text": "A first-jobber has KES 5,000 for short-term saving. They compare withdrawal timing and fund documents before choosing whether to use an MMF."}, "mistake": "Treating an MMF like a bank account without checking redemption timing and fees.", "action": "Find the fund manager, trustee or custodian, fees, and withdrawal rule before sending money.", "takeaway": "An MMF can be simple to use, but it still deserves verification.", "source_note": "Source note: Verify approved schemes and market players using CMA public sources."},
-    {"title": "How MMFs make money", "slug": "how-mmfs-make-money", "lesson_type": "article", "summary": "MMFs earn from instruments held by the fund, not from a fixed promise to every user.", "estimated_minutes": 7, "xp_reward": 10, "difficulty": "beginner", "sources": ["cma_investor_education", "cma_approved_cis"], "introduction": "An MMF earns income from the assets it holds, such as short-term deposits or government securities, depending on the fund mandate. The investor sees a quoted yield or daily accrual, but this can change.", "sections": ["The fund pools money so the manager can buy instruments according to the mandate.", "Fees and tax treatment affect what reaches the investor.", "A fund's past quoted yield does not remove market, liquidity, provider, or operational risk."], "scenario": {"title": "Headline yield comparison", "text": "Two funds show different yields. The user checks fees, fund documents, withdrawal timing, and provider status before deciding what the number means."}, "mistake": "Assuming the highest displayed yield tells the whole story.", "action": "Compare yield basis, fees, tax, withdrawal time, and provider status side by side.", "takeaway": "Understand the engine behind the number before trusting the number.", "source_note": "Source note: Use CMA and provider documents to verify fund structure and current terms."},
-    {"title": "Yield, fees, withholding tax, and withdrawal time", "slug": "yield-fees-withholding-tax-and-withdrawal-time", "lesson_type": "quiz", "summary": "A useful MMF comparison includes net yield, fees, tax questions, and redemption timing.", "estimated_minutes": 8, "xp_reward": 15, "difficulty": "beginner", "sources": ["cma_investor_education", "kra_withholding_tax"], "introduction": "MMF decisions often start with yield, but yield alone is not enough. Fees, withholding tax questions, cut-off times, and withdrawal processing can change the real experience.", "sections": ["Ask whether the quoted yield is gross or net of fees where the provider gives that information.", "Tax treatment can change and depends on current law and product structure, so users should verify with KRA, provider documents, or a tax professional.", "Withdrawal timing matters for emergency money. Same-day, next-day, and longer timelines are very different in practice."], "scenario": {"title": "Emergency withdrawal", "text": "A user needs KES 6,000 tomorrow. A fund with a higher quote but slower withdrawal may not fit that need."}, "mistake": "Ignoring cut-off times and discovering withdrawal timing only during an emergency.", "action": "Write the withdrawal process in plain language before relying on an MMF.", "takeaway": "The useful number is the one you understand after fees, tax questions, and timing.", "source_note": "Source note: KRA pages are tax education references only; PesaRoute does not give tax advice."},
-    {"title": "Why highest yield is not always best", "slug": "why-highest-yield-is-not-always-best", "lesson_type": "article", "summary": "A higher displayed yield can come with trade-offs you should understand.", "estimated_minutes": 7, "xp_reward": 10, "difficulty": "beginner", "sources": ["cma_licensees", "cma_approved_cis"], "introduction": "The highest displayed yield can attract attention, but a beginner should ask what sits behind it. Provider status, fees, liquidity, disclosure quality, and suitability for the goal matter.", "sections": ["A yield is one comparison point, not a full decision.", "Withdrawal time can matter more than a small yield difference if the money is for emergencies.", "A provider that explains risks, fees, and documents clearly may be easier to evaluate."], "scenario": {"title": "KES 20,000 choice", "text": "A user compares three MMFs. One has the highest quote, but another has clearer fees and faster withdrawal. They write why liquidity matters for their goal."}, "mistake": "Choosing by a leaderboard screenshot without verifying the route.", "action": "Compare three funds using yield, fees, withdrawal time, source documents, and provider status.", "takeaway": "A good MMF decision is about fit, not chasing a single number.", "source_note": "Source note: Verify current license and scheme details with CMA and the provider."},
-    {"title": "MMF simulator practice", "slug": "mmf-simulator-practice", "lesson_type": "simulation", "summary": "Use the simulator to see how principal, time, and rate assumptions affect an estimate.", "estimated_minutes": 8, "xp_reward": 15, "difficulty": "beginner", "sources": ["pesaroute_editorial"], "introduction": "The MMF simulator is a learning tool. It helps you see how assumptions change an estimate, but it is not a statement of what a fund will pay.", "sections": ["Try changing the rate to see how sensitive the estimate is.", "Try a shorter time period if the money may be needed soon.", "Write the assumptions in your journal so you remember what the estimate depended on."], "scenario": {"title": "Three-month estimate", "text": "A user tests KES 10,000 over three months and notices the result changes when rate assumptions move."}, "mistake": "Treating a simulator output as a promise or instruction.", "action": "Run one MMF simulation and write one assumption that could be wrong.", "takeaway": "Simulation teaches sensitivity; it does not remove uncertainty.", "source_note": "Source note: Verify actual fund terms directly with providers."},
-    {"title": "Journal prompt: Why am I choosing an MMF?", "slug": "journal-prompt-why-am-i-choosing-an-mmf", "lesson_type": "journal_prompt", "summary": "Record the reason, timeline, amount mode, and reason you might wait.", "estimated_minutes": 6, "xp_reward": 10, "difficulty": "beginner", "sources": ["pesaroute_editorial"], "introduction": "A private journal entry helps separate a calm decision from a rushed one. For MMFs, write why liquidity, fees, provider status, and withdrawal timing fit your goal.", "sections": ["Use exact, rounded, range, or hidden amount mode depending on your comfort.", "Name the goal and when the money may be needed.", "Write one reason this route may not fit, even if you still proceed externally."], "scenario": {"title": "Hidden amount note", "text": "A user writes 'KES 5k-20k emergency buffer' instead of an exact amount and records the withdrawal rule they checked."}, "mistake": "Saving only the product name without the reason and exit rule.", "action": "Create a journal entry with goal, amount mode, reason, and risk note.", "takeaway": "A decision note helps future you understand present you.", "source_note": "Source note: Keep private notes local-only or synced depending on your privacy choice."}
+    {
+      "title": "What is a Money Market Fund?",
+      "slug": "what-is-a-money-market-fund",
+      "lesson_type": "article",
+      "summary": "An MMF pools money and invests mainly in short-term instruments.",
+      "estimated_minutes": 7,
+      "xp_reward": 10,
+      "difficulty": "beginner",
+      "sources": ["cma_approved_cis", "cma_investor_education"],
+      "hook": "A screenshot of a high yield is not a plan. Before your money goes anywhere, ask one thing first: how quickly can I get it back?",
+      "introduction": "A Money Market Fund pools money from many investors and invests mainly in short-term instruments. For a beginner, the important questions are provider status, withdrawal time, fees, and whether the money is needed soon.",
+      "sections": [
+        "MMFs are often used for short-term saving because they usually aim for liquidity, but access rules still vary by provider.",
+        "The fund manager, trustee, custodian, fees, and fact sheet are part of the route, not background details.",
+        "The value can grow through income from the underlying instruments, but quoted figures can change."
+      ],
+      "worked_examples": [
+        {
+          "title": "KES 5,000 starter",
+          "amount": "KES 5,000",
+          "currency": "KES",
+          "text": "A first saver compares two funds for the same starter amount.",
+          "steps": [
+            "Note the headline yield each fund advertises.",
+            "Find the fund manager, trustee, and fee on the fact sheet.",
+            "Ask how long a withdrawal takes to reach M-Pesa or bank.",
+            "Choose the one you understand, not the loudest number."
+          ],
+          "result": "Same KES 5,000, but the fund you can explain is the safer learning choice.",
+          "assumptions": ["Yields shown today can change", "Withdrawal timelines vary by provider"]
+        }
+      ],
+      "scenario": {"title": "First salary saver", "text": "A first-jobber has KES 5,000 for short-term saving. They compare withdrawal timing and fund documents before choosing whether to use an MMF."},
+      "mistake": "Treating an MMF like a bank account without checking redemption timing and fees.",
+      "decision_checks": [
+        {
+          "title": "Before you place money in an MMF",
+          "items": [
+            "Confirm the fund manager and trustee on official or provider documents.",
+            "Ask how withdrawals work, including cut-off times and settlement days.",
+            "Compare net yield after fees, not the headline number.",
+            "Keep emergency money separate from money you can leave longer."
+          ]
+        }
+      ],
+      "action": "Find the fund manager, trustee or custodian, fees, and withdrawal rule before sending money.",
+      "quiz_prompt": {
+        "title": "Quick check",
+        "question": "You are choosing your first MMF. What matters as much as the headline yield?",
+        "options": [
+          "How quickly you can withdraw, and the fees",
+          "Only the highest number on the leaderboard",
+          "How colourful the provider's app looks",
+          "How many people shared it on WhatsApp"
+        ],
+        "correct_answer": "How quickly you can withdraw, and the fees",
+        "explanation": "Liquidity and fees decide your real experience, especially for money you may need soon."
+      },
+      "simulator_cta": {"title": "See it for yourself", "text": "Try the MMF simulator with a starter amount and watch how fees and time change the estimate.", "cta_label": "Open the MMF simulator", "href": "/simulate"},
+      "journal_prompt": {"title": "Save your reasoning", "text": "Write which fund you understood best and why. A range is fine.", "cta_label": "Save to journal"},
+      "takeaway": "An MMF can be simple to use, but it still deserves verification.",
+      "source_note": "Source note: Verify approved schemes and market players using CMA public sources."
+    },
+    {
+      "title": "How MMFs make money",
+      "slug": "how-mmfs-make-money",
+      "lesson_type": "article",
+      "summary": "MMFs earn from instruments held by the fund, not from a fixed promise to every user.",
+      "estimated_minutes": 7,
+      "xp_reward": 10,
+      "difficulty": "beginner",
+      "sources": ["cma_investor_education", "cma_approved_cis"],
+      "hook": "The yield is the output of an engine you cannot see. Learn the engine before you trust the number.",
+      "introduction": "An MMF earns income from the assets it holds, such as short-term deposits or government securities, depending on the fund mandate. The investor sees a quoted yield or daily accrual, but this can change.",
+      "sections": [
+        "The fund pools money so the manager can buy instruments according to the mandate.",
+        "Fees and tax treatment affect what reaches the investor.",
+        "A fund's past quoted yield does not remove market, liquidity, provider, or operational risk."
+      ],
+      "key_concepts": [
+        {"title": "Yield is an output, not a promise", "text": "The number you see is produced by the fund's holdings and can move as those holdings and conditions change."},
+        {"title": "Net is what reaches you", "text": "Fees and tax questions sit between the headline yield and the amount that lands in your account."}
+      ],
+      "scenario": {"title": "Headline yield comparison", "text": "Two funds show different yields. The user checks fees, fund documents, withdrawal timing, and provider status before deciding what the number means."},
+      "mistake": "Assuming the highest displayed yield tells the whole story.",
+      "decision_checks": [
+        {
+          "title": "Reading a yield honestly",
+          "items": [
+            "Check whether the quoted yield is gross or net of fees.",
+            "Remember the yield can change as the fund's holdings change.",
+            "Compare funds on the same basis, not different ones."
+          ]
+        }
+      ],
+      "action": "Compare yield basis, fees, tax, withdrawal time, and provider status side by side.",
+      "quiz_prompt": {
+        "title": "Quick check",
+        "question": "Two funds show different yields. What is the safer way to compare them?",
+        "options": [
+          "Compare fees, tax, withdrawal time, and provider status together",
+          "Assume the higher number always wins",
+          "Choose the one your friend already uses",
+          "Pick whichever posted the number most recently"
+        ],
+        "correct_answer": "Compare fees, tax, withdrawal time, and provider status together",
+        "explanation": "A yield is one input; the full route decides the outcome."
+      },
+      "takeaway": "Understand the engine behind the number before trusting the number.",
+      "source_note": "Source note: Use CMA and provider documents to verify fund structure and current terms."
+    },
+    {
+      "title": "Yield, fees, withholding tax, and withdrawal time",
+      "slug": "yield-fees-withholding-tax-and-withdrawal-time",
+      "lesson_type": "quiz",
+      "summary": "A useful MMF comparison includes net yield, fees, tax questions, and redemption timing.",
+      "estimated_minutes": 8,
+      "xp_reward": 15,
+      "difficulty": "beginner",
+      "sources": ["cma_investor_education", "kra_withholding_tax"],
+      "hook": "Yield is where people start. Fees, tax, and timing are where the money actually lands.",
+      "introduction": "MMF decisions often start with yield, but yield alone is not enough. Fees, withholding tax questions, cut-off times, and withdrawal processing can change the real experience.",
+      "sections": [
+        "Ask whether the quoted yield is gross or net of fees where the provider gives that information.",
+        "Tax treatment can change and depends on current law and product structure, so users should verify with KRA, provider documents, or a tax professional.",
+        "Withdrawal timing matters for emergency money. Same-day, next-day, and longer timelines are very different in practice."
+      ],
+      "worked_examples": [
+        {
+          "title": "KES 50,000 for 3 months",
+          "amount": "KES 50,000",
+          "currency": "KES",
+          "text": "A saver estimates take-home instead of headline yield.",
+          "steps": [
+            "Start from the fund's published yield.",
+            "Subtract disclosed fees to move closer to a net figure.",
+            "Set aside withholding tax questions to verify with KRA or the provider.",
+            "Check the withdrawal timeline against when the money is needed."
+          ],
+          "result": "The useful number is take-home after fees and tax questions, not the headline.",
+          "assumptions": ["Tax treatment depends on current law and product structure", "Fees and cut-off times vary by provider"]
+        }
+      ],
+      "scenario": {"title": "Emergency withdrawal", "text": "A user needs KES 6,000 tomorrow. A fund with a higher quote but slower withdrawal may not fit that need."},
+      "mistake": "Ignoring cut-off times and discovering withdrawal timing only during an emergency.",
+      "decision_checks": [
+        {
+          "title": "Before relying on an MMF for near-term money",
+          "items": [
+            "Write the withdrawal process in plain language.",
+            "Confirm same-day, next-day, or longer settlement.",
+            "Note fees and whether the yield is gross or net.",
+            "Verify tax questions with KRA, provider documents, or a tax professional."
+          ]
+        }
+      ],
+      "action": "Write the withdrawal process in plain language before relying on an MMF.",
+      "quiz_prompt": {
+        "title": "Quick check",
+        "question": "You may need KES 6,000 tomorrow. Which fund detail matters most right now?",
+        "options": [
+          "The withdrawal cut-off time and settlement speed",
+          "The highest advertised yield",
+          "The size of the fund's logo",
+          "The number of app downloads"
+        ],
+        "correct_answer": "The withdrawal cut-off time and settlement speed",
+        "explanation": "For emergency money, access timing can matter more than a small yield difference."
+      },
+      "simulator_cta": {"title": "Test the take-home", "text": "Change the rate and timeline in the simulator to see how sensitive the estimate is.", "cta_label": "Open the MMF simulator", "href": "/simulate"},
+      "journal_prompt": {"title": "Save your reasoning", "text": "Write the withdrawal rule you checked and the goal it serves.", "cta_label": "Save to journal"},
+      "takeaway": "The useful number is the one you understand after fees, tax questions, and timing.",
+      "source_note": "Source note: KRA pages are tax education references only; PesaRoute does not give tax advice."
+    },
+    {
+      "title": "Why highest yield is not always best",
+      "slug": "why-highest-yield-is-not-always-best",
+      "lesson_type": "article",
+      "summary": "A higher displayed yield can come with trade-offs you should understand.",
+      "estimated_minutes": 7,
+      "xp_reward": 10,
+      "difficulty": "beginner",
+      "sources": ["cma_licensees", "cma_approved_cis"],
+      "hook": "The loudest yield on the leaderboard is a starting question, not an answer.",
+      "introduction": "The highest displayed yield can attract attention, but a beginner should ask what sits behind it. Provider status, fees, liquidity, disclosure quality, and suitability for the goal matter.",
+      "sections": [
+        "A yield is one comparison point, not a full decision.",
+        "Withdrawal time can matter more than a small yield difference if the money is for emergencies.",
+        "A provider that explains risks, fees, and documents clearly may be easier to evaluate."
+      ],
+      "scenario": {"title": "KES 20,000 choice", "text": "A user compares three MMFs. One has the highest quote, but another has clearer fees and faster withdrawal. They write why liquidity matters for their goal."},
+      "mistake": "Choosing by a leaderboard screenshot without verifying the route.",
+      "decision_checks": [
+        {
+          "title": "Comparing three funds fairly",
+          "items": [
+            "List yield, fees, and withdrawal time side by side.",
+            "Check each provider's status and disclosures.",
+            "Match the choice to your goal and timeline, not the leaderboard."
+          ]
+        }
+      ],
+      "action": "Compare three funds using yield, fees, withdrawal time, source documents, and provider status.",
+      "quiz_prompt": {
+        "title": "Quick check",
+        "question": "One fund has the highest quote; another has clearer fees and faster withdrawal. What is the careful move?",
+        "options": [
+          "Compare fit to your goal before choosing",
+          "Always take the highest quote",
+          "Pick the one with the shortest name",
+          "Decide from a single screenshot"
+        ],
+        "correct_answer": "Compare fit to your goal before choosing",
+        "explanation": "A good MMF decision is about fit and clarity, not chasing one number."
+      },
+      "takeaway": "A good MMF decision is about fit, not chasing a single number.",
+      "source_note": "Source note: Verify current license and scheme details with CMA and the provider."
+    },
+    {
+      "title": "MMF simulator practice",
+      "slug": "mmf-simulator-practice",
+      "lesson_type": "simulation",
+      "summary": "Use the simulator to see how principal, time, and rate assumptions affect an estimate.",
+      "estimated_minutes": 8,
+      "xp_reward": 15,
+      "difficulty": "beginner",
+      "sources": ["pesaroute_editorial"],
+      "hook": "A simulator is a question machine, not a promise machine. Change one assumption and watch the answer move.",
+      "introduction": "The MMF simulator is a learning tool. It helps you see how assumptions change an estimate, but it is not a statement of what a fund will pay.",
+      "sections": [
+        "Try changing the rate to see how sensitive the estimate is.",
+        "Try a shorter time period if the money may be needed soon.",
+        "Write the assumptions in your journal so you remember what the estimate depended on."
+      ],
+      "worked_examples": [
+        {
+          "title": "KES 10,000 over 3 months",
+          "amount": "KES 10,000",
+          "currency": "KES",
+          "text": "Test how sensitive an estimate is to the rate you assume.",
+          "steps": [
+            "Enter KES 10,000 and a 3-month timeline.",
+            "Note the estimate at the current rate.",
+            "Lower the rate and see the estimate fall.",
+            "Write down the assumption that could be wrong."
+          ],
+          "result": "The estimate is a range of possibilities, not a payout.",
+          "assumptions": ["Rates can change", "Fees and tax treatment must be verified"]
+        }
+      ],
+      "scenario": {"title": "Three-month estimate", "text": "A user tests KES 10,000 over three months and notices the result changes when rate assumptions move."},
+      "mistake": "Treating a simulator output as a promise or instruction.",
+      "decision_checks": [
+        {
+          "title": "Using a simulator honestly",
+          "items": [
+            "Treat the output as a learning estimate, not an instruction.",
+            "Try a shorter timeline if the money may be needed soon.",
+            "Record the assumptions the estimate depended on."
+          ]
+        }
+      ],
+      "action": "Run one MMF simulation and write one assumption that could be wrong.",
+      "quiz_prompt": {
+        "title": "Quick check",
+        "question": "What is an MMF simulator output?",
+        "options": [
+          "A learning estimate that depends on your assumptions",
+          "A promised payout",
+          "An instruction to invest",
+          "A ranking of providers"
+        ],
+        "correct_answer": "A learning estimate that depends on your assumptions",
+        "explanation": "Simulator outputs change with the inputs; they teach sensitivity, not certainty."
+      },
+      "simulator_cta": {"title": "Run the simulator", "text": "Open the MMF simulator and change one assumption at a time.", "cta_label": "Open the MMF simulator", "href": "/simulate"},
+      "journal_prompt": {"title": "Save your reasoning", "text": "Record the assumptions your estimate depended on.", "cta_label": "Save to journal"},
+      "takeaway": "Simulation teaches sensitivity; it does not remove uncertainty.",
+      "source_note": "Source note: Verify actual fund terms directly with providers."
+    },
+    {
+      "title": "Journal prompt: Why am I choosing an MMF?",
+      "slug": "journal-prompt-why-am-i-choosing-an-mmf",
+      "lesson_type": "journal_prompt",
+      "summary": "Record the reason, timeline, amount mode, and reason you might wait.",
+      "estimated_minutes": 6,
+      "xp_reward": 10,
+      "difficulty": "beginner",
+      "sources": ["pesaroute_editorial"],
+      "hook": "The calmest money decisions are written down before they happen, not explained after.",
+      "introduction": "A private journal entry helps separate a calm decision from a rushed one. For MMFs, write why liquidity, fees, provider status, and withdrawal timing fit your goal.",
+      "sections": [
+        "Use exact, rounded, range, or hidden amount mode depending on your comfort.",
+        "Name the goal and when the money may be needed.",
+        "Write one reason this route may not fit, even if you still proceed externally."
+      ],
+      "scenario": {"title": "Hidden amount note", "text": "A user writes 'KES 5k-20k emergency buffer' instead of an exact amount and records the withdrawal rule they checked."},
+      "mistake": "Saving only the product name without the reason and exit rule.",
+      "decision_checks": [
+        {
+          "title": "What a good MMF journal note holds",
+          "items": [
+            "The goal and when the money may be needed.",
+            "Your amount mode: exact, rounded, range, or hidden.",
+            "The withdrawal rule you checked.",
+            "One reason this route might not fit."
+          ]
+        }
+      ],
+      "action": "Create a journal entry with goal, amount mode, reason, and risk note.",
+      "quiz_prompt": {
+        "title": "Quick check",
+        "question": "What should an MMF journal note include?",
+        "options": [
+          "Goal, amount mode, withdrawal rule, and a risk note",
+          "Only the product name",
+          "A promise about future returns",
+          "Someone else's portfolio details"
+        ],
+        "correct_answer": "Goal, amount mode, withdrawal rule, and a risk note",
+        "explanation": "A decision note helps future you understand present you."
+      },
+      "journal_prompt": {"title": "Write your entry", "text": "Capture the goal, amount mode, and one reason you might wait.", "cta_label": "Save to journal"},
+      "takeaway": "A decision note helps future you understand present you.",
+      "source_note": "Source note: Keep private notes local-only or synced depending on your privacy choice."
+    }
   ],
   "quiz_questions": [
     {"lesson": "yield-fees-withholding-tax-and-withdrawal-time", "prompt": "What should be checked besides MMF yield?", "options": ["Withdrawal timing and fees", "Only app color", "Only friend opinion", "Only account opening speed"], "correct_answer": "Withdrawal timing and fees", "explanation": "Yield is only one input; fees and access matter.", "difficulty": "easy"},

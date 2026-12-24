@@ -3,6 +3,7 @@ import { StyleSheet, Text, TextInput, View } from "react-native";
 import type { BillingEntitlementSnapshot, PesaRouteApiClient } from "../api/client";
 import { LiquidityBadge, PremiumCard, PrimaryButton, RiskBadge, SecondaryButton, useMaliText } from "../components/maliprime";
 import { useTheme, type Theme } from "../theme/ThemeProvider";
+import { DiagonalSection } from "../components/DiagonalSection";
 import type { AuthCredentials, JournalEntryDraft } from "../types";
 import { formatKes, formatUsd, parseMoneyInput } from "../utils/format";
 import { simulateGlobalRoute, simulateMMF, simulateSacco, simulateTBill } from "../utils/simulators";
@@ -150,14 +151,14 @@ export function SimulatorsScreen({
           await onLearningSimulationComplete(simulationRunId);
           setLearningStatus(auth ? "Learning progress updated with simulator practice." : "Simulator completed. Log in to sync XP.");
         } catch {
-          setLearningStatus("Simulator completed. Learning progress can retry when the API is reachable.");
+          setLearningStatus("Simulator completed. Learning progress can retry when the service is reachable.");
         }
       }
-    } catch (error) {
+    } catch {
       setApiState({
         loading: false,
         source: "local",
-        error: error instanceof Error ? error.message : "API unavailable; using local calculations"
+        error: "Connection unavailable; using on-device calculations"
       });
     }
   }
@@ -175,8 +176,12 @@ export function SimulatorsScreen({
 
   return (
     <View style={styles.screen}>
-      <Text style={mt.title}>Simulators</Text>
-      <Text style={mt.subtitle}>Local calculations run offline so you can compare scenarios before making a decision.</Text>
+      <DiagonalSection size="quiet">
+        <View style={styles.intro}>
+          <Text style={mt.title}>Simulators</Text>
+          <Text style={mt.subtitle}>Local calculations run offline so you can compare scenarios before making a decision.</Text>
+        </View>
+      </DiagonalSection>
       {learningLessonContext ? (
         <PremiumCard tone="alt">
           <Text style={styles.contextLabel}>Learning practice</Text>
@@ -201,9 +206,9 @@ export function SimulatorsScreen({
         <NumberField label="FX rate KES/USD" value={fxRate} onChangeText={setFxRate} />
       </View>
 
-      <PrimaryButton onPress={runApiSimulators}>{apiState.loading ? "Running API..." : "Run with API"}</PrimaryButton>
+      <PrimaryButton onPress={runApiSimulators}>{apiState.loading ? "Running scenario..." : "Run scenario"}</PrimaryButton>
       <Text style={[styles.source, apiState.source === "api" && styles.sourceApi]}>
-        Showing {apiState.source === "api" ? "API response" : "local fallback"}.
+        Showing {apiState.source === "api" ? "refreshed calculation" : "on-device calculation"}.
       </Text>
       {apiState.error ? <Text style={styles.error}>{apiState.error}</Text> : null}
       {learningStatus ? <Text style={styles.learningStatus}>{learningStatus}</Text> : null}
@@ -232,7 +237,7 @@ export function SimulatorsScreen({
       />
 
       <DetailedSimulatorCard
-        beginnerMistake="Assuming dividends are guaranteed or ignoring exit rules."
+        beginnerMistake="Assuming dividends are certain or ignoring exit rules."
         liquidity="low"
         nextStep="Read bylaws, share-capital rules, dividend history, and withdrawal timelines."
         risk="moderate"
@@ -264,15 +269,16 @@ function makeStyles(t: Theme) {
   const r = t.radius;
   return StyleSheet.create({
     screen: { gap: 14 },
-    contextLabel: { color: c.textTertiary, fontSize: 11, fontWeight: "900", textTransform: "uppercase" },
-    contextTitle: { color: c.textPrimary, fontSize: 17, fontWeight: "900", lineHeight: 23, marginTop: 8 },
+    intro: { gap: 14 },
+    contextLabel: { color: c.textTertiary, fontSize: 11, fontWeight: "600", textTransform: "uppercase" },
+    contextTitle: { color: c.textPrimary, fontSize: 17, fontWeight: "600", lineHeight: 23, marginTop: 8 },
     contextCopy: { color: c.textSecondary, fontSize: 13, lineHeight: 19, marginTop: 5 },
-    lockTitle: { color: c.amber, fontSize: 14, fontWeight: "900" },
+    lockTitle: { color: c.amber, fontSize: 14, fontWeight: "600" },
     lockCopy: { color: c.amber, fontSize: 13, lineHeight: 19, marginTop: 5 },
     cardAction: { marginTop: 12 },
     form: { gap: 10 },
     field: { gap: 6 },
-    fieldLabel: { color: c.textSecondary, fontSize: 12, fontWeight: "900", textTransform: "uppercase" },
+    fieldLabel: { color: c.textSecondary, fontSize: 12, fontWeight: "600", textTransform: "uppercase" },
     input: {
       backgroundColor: c.surface,
       borderColor: c.border,
@@ -280,18 +286,18 @@ function makeStyles(t: Theme) {
       borderWidth: 1,
       color: c.textPrimary,
       fontSize: 18,
-      fontWeight: "900",
+      fontWeight: "600",
       minHeight: 50,
       paddingHorizontal: 14
     },
-    source: { color: c.textSecondary, fontSize: 12, fontWeight: "900", textTransform: "uppercase" },
+    source: { color: c.textSecondary, fontSize: 12, fontWeight: "600", textTransform: "uppercase" },
     sourceApi: { color: c.primary },
     error: { color: c.danger, fontSize: 13, lineHeight: 19 },
-    learningStatus: { color: c.textSecondary, fontSize: 13, fontWeight: "700", lineHeight: 19 },
-    cardTitle: { color: c.textPrimary, fontSize: 16, fontWeight: "900" },
-    cardValue: { color: c.primary, fontSize: 17, fontWeight: "900", lineHeight: 24, marginTop: 8 },
+    learningStatus: { color: c.textSecondary, fontSize: 13, fontWeight: "600", lineHeight: 19 },
+    cardTitle: { color: c.textPrimary, fontSize: 16, fontWeight: "600" },
+    cardValue: { color: c.primary, fontSize: 17, fontWeight: "600", lineHeight: 24, marginTop: 8 },
     badgeRow: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 12 },
-    detailLabel: { color: c.textPrimary, fontSize: 12, fontWeight: "900", marginTop: 12, textTransform: "uppercase" },
+    detailLabel: { color: c.textPrimary, fontSize: 12, fontWeight: "600", marginTop: 12, textTransform: "uppercase" },
     detailCopy: { color: c.textSecondary, fontSize: 13, lineHeight: 19, marginTop: 4 }
   });
 }

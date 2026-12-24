@@ -38,7 +38,7 @@ const goalProfiles: Record<GoalId, Omit<RouteProfile, "amountRangeId" | "amountL
   "sacco-chama": {
     path: ["Check membership rules", "Compare deposits, shares, and loan terms", "Document exit timelines"],
     learnFirst: ["Bylaws", "Share capital vs deposits", "Dividend history and governance"],
-    avoid: ["Joining without reading bylaws", "Ignoring exit rules", "Assuming dividends are guaranteed"],
+    avoid: ["Joining without reading bylaws", "Ignoring exit rules", "Assuming dividends are certain"],
     riskNotes: ["Governance and concentration risk matter.", "Dividends depend on performance."],
     liquidityNotes: ["Withdrawals may require notice or member exit processes."]
   },
@@ -66,7 +66,7 @@ const goalProfiles: Record<GoalId, Omit<RouteProfile, "amountRangeId" | "amountL
   "scam-check": {
     path: ["Pause before sending money", "Paste the pitch into Scam Checker", "Verify provider and regulator independently"],
     learnFirst: ["Common pressure phrases", "Licensing checks", "How returns are supposedly generated"],
-    avoid: ["Guaranteed returns", "Recruitment payouts", "Urgent deposits"],
+    avoid: ["Promised fixed returns", "Recruitment payouts", "Urgent deposits"],
     riskNotes: ["High-pressure offers deserve extra verification."],
     liquidityNotes: ["A real route should explain withdrawal rules before taking money."]
   },

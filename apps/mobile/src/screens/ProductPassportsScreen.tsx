@@ -109,9 +109,9 @@ export function ProductPassportsScreen({
     try {
       const apiResults = await apiClient.productPassports(filterQuery);
       setResults(apiResults);
-    } catch (filterError) {
+    } catch {
       setResults(filterLocal(catalog.passports, filterQuery));
-      setError(filterError instanceof Error ? filterError.message : "API unavailable. Showing offline catalog.");
+      setError("Connection unavailable. Showing saved catalog.");
     } finally {
       setLoading(false);
     }
@@ -168,11 +168,11 @@ export function ProductPassportsScreen({
           <Text style={styles.routeHint}>Open Learn to continue with: {learningRoute}</Text>
         </View>
 
-        <View style={styles.placeholderRow}>
-          <Pressable accessibilityRole="button" onPress={() => setNotice("Compare with placeholder saved for Phase 2.")} style={styles.secondaryButton}>
+        <View style={styles.actionRow}>
+          <Pressable accessibilityRole="button" onPress={() => setNotice("Compare flow is coming soon.")} style={styles.secondaryButton}>
             <Text style={styles.secondaryText}>Compare with</Text>
           </Pressable>
-          <Pressable accessibilityRole="button" onPress={() => setNotice("Watchlist placeholder saved locally later.")} style={styles.secondaryButton}>
+          <Pressable accessibilityRole="button" onPress={() => setNotice("Watchlist saving is coming soon.")} style={styles.secondaryButton}>
             <Text style={styles.secondaryText}>Save to watchlist</Text>
           </Pressable>
         </View>
@@ -235,7 +235,7 @@ export function ProductPassportsScreen({
 
       {error ? (
         <View style={styles.errorBox}>
-          <Text style={styles.errorTitle}>Offline fallback</Text>
+          <Text style={styles.errorTitle}>Saved catalog</Text>
           <Text style={styles.errorCopy}>{error}</Text>
         </View>
       ) : null}
@@ -245,11 +245,13 @@ export function ProductPassportsScreen({
         {results.map((passport) => (
           <ProductPassportCard
             body={passport.description || passport.disclosures || "Educational passport for this route."}
+            freshness={label(passport.freshness_status ?? passport.data_freshness ?? "unknown")}
             key={passport.id}
             liquidity={label(passport.liquidity_level)}
             name={passport.name}
             onPress={() => setSelected(passport)}
             risk={label(passport.risk_level)}
+            source={sourceSummary(passport)}
           />
         ))}
       </View>
@@ -317,7 +319,7 @@ function makeStyles(t: Theme) {
       minHeight: 50,
       paddingHorizontal: 14
     },
-    groupTitle: { color: c.textPrimary, fontSize: 14, fontWeight: "900", marginTop: 14 },
+    groupTitle: { color: c.textPrimary, fontSize: 14, fontWeight: "600", marginTop: 14 },
     pillRow: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 8 },
     pill: {
       backgroundColor: c.surface,
@@ -328,7 +330,7 @@ function makeStyles(t: Theme) {
       paddingVertical: 9
     },
     pillActive: { backgroundColor: c.primary, borderColor: c.primary },
-    pillText: { color: c.textSecondary, fontSize: 12, fontWeight: "700", textTransform: "capitalize" },
+    pillText: { color: c.textSecondary, fontSize: 12, fontWeight: "600", textTransform: "capitalize" },
     pillTextActive: { color: c.onPrimary },
     primaryButton: {
       alignItems: "center",
@@ -338,12 +340,12 @@ function makeStyles(t: Theme) {
       marginTop: 16,
       minHeight: 48
     },
-    primaryText: { color: c.onPrimary, fontSize: 14, fontWeight: "700" },
+    primaryText: { color: c.onPrimary, fontSize: 14, fontWeight: "600" },
     disabled: { backgroundColor: c.textTertiary },
     errorBox: { backgroundColor: c.amberSoft, borderRadius: r.md, marginTop: 14, padding: 14 },
-    errorTitle: { color: c.amber, fontSize: 14, fontWeight: "900" },
+    errorTitle: { color: c.amber, fontSize: 14, fontWeight: "600" },
     errorCopy: { color: c.amber, fontSize: 13, lineHeight: 19, marginTop: 4 },
-    resultCount: { color: c.textSecondary, fontSize: 13, fontWeight: "900", marginTop: 16 },
+    resultCount: { color: c.textSecondary, fontSize: 13, fontWeight: "600", marginTop: 16 },
     list: { gap: 12, marginTop: 12 },
     card: {
       backgroundColor: c.surface,
@@ -354,19 +356,19 @@ function makeStyles(t: Theme) {
       padding: 16
     },
     cardHeader: { alignItems: "center", flexDirection: "row", gap: 10, justifyContent: "space-between" },
-    cardTitle: { color: c.textPrimary, flex: 1, fontSize: 16, fontWeight: "900" },
+    cardTitle: { color: c.textPrimary, flex: 1, fontSize: 16, fontWeight: "600" },
     badge: {
       backgroundColor: c.surfaceAlt,
       borderRadius: r.pill,
       color: c.textSecondary,
       fontSize: 10,
-      fontWeight: "900",
+      fontWeight: "600",
       overflow: "hidden",
       paddingHorizontal: 8,
       paddingVertical: 4,
       textTransform: "uppercase"
     },
-    meta: { color: c.textSecondary, fontSize: 12, fontWeight: "800", marginTop: 5 },
+    meta: { color: c.textSecondary, fontSize: 12, fontWeight: "600", marginTop: 5 },
     cardCopy: { color: c.textSecondary, fontSize: 14, lineHeight: 21, marginTop: 8 },
     metaRow: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 10 },
     metaPill: {
@@ -374,7 +376,7 @@ function makeStyles(t: Theme) {
       borderRadius: r.pill,
       color: c.textSecondary,
       fontSize: 11,
-      fontWeight: "900",
+      fontWeight: "600",
       overflow: "hidden",
       paddingHorizontal: 8,
       paddingVertical: 5,
@@ -388,7 +390,7 @@ function makeStyles(t: Theme) {
       paddingHorizontal: 12,
       paddingVertical: 9
     },
-    backText: { color: c.textPrimary, fontSize: 13, fontWeight: "700" },
+    backText: { color: c.textPrimary, fontSize: 13, fontWeight: "600" },
     detailGrid: { gap: 10, marginTop: 16 },
     fact: {
       backgroundColor: c.surface,
@@ -397,10 +399,10 @@ function makeStyles(t: Theme) {
       borderWidth: 1,
       padding: 14
     },
-    factLabel: { color: c.textSecondary, fontSize: 11, fontWeight: "900", textTransform: "uppercase" },
-    factValue: { color: c.textPrimary, fontSize: 15, fontWeight: "900", marginTop: 4 },
+    factLabel: { color: c.textSecondary, fontSize: 11, fontWeight: "600", textTransform: "uppercase" },
+    factValue: { color: c.textPrimary, fontSize: 15, fontWeight: "600", marginTop: 4 },
     bullet: { color: c.textSecondary, fontSize: 14, lineHeight: 21, marginTop: 8 },
-    placeholderRow: { gap: 10, marginTop: 12 },
+    actionRow: { gap: 10, marginTop: 12 },
     secondaryButton: {
       alignItems: "center",
       backgroundColor: c.surfaceAlt,
@@ -408,12 +410,12 @@ function makeStyles(t: Theme) {
       justifyContent: "center",
       minHeight: 46
     },
-    secondaryText: { color: c.textPrimary, fontSize: 13, fontWeight: "700" },
-    notice: { color: c.textSecondary, fontSize: 13, fontWeight: "700", lineHeight: 19, marginTop: 10 },
+    secondaryText: { color: c.textPrimary, fontSize: 13, fontWeight: "600" },
+    notice: { color: c.textSecondary, fontSize: 13, fontWeight: "600", lineHeight: 19, marginTop: 10 },
     routeHint: {
       color: c.textPrimary,
       fontSize: 13,
-      fontWeight: "900",
+      fontWeight: "600",
       lineHeight: 19,
       marginTop: 12
     }

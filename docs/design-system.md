@@ -1,8 +1,8 @@
-# MaliPrime Liquid Design System
+# MaliPrime Kenya Design System
 
-MaliPrime Liquid is PesaRoute's UI direction for web and mobile. It is Apple HIG-inspired, quiet, and trust-oriented — premium and professional without looking like a crypto dashboard, trading terminal, betting app, or AI product. It ships **light and dark** on both platforms.
+MaliPrime Kenya is PesaRoute's UI direction for web and mobile — a Kenya-inspired premium fintech identity: Kenya Green primary on warm paper white, charcoal-black authority chrome, red strictly for risk, gold capped to Premium/Verified. Quiet, trust-oriented, and grounded — never a crypto dashboard, trading terminal, betting app, government portal, or generic AI product. It ships **light and dark** on both platforms.
 
-_Last updated 2026-07-05 (blue-primary migration + mobile dark mode)._
+_Last updated 2026-07-05 (Kenya Green pivot — supersedes the blue palette; direction rationale in `docs/pesaroute-kenyan-design-direction.md`)._
 
 ## Product boundaries
 
@@ -23,32 +23,35 @@ Web stack: `-apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", 
 
 ## Color tokens (single source of truth)
 
-**Primary is PesaRoute blue.** "Success/positive" is a distinct **emerald** — kept decoupled from primary so "up/good" reads green while brand actions read blue.
+**Primary is Kenya Green** on warm paper neutrals; success shares the green family (growth *is* the brand); red is Kenya Red, strictly risk/destructive; gold is capped to Premium/Verified.
 
 | Token | Light | Dark | Role |
 |---|---|---|---|
-| page | `#F7F8FB` | `#07111F` | app background |
+| page | `#F8F7F2` | `#07111F` | warm paper app background / deep night |
 | surface | `#FFFFFF` | `#0D1B2E` | cards, panels, navbar, inputs |
-| surfaceAlt | `#F1F4F9` | `#12233A` | insets, secondary panels |
-| surfaceMuted | `#EEF2F6` | `#182B45` | quietest surface / tracks / disabled |
+| surfaceAlt | `#F1F4F2` | `#12233A` | insets, secondary panels |
+| surfaceMuted | `#EAEFEA` | `#182B45` | quietest surface / tracks / disabled |
 | textPrimary | `#0B1220` | `#F8FAFC` | headings, primary text |
-| textSecondary | `#5B6472` | `#B6C2D2` | body copy |
-| textTertiary | `#7A8493` | `#8795A8` | captions, eyebrows |
-| border | `#E5EAF0` | `#24364F` | hairline dividers |
-| borderStrong | `#CBD5E1` | `#38506D` | emphasized dividers |
-| **primary** | `#2457FF` | `#4F7CFF` | CTAs, links, active (white text) |
-| primaryPressed | `#1D46CC` | `#3A63DB` | hover / pressed |
-| navy (surfaceInk) | `#0B1B33` | `#0B1B33` | sidebar/banner/hero chrome (fixed) |
-| emerald | `#0FA36B` | `#18C77A` | success / positive |
-| emeraldSoft | `#E7F7EF` | `#0F2F25` | success tint bg |
-| amber | `#B4791C` | `#FBBF24` | caution (text-safe) |
+| textSecondary | `#4D5A57` | `#B6C2D2` | body copy (green-warmed) |
+| textTertiary | `#74807C` | `#8795A8` | captions, eyebrows |
+| border | `#E4E7E2` | `#24364F` | warm hairline dividers |
+| borderStrong | `#C9D0CB` | `#38506D` | emphasized dividers |
+| **primary** | `#0C8A57` | `#12A462` | Kenya Green — CTAs (white text), links, active |
+| primaryPressed | `#0A6E46` | `#0E8A52` | hover / pressed |
+| accent | `#0FA36B` | `#18C77A` | bright green — rings, badges, tiles (non-text) |
+| navy (surfaceInk) | `#0B1220` | `#0B1220` | charcoal-black sidebar/banner/hero chrome (fixed) |
+| deepGreen | `#064E3B` | `#064E3B` | forest bands, footer alt surfaces |
+| emerald | `#0C8A57` | `#18C77A` | success / positive (green family) |
+| emeraldSoft | `#E7F4EC` | `#0F2F25` | success tint bg |
+| amber | `#A16207` | `#FBBF24` | caution (text-safe) |
 | amberSoft | `#FEF3C7` | `#3A2A0A` | caution tint bg |
-| danger | `#E5484D` | `#F87171` | error / destructive |
-| dangerSoft | `#FEE2E2` | `#3A1114` | error tint bg |
-| info | `#0284C7` | `#38BDF8` | informational accents |
+| **danger** | `#C1121F` | `#F87171` | Kenya Red — risk/destructive ONLY, never decorative |
+| dangerSoft | `#FDE8E8` | `#3A1114` | error tint bg |
+| gold | `#C49A3A` | `#D9B45C` | Premium badge + Verified seal ONLY |
+| info | `#0284C7` | `#38BDF8` | informational accents (demoted) |
 | violet/purple | `#6D5DFB` | `#8B7CFF` | learning / XP accent |
 
-> Note: the brief's bright amber `#F59E0B` fails AA as body text on white, so the token is a deeper text-safe amber; the bright value survives as the `amberSoft` background family.
+> Contrast notes: `#0C8A57` carries white text at ~5:1 and works as text on paper (~4.6:1). The brighter `#0FA36B` fails AA as text, so it lives in the non-text `accent` role. Dark primary `#12A462` doubles as readable green text on the night background (~5.3:1); the bright `#18C77A` is the dark-mode accent/success signal.
 
 **Web** (`apps/web`): tokens are CSS variables in `app/globals.css` (`:root` light, `html.dark` dark), space-separated RGB channels so Tailwind alpha modifiers work (`bg-primary/40`). `tailwind.config.ts` maps them to utility classes. Legacy aliases (`emerald`/`success`/`leaf`/`teal` → emerald; `amber`→warning; `sky`→info; etc.) keep old code compiling. Class-based dark mode (`html.dark`) with a no-flash script in the root layout.
 

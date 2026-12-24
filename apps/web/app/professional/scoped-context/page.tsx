@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 
+import { EmptyState, LoadingState } from "../../components/maliprime";
 import { useAuth } from "../../lib/auth";
 import { getConsultationContext, getProfessionalLeads, type ConsultationContext, type ConsultationLead } from "../../lib/api";
 import { labelCategory, SCOPE_META } from "../shared";
@@ -89,10 +90,10 @@ export default function ScopedContextPage() {
   return (
     <div className="flex flex-col gap-4">
       {/* navy banner */}
-      <section className="relative overflow-hidden rounded-2xl bg-bannerBg px-7 py-6">
+      <section className="relative overflow-hidden rounded-lg bg-bannerBg px-7 py-6">
         <div className="relative max-w-[640px]">
           <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-bannerMuted">Consultation review{selectedId ? ` · Lead #${selectedId}` : ""}</p>
-          <h1 className="mt-1.5 text-2xl font-semibold tracking-[-0.02em] text-bannerText">You only see what the user grants</h1>
+          <h1 className="mt-1.5 text-2xl font-semibold text-bannerText">You only see what the user grants</h1>
           <p className="mt-2 text-sm leading-[1.6] text-bannerMuted">
             Each scope is granted explicitly, shown clearly when on, and redacted when off. Access expires automatically, the user can revoke any time.
           </p>
@@ -125,18 +126,18 @@ export default function ScopedContextPage() {
       ) : null}
 
       <div className="flex items-center justify-between">
-        <h2 className="text-base font-semibold tracking-[-0.01em] text-textPrimary">Granted scopes</h2>
+        <h2 className="text-base font-semibold text-textPrimary">Granted scopes</h2>
         <span className="text-xs font-semibold text-textSecondary">{grantedCount} of {cards.length} scopes granted</span>
       </div>
 
       {!ready || loading ? (
-        <p className="rounded-2xl border border-border bg-surface p-6 text-sm text-textSecondary shadow-card">Loading scoped context…</p>
+        <LoadingState label="Loading scoped context..." />
       ) : !isAuthenticated ? (
-        <p className="rounded-2xl border border-border bg-surface p-6 text-sm text-textSecondary shadow-card">Sign in as a verified professional to view granted context.</p>
+        <EmptyState title="Sign in required" body="Sign in as a verified professional to view granted context." />
       ) : (
         <div className="grid max-w-[1040px] gap-3.5 sm:grid-cols-2">
           {cards.map((c) => (
-            <div key={c.scope} className={`rounded-2xl border bg-surface p-5 shadow-card ${c.on ? "border-accent/30" : "border-border"}`}>
+            <div key={c.scope} className={`rounded-lg border bg-surface p-5 shadow-card ${c.on ? "border-accent/30" : "border-border"}`}>
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-[14.5px] font-semibold text-textPrimary">{c.title}</p>

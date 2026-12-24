@@ -22,12 +22,16 @@ TRACKS = [
     {
         "title": "Money Foundations",
         "target_user_type": LearningTrack.TargetUserType.GENERAL,
-        "estimated_minutes": 40,
+        "estimated_minutes": 84,
         "lessons": [
-            ("What is an emergency fund?", "article"),
-            ("Why liquidity matters", "article"),
-            ("Risk vs return", "quiz"),
-            ("How to avoid investment pressure", "checklist"),
+            ("Start with the job your money must do", "article"),
+            ("Build a buffer before you invest", "article"),
+            ("Match the timeline to the product", "article"),
+            ("Risk is more than losing money", "article"),
+            ("Money decision scenario lab", "simulation"),
+            ("Return, fees, and the number you actually keep", "quiz"),
+            ("Verify the provider before you trust the pitch", "checklist"),
+            ("Make a decision you can explain", "journal_prompt"),
         ],
     },
     {
@@ -324,7 +328,11 @@ class Command(BaseCommand):
                 slug=track_slug,
                 defaults={
                     "title": track_data["title"],
-                    "description": f"A Kenya-first investment literacy path for {track_data['title'].lower()}.",
+                    "description": (
+                        "A practical beginner route for turning goals, timing, risk, and provider checks into a money plan you can defend."
+                        if track_slug == "money-foundations"
+                        else f"A Kenya-first investment literacy path for {track_data['title'].lower()}."
+                    ),
                     "level": LearningTrack.Level.BEGINNER,
                     "target_user_type": track_data["target_user_type"],
                     "estimated_minutes": track_data["estimated_minutes"],
@@ -341,7 +349,10 @@ class Command(BaseCommand):
                     "track": track,
                     "title": f"{track.title}: Core lessons",
                     "description": (
-                        "Short lessons that connect learning to practice, simulation, journaling, and review."
+                        "A guided money decision course that turns everyday goals into a clear, explainable plan. "
+                        "Learn the questions to ask before comparing products, rates, or providers."
+                        if track_slug == "money-foundations"
+                        else "Short lessons that connect learning to practice, simulation, journaling, and review."
                     ),
                     "order": 1,
                     "estimated_minutes": track.estimated_minutes,
@@ -473,6 +484,13 @@ class Command(BaseCommand):
     def _seed_practice_sets(self):
         for order, data in enumerate(PRACTICE_SETS, start=1):
             track = LearningTrack.objects.filter(slug=data["track"]).first()
+            course = (
+                track.courses.filter(status=LearningCourse.Status.PUBLISHED)
+                .order_by("order", "title")
+                .first()
+                if track
+                else None
+            )
             practice_set, _created = PracticeSet.objects.update_or_create(
                 slug=slugify(data["title"]),
                 defaults={
@@ -480,6 +498,7 @@ class Command(BaseCommand):
                     "description": data["description"],
                     "kind": data["kind"],
                     "track": track,
+                    "course": course,
                     "is_premium": False,
                     "status": PracticeSet.Status.PUBLISHED,
                     "order": order,

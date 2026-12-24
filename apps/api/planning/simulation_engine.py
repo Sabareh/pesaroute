@@ -36,6 +36,10 @@ def current_snapshot(product: InvestmentProduct) -> ProductRateSnapshot | None:
 
 
 def resolve_rate(product: InvestmentProduct, rate_mode: str, custom_rate: Decimal | None) -> dict:
+    if product.product_type == InvestmentProduct.ProductType.LOAN:
+        from rest_framework.exceptions import ValidationError
+
+        raise ValidationError("Loans are borrowing obligations, not investment-return simulations.")
     """Resolve the rate + source metadata for a rate mode. rate is None when unavailable."""
     scenario_table = calc.SCENARIO_RATES.get(product.product_type, calc.DEFAULT_SCENARIO)
 

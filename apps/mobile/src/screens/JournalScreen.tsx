@@ -175,7 +175,7 @@ export function JournalScreen({
 
       <Text style={styles.listTitle}>Entries</Text>
       {entries.length === 0 ? (
-        <Text style={styles.empty}>No journal entries yet.</Text>
+        <Text style={styles.empty}>Nothing here yet. Your first decision deserves a record — even a KES 5,000 one.</Text>
       ) : (
         <View style={styles.entries}>
           {entries.map((entry) => (
@@ -214,7 +214,7 @@ function makeStyles(t: Theme) {
   const c = t.colors;
   const r = t.radius;
   return StyleSheet.create({
-    title: { color: c.textPrimary, fontSize: 30, fontWeight: "700", lineHeight: 36 },
+    title: { color: c.textPrimary, fontSize: 30, fontWeight: "600", lineHeight: 36 },
     copy: { color: c.textSecondary, fontSize: 16, lineHeight: 24, marginTop: 10 },
     syncCard: {
       backgroundColor: c.surface,
@@ -225,7 +225,7 @@ function makeStyles(t: Theme) {
       padding: 14,
       ...t.shadow("card")
     },
-    syncTitle: { color: c.textPrimary, fontSize: 14, fontWeight: "700" },
+    syncTitle: { color: c.textPrimary, fontSize: 14, fontWeight: "600" },
     syncCopy: { color: c.textSecondary, fontSize: 13, lineHeight: 19, marginTop: 4 },
     syncButton: {
       alignItems: "center",
@@ -235,7 +235,7 @@ function makeStyles(t: Theme) {
       marginTop: 12,
       minHeight: 44
     },
-    syncButtonText: { color: c.onPrimary, fontSize: 13, fontWeight: "700" },
+    syncButtonText: { color: c.onPrimary, fontSize: 13, fontWeight: "600" },
     promptButton: {
       alignItems: "center",
       backgroundColor: c.primary,
@@ -244,7 +244,7 @@ function makeStyles(t: Theme) {
       marginTop: 12,
       minHeight: 44
     },
-    promptButtonText: { color: c.onPrimary, fontSize: 13, fontWeight: "700" },
+    promptButtonText: { color: c.onPrimary, fontSize: 13, fontWeight: "600" },
     form: { gap: 10, marginTop: 20 },
     input: {
       backgroundColor: c.surface,
@@ -268,28 +268,28 @@ function makeStyles(t: Theme) {
       paddingVertical: 8
     },
     modeActive: { backgroundColor: c.primary, borderColor: c.primary },
-    modeText: { color: c.textSecondary, fontSize: 12, fontWeight: "700", textTransform: "capitalize" },
+    modeText: { color: c.textSecondary, fontSize: 12, fontWeight: "600", textTransform: "capitalize" },
     modeTextActive: { color: c.onPrimary },
     actionRow: { flexDirection: "row", gap: 10, marginTop: 12 },
     save: { alignItems: "center", backgroundColor: c.primary, borderRadius: r.md, flex: 1, justifyContent: "center", minHeight: 50 },
     saveDisabled: { backgroundColor: c.textTertiary },
-    saveText: { color: c.onPrimary, fontSize: 15, fontWeight: "700" },
+    saveText: { color: c.onPrimary, fontSize: 15, fontWeight: "600" },
     cancel: { alignItems: "center", backgroundColor: c.surfaceAlt, borderRadius: r.md, justifyContent: "center", minHeight: 50, paddingHorizontal: 14 },
-    cancelText: { color: c.textPrimary, fontSize: 13, fontWeight: "700" },
+    cancelText: { color: c.textPrimary, fontSize: 13, fontWeight: "600" },
     status: { color: c.textSecondary, fontSize: 13, lineHeight: 19, marginTop: 10 },
     error: { color: c.amber, fontSize: 13, lineHeight: 19, marginTop: 8 },
-    listTitle: { color: c.textPrimary, fontSize: 18, fontWeight: "700", marginTop: 24 },
+    listTitle: { color: c.textPrimary, fontSize: 18, fontWeight: "600", marginTop: 24 },
     empty: { color: c.textSecondary, fontSize: 14, marginTop: 10 },
     entries: { gap: 10, marginTop: 12 },
     entry: { backgroundColor: c.surface, borderColor: c.border, borderRadius: r.lg, borderWidth: 1, padding: 14 },
     entryMuted: { opacity: 0.72 },
-    entryGoal: { color: c.textPrimary, flex: 1, fontSize: 13, fontWeight: "700" },
+    entryGoal: { color: c.textPrimary, flex: 1, fontSize: 13, fontWeight: "600" },
     privateBadge: {
       backgroundColor: c.emeraldSoft,
       borderRadius: r.pill,
       color: c.emerald,
       fontSize: 11,
-      fontWeight: "700",
+      fontWeight: "600",
       overflow: "hidden",
       paddingHorizontal: 8,
       paddingVertical: 4
@@ -300,21 +300,21 @@ function makeStyles(t: Theme) {
       borderRadius: r.pill,
       color: c.textSecondary,
       fontSize: 10,
-      fontWeight: "700",
+      fontWeight: "600",
       overflow: "hidden",
       paddingHorizontal: 8,
       paddingVertical: 4,
       textTransform: "uppercase"
     },
     syncPillError: { backgroundColor: c.dangerSoft, color: c.danger },
-    entryDecision: { color: c.textPrimary, fontSize: 15, fontWeight: "700", lineHeight: 22, marginTop: 4 },
-    entryMeta: { color: c.textSecondary, fontSize: 12, fontWeight: "700", marginTop: 6 },
+    entryDecision: { color: c.textPrimary, fontSize: 15, fontWeight: "600", lineHeight: 22, marginTop: 4 },
+    entryMeta: { color: c.textSecondary, fontSize: 12, fontWeight: "600", marginTop: 6 },
     entryReason: { color: c.textSecondary, fontSize: 13, lineHeight: 19, marginTop: 6 },
     itemActions: { flexDirection: "row", gap: 8, marginTop: 12 },
     smallButton: { backgroundColor: c.surfaceAlt, borderRadius: r.pill, paddingHorizontal: 12, paddingVertical: 8 },
-    smallButtonText: { color: c.textPrimary, fontSize: 12, fontWeight: "700" },
+    smallButtonText: { color: c.textPrimary, fontSize: 12, fontWeight: "600" },
     deleteButton: { backgroundColor: c.dangerSoft, borderRadius: r.pill, paddingHorizontal: 12, paddingVertical: 8 },
-    deleteButtonText: { color: c.danger, fontSize: 12, fontWeight: "700" },
+    deleteButtonText: { color: c.danger, fontSize: 12, fontWeight: "600" },
     pressed: { opacity: 0.78 }
   });
 }

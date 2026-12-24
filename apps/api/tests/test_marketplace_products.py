@@ -174,6 +174,23 @@ def test_product_filter_by_type(catalog, client):
     assert all(p["product_type"] == "money_market_fund" for p in results)
 
 
+def test_product_filter_by_grouped_types_and_returns_facets(catalog, client):
+    r = client.get(
+        "/api/marketplace/products/",
+        {"product_types": "money_market_fund,sacco_deposit"},
+    )
+    body = r.json()
+    assert {p["product_type"] for p in body["results"]} == {"money_market_fund", "sacco_deposit"}
+    assert body["facets"]["product_types"]["money_market_fund"] >= 1
+    assert body["facets"]["product_types"]["sacco_deposit"] >= 1
+
+
+def test_product_list_honors_bounded_page_size(catalog, client):
+    r = client.get("/api/marketplace/products/", {"page_size": "1"})
+    assert r.status_code == 200
+    assert len(r.json()["results"]) == 1
+
+
 def test_product_filter_mpesa_and_minimum(catalog, client):
     r = client.get("/api/marketplace/products/", {"mpesa": "true", "minimum_amount_lte": "2000"})
     slugs = {p["slug"] for p in r.json()["results"]}

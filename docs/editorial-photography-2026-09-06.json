@@ -1,0 +1,54 @@
+{
+  "date": "2026-09-06",
+  "status": "Free licensed photography. People are stock models, not PesaRoute customers; photographs do not document an investment outcome.",
+  "assets": [
+    {
+      "key": "foundations",
+      "file": "apps/web/public/images/free/online-learning-mikhail-nilov.jpg",
+      "creator": "Mikhail Nilov",
+      "source": "https://www.pexels.com/photo/a-woman-writing-in-notebook-looking-the-laptop-7584726/",
+      "license": "https://www.pexels.com/license/",
+      "alt": "A woman taking notes beside a laptop during online study.",
+      "position": "centre",
+      "crop": { "left": 0, "top": 450, "width": 1800, "height": 1350 }
+    },
+    {
+      "key": "mmf",
+      "file": "apps/web/public/images/free/document-review-sora-shimazaki.jpg",
+      "creator": "Sora Shimazaki",
+      "source": "https://www.pexels.com/photo/black-woman-working-with-documents-in-office-5668879/",
+      "license": "https://www.pexels.com/license/",
+      "alt": "A woman reviewing printed documents beside a laptop.",
+      "position": "centre",
+      "crop": { "left": 0, "top": 200, "width": 2000, "height": 1500 }
+    },
+    {
+      "key": "time",
+      "file": "apps/web/public/images/free/planning-notebook-pexels.jpg",
+      "creator": "Mikhail Nilov",
+      "source": "https://www.pexels.com/photo/person-calculating-on-a-notebook-6962993/",
+      "license": "https://www.pexels.com/license/",
+      "alt": "A person making notes with a calculator and laptop on the desk.",
+      "position": "centre"
+    },
+    {
+      "key": "land",
+      "file": "apps/web/public/images/free/kenya-land-road-unsplash.jpg",
+      "creator": "Nad Hemnani",
+      "source": "https://unsplash.com/photos/a-dirt-road-in-a-field-v5DGhWdECAk",
+      "license": "https://unsplash.com/license",
+      "alt": "A dirt road through Oserengoni Wildlife Sanctuary in Kenya. Landscape context, not a property listing.",
+      "position": "centre"
+    },
+    {
+      "key": "nairobi",
+      "file": "apps/web/public/images/free/nairobi-skyline-unsplash.jpg",
+      "creator": "Amani Nation",
+      "source": "https://unsplash.com/photos/city-skyline-under-white-sky-during-daytime-LTh5pGyvKAM",
+      "license": "https://unsplash.com/license",
+      "alt": "Nairobi skyline and green parkland in daylight.",
+      "hero": true,
+      "position": "centre"
+    }
+  ]
+}

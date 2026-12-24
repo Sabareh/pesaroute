@@ -1,0 +1,1 @@
+Original PesaRoute Three.js model, rendered with scripts/render-learning-art.cjs from apps/web/app/components/LearningVisualScene.ts. Subject: pool. No external asset or generative model.

@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 
 import { AppShell, AppleLikeNav, PageBanner, PageShell } from "../../components/maliprime";
+import { siteImages } from "../../lib/siteAssets";
 import { LandCompare } from "./LandCompare";
 
 export const metadata: Metadata = {
@@ -13,13 +15,13 @@ export default function LandComparePage() {
     <AppShell>
       <AppleLikeNav />
       <PageShell>
-        <div className="flex flex-col gap-4">
-          <PageBanner accent="amber" badge="vs alternatives" art="compare"
-            eyebrow="Educational comparison"
+        <div className="flex flex-col gap-6">
+          <PageBanner accent="amber" art="compare"
             title="Land vs other investment options"
-            description="Compare an educational land-appreciation scenario against regulated alternatives. Land appreciation is not guaranteed and land is usually illiquid."
+            description="Compare what your starting amount could become under example growth rates. Change the price, years and transaction costs to test a scenario, not to predict a return or choose a product."
+            visual={siteImages.landLandscape}
           />
-          <LandCompare />
+          <Suspense fallback={<p role="status">Loading comparison...</p>}><LandCompare /></Suspense>
         </div>
       </PageShell>
     </AppShell>

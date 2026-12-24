@@ -73,8 +73,8 @@ export function PrivacySettingsScreen({
 
   return (
     <View>
-      <Text style={styles.title}>Profile & Privacy</Text>
-      <Text style={styles.subtitle}>Plan privately. Share only when ready. Keep control of your money and your information.</Text>
+      <Text style={styles.title}>Account and privacy</Text>
+      <Text style={styles.subtitle}>Control your account, appearance, and active sharing.</Text>
 
       <Text style={styles.sectionTitle}>Appearance</Text>
       <View style={styles.card}>
@@ -119,14 +119,6 @@ export function PrivacySettingsScreen({
           </Pressable>
         )}
       </View>
-      <Text style={styles.sectionTitle}>Privacy Mode</Text>
-      <View style={styles.card}>
-        <Text style={styles.label}>Default privacy posture</Text>
-        <Text style={styles.meta}>
-          Use ranges instead of exact amounts, keep anonymous learning available, and share with professionals only when
-          you explicitly choose scopes.
-        </Text>
-      </View>
       <Text style={styles.sectionTitle}>Data Sharing</Text>
       <View style={styles.card}>
         <Text style={styles.label}>Active sharing</Text>
@@ -156,17 +148,6 @@ export function PrivacySettingsScreen({
             </View>
           ))}
       </View>
-      <Text style={styles.sectionTitle}>Account Security</Text>
-      <View style={styles.card}>
-        <Text style={styles.label}>Security placeholders</Text>
-        <Text style={styles.meta}>Biometric app lock placeholder</Text>
-        <Text style={styles.meta}>Password reset and email verification placeholder</Text>
-      </View>
-      <Text style={styles.sectionTitle}>Delete/Export</Text>
-      <View style={styles.card}>
-        <Text style={styles.label}>Data controls roadmap</Text>
-        <Text style={styles.meta}>Delete and export data placeholder</Text>
-      </View>
     </View>
   );
 }
@@ -175,7 +156,7 @@ function makeStyles(t: Theme) {
   const c = t.colors;
   const r = t.radius;
   return StyleSheet.create({
-    title: { color: c.textPrimary, fontSize: 28, fontWeight: "700", lineHeight: 34 },
+    title: { color: c.textPrimary, fontSize: 28, fontWeight: "600", lineHeight: 34 },
     subtitle: { color: c.textSecondary, fontSize: 15, lineHeight: 22, marginTop: 6 },
     card: {
       backgroundColor: c.surface,
@@ -183,17 +164,16 @@ function makeStyles(t: Theme) {
       borderRadius: r.lg,
       borderWidth: 1,
       marginTop: 16,
-      padding: 14,
-      ...t.shadow("card")
+      padding: 14
     },
-    label: { color: c.textPrimary, fontSize: 15, fontWeight: "900" },
-    sectionTitle: { color: c.textPrimary, fontSize: 17, fontWeight: "900", marginTop: 22 },
-    account: { color: c.primary, fontSize: 16, fontWeight: "900", marginTop: 6 },
+    label: { color: c.textPrimary, fontSize: 15, fontWeight: "600" },
+    sectionTitle: { color: c.textPrimary, fontSize: 17, fontWeight: "600", marginTop: 22 },
+    account: { color: c.primary, fontSize: 16, fontWeight: "600", marginTop: 6 },
     meta: { color: c.textSecondary, fontSize: 13, lineHeight: 19, marginTop: 6 },
     segment: { backgroundColor: c.surfaceMuted, borderRadius: r.md, flexDirection: "row", gap: 4, marginTop: 12, padding: 4 },
     segmentItem: { alignItems: "center", borderRadius: r.sm, flex: 1, justifyContent: "center", paddingVertical: 10 },
     segmentItemActive: { backgroundColor: c.primary },
-    segmentText: { color: c.textSecondary, fontSize: 13, fontWeight: "800" },
+    segmentText: { color: c.textSecondary, fontSize: 13, fontWeight: "600" },
     segmentTextActive: { color: c.onPrimary },
     primaryButton: {
       alignItems: "center",
@@ -203,7 +183,7 @@ function makeStyles(t: Theme) {
       marginTop: 14,
       minHeight: 48
     },
-    primaryText: { color: c.onPrimary, fontSize: 14, fontWeight: "900" },
+    primaryText: { color: c.onPrimary, fontSize: 14, fontWeight: "600" },
     secondaryButton: {
       alignItems: "center",
       backgroundColor: c.surfaceAlt,
@@ -212,7 +192,7 @@ function makeStyles(t: Theme) {
       marginTop: 12,
       minHeight: 44
     },
-    secondaryText: { color: c.primary, fontSize: 13, fontWeight: "900" },
+    secondaryText: { color: c.primary, fontSize: 13, fontWeight: "600" },
     error: { color: c.danger, fontSize: 13, lineHeight: 19, marginTop: 8 },
     grantRow: {
       borderTopColor: c.border,
@@ -220,7 +200,7 @@ function makeStyles(t: Theme) {
       marginTop: 12,
       paddingTop: 12
     },
-    grantTitle: { color: c.textPrimary, fontSize: 14, fontWeight: "900" },
+    grantTitle: { color: c.textPrimary, fontSize: 14, fontWeight: "600" },
     revokeButton: {
       alignItems: "center",
       backgroundColor: c.dangerSoft,
@@ -229,6 +209,6 @@ function makeStyles(t: Theme) {
       marginTop: 10,
       minHeight: 42
     },
-    revokeText: { color: c.danger, fontSize: 13, fontWeight: "900" }
+    revokeText: { color: c.danger, fontSize: 13, fontWeight: "600" }
   });
 }

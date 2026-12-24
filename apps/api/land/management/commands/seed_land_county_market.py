@@ -116,7 +116,7 @@ class Command(BaseCommand):
     def handle(self, *args, **options):
         counties: dict[str, LandCountyMarket] = {}
         for name, region, tier, price, apprec, yld in COUNTY_DATA:
-            obj, _ = LandCountyMarket.objects.update_or_create(
+            obj, _ = LandCountyMarket.objects.get_or_create(
                 name=name,
                 defaults={
                     "code": _slug(name),
@@ -142,7 +142,7 @@ class Command(BaseCommand):
                 sub_name = props.get("name")
                 county_name = props.get("county")
                 county = counties.get(county_name)
-                if not sub_name or county is None:
+                if not sub_name or county is None or county.avg_price_per_acre is None:
                     continue
                 h = _hash(sub_name)
                 price_factor = 0.45 + (h % 1000) / 1000 * 0.9  # 0.45x - 1.35x of county avg
@@ -158,7 +158,7 @@ class Command(BaseCommand):
             self.stdout.write(self.style.WARNING(f"Subcounty GeoJSON not found at {geo}; skipped subcounties."))
 
         # Sponsored listings (clearly labelled; kept separate from neutral data).
-        LandListing.objects.all().delete()
+        LandListing.objects.filter(is_example=True).delete()
         listing_rows: list[LandListing] = []
         for cname, items in LISTINGS_DATA.items():
             county = counties.get(cname)

@@ -1,4 +1,4 @@
-﻿import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Pressable, StyleSheet, Switch, Text, TextInput, View } from "react-native";
 import type { BillingEntitlementSnapshot, PesaRouteApiClient } from "../api/client";
 import {
@@ -20,6 +20,14 @@ import type {
   ProductSpecificResult,
   ReviewPrefill
 } from "../types";
+import {
+  calculateBondCoupon,
+  calculateChamaTarget,
+  calculateEmergencyRunway,
+  calculateInflationImpact,
+  calculateRuleOf72,
+  calculateSavingsGoal
+} from "../utils/calculators";
 import { formatKes, parseMoneyInput } from "../utils/format";
 import {
   CONFIDENCE_OPTIONS,
@@ -43,13 +51,95 @@ import {
   toggleCompareSelection
 } from "../utils/products";
 
-type SimView = "home" | "filters" | "list" | "detail" | "compare" | "virtual";
+type SimView = "home" | "filters" | "list" | "detail" | "compare" | "virtual" | "calculator";
+type CalculatorKey = "savings_goal" | "emergency_runway" | "inflation_impact" | "rule_72" | "chama_target" | "bond_coupon";
+type CalculatorField = { key: string; label: string; placeholder?: string; defaultValue: string };
+type CalculatorDefinition = {
+  key: CalculatorKey;
+  title: string;
+  blurb: string;
+  fields: CalculatorField[];
+  whatItDoes: string;
+};
 
 const REFLECTION_PROMPTS = [
   "Why am I considering this product?",
   "What risk could make me avoid it?",
   "When should I review this decision?"
 ];
+
+const CALCULATORS: Record<CalculatorKey, CalculatorDefinition> = {
+  savings_goal: {
+    key: "savings_goal",
+    title: "Savings goal calculator",
+    blurb: "Work backwards from a target amount and deadline.",
+    whatItDoes: "Shows the monthly amount needed to reach a target, with optional growth assumptions.",
+    fields: [
+      { key: "targetAmount", label: "Target amount (KES)", defaultValue: "120000" },
+      { key: "currentSavings", label: "Saved already (KES)", defaultValue: "0" },
+      { key: "months", label: "Months to target", defaultValue: "12" },
+      { key: "annualRatePercent", label: "Annual growth %", defaultValue: "0" }
+    ]
+  },
+  emergency_runway: {
+    key: "emergency_runway",
+    title: "Emergency fund runway",
+    blurb: "See how long your buffer can cover monthly spending.",
+    whatItDoes: "Divides your available savings by monthly essential expenses.",
+    fields: [
+      { key: "savings", label: "Emergency savings (KES)", defaultValue: "60000" },
+      { key: "monthlyExpenses", label: "Monthly essentials (KES)", defaultValue: "20000" }
+    ]
+  },
+  inflation_impact: {
+    key: "inflation_impact",
+    title: "Inflation impact",
+    blurb: "Estimate how prices can change what your money buys.",
+    whatItDoes: "Applies an annual inflation assumption over time.",
+    fields: [
+      { key: "amountToday", label: "Amount today (KES)", defaultValue: "10000" },
+      { key: "years", label: "Years", defaultValue: "3" },
+      { key: "annualInflationPercent", label: "Annual inflation %", defaultValue: "7" }
+    ]
+  },
+  rule_72: {
+    key: "rule_72",
+    title: "Rule of 72",
+    blurb: "Estimate how long money takes to double at a given rate.",
+    whatItDoes: "Divides 72 by the annual rate to estimate years to double.",
+    fields: [{ key: "annualRatePercent", label: "Annual rate %", defaultValue: "12" }]
+  },
+  chama_target: {
+    key: "chama_target",
+    title: "Chama target contribution",
+    blurb: "Split a group target into monthly contributions per member.",
+    whatItDoes: "Works backwards from the target, members, current savings, and timeline.",
+    fields: [
+      { key: "targetAmount", label: "Target amount (KES)", defaultValue: "600000" },
+      { key: "currentSavings", label: "Saved already (KES)", defaultValue: "60000" },
+      { key: "members", label: "Members", defaultValue: "9" },
+      { key: "months", label: "Months", defaultValue: "12" }
+    ]
+  },
+  bond_coupon: {
+    key: "bond_coupon",
+    title: "Bond coupon income",
+    blurb: "Estimate coupon payments from a bond face value and rate.",
+    whatItDoes: "Calculates annual coupon income and the amount per coupon payment.",
+    fields: [
+      { key: "faceValue", label: "Face value (KES)", defaultValue: "100000" },
+      { key: "annualCouponPercent", label: "Annual coupon %", defaultValue: "14" },
+      { key: "paymentsPerYear", label: "Payments per year", defaultValue: "2" }
+    ]
+  }
+};
+
+const calculatorDefaultValues = Object.values(CALCULATORS).reduce<Record<string, string>>((values, calculator) => {
+  calculator.fields.forEach((field) => {
+    values[`${calculator.key}.${field.key}`] = field.defaultValue;
+  });
+  return values;
+}, {});
 
 function Chip({ active, label, onPress }: { active: boolean; label: string; onPress: () => void }) {
   const t = useTheme();
@@ -93,6 +183,28 @@ function Field({
         value={value}
       />
     </View>
+  );
+}
+
+function ToolCard({
+  body,
+  meta,
+  onPress,
+  title
+}: {
+  body: string;
+  meta: string;
+  onPress: () => void;
+  title: string;
+}) {
+  const t = useTheme();
+  const styles = useMemo(() => makeStyles(t), [t]);
+  return (
+    <Pressable accessibilityRole="button" onPress={onPress} style={({ pressed }) => [styles.toolCard, pressed && styles.pressed]}>
+      <Text style={styles.toolTitle}>{title}</Text>
+      <Text style={styles.toolBody}>{body}</Text>
+      <Text style={styles.toolMeta}>{meta}</Text>
+    </Pressable>
   );
 }
 
@@ -164,6 +276,8 @@ export function ProductSimulationScreen({
   const [result, setResult] = useState<ProductSpecificResult | null>(null);
   const [actionStatus, setActionStatus] = useState<string | null>(null);
   const [tourDismissed, setTourDismissed] = useState(false);
+  const [selectedCalculator, setSelectedCalculator] = useState<CalculatorKey>("savings_goal");
+  const [calculatorInputs, setCalculatorInputs] = useState<Record<string, string>>(calculatorDefaultValues);
 
   // Virtual (educational) what-if portfolio state
   const [vpId, setVpId] = useState<number | null>(null);
@@ -183,9 +297,9 @@ export function ProductSimulationScreen({
       const products = await apiClient.allProducts();
       setAllProducts(products);
       setApiAvailable(true);
-    } catch (loadError) {
+    } catch {
       setApiAvailable(false);
-      setError(loadError instanceof Error ? loadError.message : "Product data unavailable.");
+      setError("Product data unavailable. Showing saved products.");
     } finally {
       setLoading(false);
     }
@@ -203,10 +317,10 @@ export function ProductSimulationScreen({
         const products = await apiClient.products(buildProductQuery(nextFilters));
         setListProducts(products);
         setApiAvailable(true);
-      } catch (listError) {
-        // Graceful fallback: filter the already-loaded catalogue client-side.
+      } catch {
+        // If the service is unreachable, keep the current catalog usable on this device.
         setApiAvailable(false);
-        setError(listError instanceof Error ? listError.message : "Showing cached products.");
+        setError("Connection unavailable. Showing saved products.");
         setListProducts(
           allProducts.filter((product) => {
             if (nextFilters.product_type && product.product_type !== nextFilters.product_type) return false;
@@ -282,6 +396,113 @@ export function ProductSimulationScreen({
       setSimError(runError instanceof Error ? runError.message : "Simulation failed. Try again or use a custom rate.");
     } finally {
       setSimLoading(false);
+    }
+  }
+
+  function openCalculator(key: CalculatorKey) {
+    setSelectedCalculator(key);
+    setView("calculator");
+  }
+
+  function readCalculatorValue(key: string, fallback = 0) {
+    return parseMoneyInput(calculatorInputs[`${selectedCalculator}.${key}`] ?? "", fallback);
+  }
+
+  function updateCalculatorValue(fieldKey: string, value: string) {
+    setCalculatorInputs((current) => ({ ...current, [`${selectedCalculator}.${fieldKey}`]: value }));
+  }
+
+  function calculatorResult() {
+    switch (selectedCalculator) {
+      case "savings_goal": {
+        const result = calculateSavingsGoal({
+          targetAmount: readCalculatorValue("targetAmount", 120000),
+          currentSavings: readCalculatorValue("currentSavings", 0),
+          months: readCalculatorValue("months", 12),
+          annualRatePercent: readCalculatorValue("annualRatePercent", 0)
+        });
+        return {
+          headline: formatKes(result.monthlyContribution),
+          label: "Monthly amount to set aside",
+          rows: [
+            ["Remaining gap", formatKes(result.gap)],
+            ["Value of current savings at deadline", formatKes(result.currentFutureValue)]
+          ],
+          meaning: "Use this as a planning number, then check whether the timeline is realistic for your income.",
+          caution: "Growth assumptions can change. Use zero growth when you want a conservative savings target."
+        };
+      }
+      case "emergency_runway": {
+        const result = calculateEmergencyRunway({
+          savings: readCalculatorValue("savings", 60000),
+          monthlyExpenses: readCalculatorValue("monthlyExpenses", 20000)
+        });
+        return {
+          headline: `${result.months} months`,
+          label: "Emergency runway",
+          rows: [["Approximate weeks", `${result.weeks} weeks`]],
+          meaning: "This shows how long savings could cover essentials if income stopped.",
+          caution: "Separate essentials from wants. Rent, food, transport, school fees, and medical needs matter most."
+        };
+      }
+      case "inflation_impact": {
+        const result = calculateInflationImpact({
+          amountToday: readCalculatorValue("amountToday", 10000),
+          years: readCalculatorValue("years", 3),
+          annualInflationPercent: readCalculatorValue("annualInflationPercent", 7)
+        });
+        return {
+          headline: formatKes(result.futureCost),
+          label: "Estimated future cost",
+          rows: [["Future purchasing power of today's amount", formatKes(result.purchasingPower)]],
+          meaning: "Inflation can make the same lifestyle or target cost more in future.",
+          caution: "Use this for planning only. Actual inflation differs by household and product."
+        };
+      }
+      case "rule_72": {
+        const result = calculateRuleOf72(readCalculatorValue("annualRatePercent", 12));
+        return {
+          headline: `${result.yearsToDouble} years`,
+          label: "Estimated time to double",
+          rows: [],
+          meaning: "The rule of 72 is a quick mental estimate for compound growth.",
+          caution: "A higher rate usually means higher risk or more uncertainty. It is not a promise."
+        };
+      }
+      case "chama_target": {
+        const result = calculateChamaTarget({
+          targetAmount: readCalculatorValue("targetAmount", 600000),
+          currentSavings: readCalculatorValue("currentSavings", 60000),
+          members: readCalculatorValue("members", 9),
+          months: readCalculatorValue("months", 12)
+        });
+        return {
+          headline: formatKes(result.monthlyPerMember),
+          label: "Monthly contribution per member",
+          rows: [
+            ["Group monthly contribution", formatKes(result.totalMonthlyContribution)],
+            ["Remaining target gap", formatKes(result.gap)]
+          ],
+          meaning: "This helps a group see whether a target is affordable before collecting money.",
+          caution: "Agree on governance, records, signatories, exit rules, and dispute handling before contributions."
+        };
+      }
+      case "bond_coupon": {
+        const result = calculateBondCoupon({
+          faceValue: readCalculatorValue("faceValue", 100000),
+          annualCouponPercent: readCalculatorValue("annualCouponPercent", 14),
+          paymentsPerYear: readCalculatorValue("paymentsPerYear", 2)
+        });
+        return {
+          headline: formatKes(result.paymentAmount),
+          label: "Estimated coupon payment",
+          rows: [["Annual coupon income", formatKes(result.annualIncome)]],
+          meaning: "This estimates periodic coupon cashflow from face value and coupon rate.",
+          caution: "Actual bond returns also depend on purchase price, tax, fees, maturity, and secondary-market prices."
+        };
+      }
+      default:
+        return null;
     }
   }
 
@@ -434,11 +655,16 @@ export function ProductSimulationScreen({
 
   function renderHome() {
     const showLock = !entitlements?.features.unlimited_simulations;
+    const categoryByKey = (key: string) => SIM_CATEGORIES.find((category) => category.key === key);
+    const openCategoryByKey = (key: string) => {
+      const category = categoryByKey(key);
+      if (category) openCategory(category);
+    };
     return (
       <View style={styles.screen}>
-        <Text style={mt.title}>Simulate</Text>
+        <Text style={mt.title}>Simulators & Calculators</Text>
         <Text style={mt.subtitle}>
-          Compare source-linked estimates, liquidity, fees, and what can go wrong before committing money.
+          Run numbers before money moves. Compare products, test scenarios, and use simple calculators for planning.
         </Text>
 
         {showLock ? (
@@ -490,6 +716,35 @@ export function ProductSimulationScreen({
 
         {loading ? <LoadingState label="Loading product categories..." /> : null}
 
+        <Text style={styles.groupTitle}>Popular tools</Text>
+        <View style={styles.toolGrid}>
+          <ToolCard
+            title="Compare products"
+            body="Filter products, compare 2-4 side by side, then simulate one."
+            meta="Products · rates · liquidity"
+            onPress={openAllProducts}
+          />
+          <ToolCard
+            title="MMF simulator"
+            body="Compare yield, fees, withdrawal time, and what can go wrong."
+            meta="Investment simulator"
+            onPress={() => openCategoryByKey("mmf")}
+          />
+          <ToolCard
+            title="T-bill simulator"
+            body="Estimate purchase price, discount interest, and maturity payout."
+            meta="Kenya-specific"
+            onPress={() => openCategoryByKey("tbill")}
+          />
+          <ToolCard
+            title="Savings goal"
+            body="Work backwards from a target and timeline."
+            meta="Planning calculator"
+            onPress={() => openCalculator("savings_goal")}
+          />
+        </View>
+
+        <Text style={styles.groupTitle}>Investment simulators</Text>
         <View style={styles.categoryGrid}>
           {SIM_CATEGORIES.map((category) => {
             const summary = summariseCategory(allProducts, category);
@@ -524,6 +779,63 @@ export function ProductSimulationScreen({
         {onOpenGenericSimulator ? (
           <SecondaryButton onPress={onOpenGenericSimulator}>Generic educational simulator</SecondaryButton>
         ) : null}
+
+        <Text style={styles.groupTitle}>Planning calculators</Text>
+        <View style={styles.toolGrid}>
+          <ToolCard
+            title={CALCULATORS.savings_goal.title}
+            body={CALCULATORS.savings_goal.blurb}
+            meta="Target · deadline · monthly amount"
+            onPress={() => openCalculator("savings_goal")}
+          />
+          <ToolCard
+            title={CALCULATORS.emergency_runway.title}
+            body={CALCULATORS.emergency_runway.blurb}
+            meta="Savings · expenses · runway"
+            onPress={() => openCalculator("emergency_runway")}
+          />
+          <ToolCard
+            title={CALCULATORS.inflation_impact.title}
+            body={CALCULATORS.inflation_impact.blurb}
+            meta="Inflation · future cost"
+            onPress={() => openCalculator("inflation_impact")}
+          />
+          <ToolCard
+            title={CALCULATORS.rule_72.title}
+            body={CALCULATORS.rule_72.blurb}
+            meta="Growth estimate"
+            onPress={() => openCalculator("rule_72")}
+          />
+        </View>
+
+        <Text style={styles.groupTitle}>Kenya-specific calculators</Text>
+        <View style={styles.toolGrid}>
+          <ToolCard
+            title={CALCULATORS.chama_target.title}
+            body={CALCULATORS.chama_target.blurb}
+            meta="Chama · members · target"
+            onPress={() => openCalculator("chama_target")}
+          />
+          <ToolCard
+            title={CALCULATORS.bond_coupon.title}
+            body={CALCULATORS.bond_coupon.blurb}
+            meta="Treasury bonds · coupons"
+            onPress={() => openCalculator("bond_coupon")}
+          />
+          <ToolCard
+            title="Land total cost"
+            body="Open the land safety flow to estimate costs and due-diligence steps."
+            meta="Land safety"
+            onPress={() => openCategoryByKey("land")}
+          />
+          <ToolCard
+            title="Global route costs"
+            body="Estimate FX, transfer fees, broker custody, and volatility questions."
+            meta="Global investing"
+            onPress={() => openCategoryByKey("global")}
+          />
+        </View>
+
         <Text style={styles.footerNote}>
           We never recommend a specific provider, call any product "best", or guarantee returns.
         </Text>
@@ -825,7 +1137,7 @@ export function ProductSimulationScreen({
     return (
       <>
         <PremiumCard tone="success">
-          <Text style={styles.cardLabel}>Estimated value (not guaranteed)</Text>
+          <Text style={styles.cardLabel}>Estimated value (not promised)</Text>
           <Text style={styles.resultValue}>{estimatedValue ? currencyAmount(currency, estimatedValue) : "Not available"}</Text>
           <View style={styles.resultRow}>
             <Text style={styles.resultMetaLabel}>Total contributions</Text>
@@ -922,8 +1234,9 @@ export function ProductSimulationScreen({
 
         <PremiumCard tone="alt">
           <Text style={styles.cardLabel}>Next steps</Text>
+          <Text style={styles.estimateStamp}>Educational estimate — verify with provider</Text>
           {actionStatus ? <Text style={styles.statusText}>{actionStatus}</Text> : null}
-          {onSaveJournal ? <SecondaryButton onPress={saveToJournal}>Save to journal</SecondaryButton> : null}
+          {onSaveJournal ? <PrimaryButton onPress={saveToJournal}>Save to journal</PrimaryButton> : null}
           <View style={styles.spacerSm} />
           <SecondaryButton onPress={() => setView("virtual")}>Add to a what-if portfolio</SecondaryButton>
           <View style={styles.spacerSm} />
@@ -954,7 +1267,7 @@ export function ProductSimulationScreen({
           <Text style={styles.backText}>← Products</Text>
         </Pressable>
         <Text style={mt.title}>Compare</Text>
-        <Text style={mt.subtitle}>Compare before committing money. We do not pick a winner or a best option.</Text>
+        <Text style={mt.subtitle}>Compare before committing money. We do not rank products or choose for you.</Text>
 
         {loading ? <LoadingState label="Loading comparison..." /> : null}
         {error ? <ErrorState message={error} /> : null}
@@ -994,6 +1307,79 @@ export function ProductSimulationScreen({
             </PremiumCard>
           ))}
         </View>
+      </View>
+    );
+  }
+
+  function renderCalculator() {
+    const definition = CALCULATORS[selectedCalculator];
+    const result = calculatorResult();
+
+    function saveCalculatorReflection() {
+      if (!result || !onSaveJournal) return;
+      onSaveJournal({
+        goal: definition.title,
+        decision: `${result.label}: ${result.headline}`,
+        amountDisplayMode: "range",
+        amountText: result.headline,
+        reason: `${result.meaning} ${result.caution}`
+      });
+      setActionStatus("Calculator result saved to journal.");
+    }
+
+    return (
+      <View style={styles.screen}>
+        <Pressable accessibilityRole="button" onPress={() => setView("home")} style={styles.backRow}>
+          <Text style={styles.backText}>← Tools</Text>
+        </Pressable>
+        <Text style={mt.title}>{definition.title}</Text>
+        <Text style={mt.subtitle}>{definition.blurb}</Text>
+
+        <PremiumCard tone="alt">
+          <Text style={styles.cardLabel}>What it does</Text>
+          <Text style={styles.cardMeta}>{definition.whatItDoes}</Text>
+        </PremiumCard>
+
+        <View style={styles.formStack}>
+          {definition.fields.map((field) => (
+            <Field
+              key={field.key}
+              label={field.label}
+              onChangeText={(value) => updateCalculatorValue(field.key, value)}
+              placeholder={field.placeholder}
+              value={calculatorInputs[`${definition.key}.${field.key}`] ?? field.defaultValue}
+            />
+          ))}
+        </View>
+
+        {result ? (
+          <>
+            <PremiumCard tone="success">
+              <Text style={styles.cardLabel}>{result.label}</Text>
+              <Text style={styles.resultValue}>{result.headline}</Text>
+              {result.rows.map(([label, value]) => (
+                <View key={label} style={styles.resultRow}>
+                  <Text style={styles.resultMetaLabel}>{label}</Text>
+                  <Text style={styles.resultMetaValue}>{value}</Text>
+                </View>
+              ))}
+            </PremiumCard>
+
+            <PremiumCard>
+              <Text style={styles.cardLabel}>What this means</Text>
+              <Text style={styles.bullet}>{result.meaning}</Text>
+              <Text style={styles.cardLabel}>What to watch</Text>
+              <Text style={styles.bullet}>{result.caution}</Text>
+              {actionStatus ? <Text style={styles.statusText}>{actionStatus}</Text> : null}
+              {onSaveJournal ? (
+                <>
+                  <View style={styles.spacerSm} />
+                  <PrimaryButton onPress={saveCalculatorReflection}>Save to journal</PrimaryButton>
+                </>
+              ) : null}
+            </PremiumCard>
+          </>
+        ) : null}
       </View>
     );
   }
@@ -1055,7 +1441,7 @@ export function ProductSimulationScreen({
 
             {vpRun ? (
               <PremiumCard tone="success">
-                <Text style={styles.cardLabel}>Estimated portfolio value (not guaranteed)</Text>
+                <Text style={styles.cardLabel}>Estimated portfolio value (not promised)</Text>
                 <Text style={styles.resultValue}>{currencyAmount("KES", vpRun.estimated_value)}</Text>
                 <Text style={styles.cardMeta}>
                   Contributions {currencyAmount("KES", vpRun.total_contributions)} · estimated growth {currencyAmount("KES", vpRun.estimated_growth)}
@@ -1082,6 +1468,8 @@ export function ProductSimulationScreen({
       return renderCompare();
     case "virtual":
       return renderVirtual();
+    case "calculator":
+      return renderCalculator();
     default:
       return renderHome();
   }
@@ -1108,9 +1496,9 @@ function makeStyles(t: Theme) {
     spacer: { height: 12 },
     spacerSm: { height: 8 },
     backRow: { paddingVertical: 4 },
-    backText: { color: c.textSecondary, fontSize: 14, fontWeight: "700" },
+    backText: { color: c.textSecondary, fontSize: 14, fontWeight: "600" },
     filterBar: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
-    lockTitle: { color: c.amber, fontSize: 14, fontWeight: "900" },
+    lockTitle: { color: c.amber, fontSize: 14, fontWeight: "600" },
     lockCopy: { color: c.textSecondary, fontSize: 13, lineHeight: 19, marginTop: 5 },
     categoryGrid: { gap: 12 },
     categoryCard: {
@@ -1121,11 +1509,23 @@ function makeStyles(t: Theme) {
       padding: sp.lg,
       ...t.shadow("card")
     },
-    categoryTitle: { color: c.textPrimary, fontSize: 16, fontWeight: "900" },
+    categoryTitle: { color: c.textPrimary, fontSize: 16, fontWeight: "600" },
     categoryBlurb: { color: c.textSecondary, fontSize: 13, lineHeight: 19, marginTop: 6 },
-    categoryMeta: { color: c.textPrimary, fontSize: 12, fontWeight: "700", marginTop: 10 },
+    categoryMeta: { color: c.textPrimary, fontSize: 12, fontWeight: "600", marginTop: 10 },
+    toolGrid: { gap: 10 },
+    toolCard: {
+      backgroundColor: c.surface,
+      borderColor: c.border,
+      borderRadius: r.lg,
+      borderWidth: 1,
+      padding: sp.lg,
+      ...t.shadow("card")
+    },
+    toolTitle: { color: c.textPrimary, fontSize: 15, fontWeight: "600" },
+    toolBody: { color: c.textSecondary, fontSize: 13, lineHeight: 19, marginTop: 6 },
+    toolMeta: { color: c.primary, fontSize: 12, fontWeight: "600", marginTop: 10 },
     footerNote: { color: c.textTertiary, fontSize: 12, lineHeight: 18, marginTop: 4 },
-    groupTitle: { color: c.textPrimary, fontSize: 14, fontWeight: "900", marginTop: 8 },
+    groupTitle: { color: c.textPrimary, fontSize: 14, fontWeight: "600", marginTop: 8 },
     chipRow: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
     chip: {
       backgroundColor: c.surface,
@@ -1136,10 +1536,11 @@ function makeStyles(t: Theme) {
       paddingVertical: 9
     },
     chipActive: { backgroundColor: c.primary, borderColor: c.primary },
-    chipText: { color: c.textSecondary, fontSize: 13, fontWeight: "700", textTransform: "capitalize" },
+    chipText: { color: c.textSecondary, fontSize: 13, fontWeight: "600", textTransform: "capitalize" },
     chipTextActive: { color: c.onPrimary },
     field: { gap: 6 },
-    fieldLabel: { color: c.textSecondary, fontSize: 12, fontWeight: "900", textTransform: "uppercase" },
+    formStack: { gap: 10 },
+    fieldLabel: { color: c.textSecondary, fontSize: 12, fontWeight: "600", textTransform: "uppercase" },
     input: {
       backgroundColor: c.surface,
       borderColor: c.border,
@@ -1147,7 +1548,7 @@ function makeStyles(t: Theme) {
       borderWidth: 1,
       color: c.textPrimary,
       fontSize: 16,
-      fontWeight: "700",
+      fontWeight: "600",
       minHeight: 50,
       paddingHorizontal: 14
     },
@@ -1161,15 +1562,15 @@ function makeStyles(t: Theme) {
       marginTop: 8,
       padding: 14
     },
-    switchLabel: { color: c.textPrimary, fontSize: 14, fontWeight: "800" },
+    switchLabel: { color: c.textPrimary, fontSize: 14, fontWeight: "600" },
     list: { gap: 12 },
-    cardTitle: { color: c.textPrimary, fontSize: 16, fontWeight: "900" },
-    cardLabel: { color: c.textPrimary, fontSize: 12, fontWeight: "900", marginTop: 10, textTransform: "uppercase" },
+    cardTitle: { color: c.textPrimary, fontSize: 16, fontWeight: "600" },
+    cardLabel: { color: c.textPrimary, fontSize: 12, fontWeight: "600", marginTop: 10, textTransform: "uppercase" },
     cardMeta: { color: c.textSecondary, fontSize: 13, lineHeight: 19, marginTop: 5 },
-    rateValue: { color: c.primary, fontSize: 17, fontWeight: "900", lineHeight: 24, marginTop: 8 },
-    rateMeta: { color: c.textSecondary, fontSize: 12, fontWeight: "700" },
-    rateUnavailable: { color: c.amber, fontSize: 13, fontWeight: "700", lineHeight: 19, marginTop: 8 },
-    staleNote: { color: c.danger, fontSize: 12, fontWeight: "700", lineHeight: 18, marginTop: 8 },
+    rateValue: { color: c.primary, fontSize: 17, fontWeight: "600", lineHeight: 24, marginTop: 8 },
+    rateMeta: { color: c.textSecondary, fontSize: 12, fontWeight: "600" },
+    rateUnavailable: { color: c.amber, fontSize: 13, fontWeight: "600", lineHeight: 19, marginTop: 8 },
+    staleNote: { color: c.danger, fontSize: 12, fontWeight: "600", lineHeight: 18, marginTop: 8 },
     badgeRow: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 10 },
     cardActions: { alignItems: "center", flexDirection: "row", gap: 10, marginTop: 14 },
     cardActionMain: { flex: 1 },
@@ -1183,14 +1584,15 @@ function makeStyles(t: Theme) {
       paddingHorizontal: 16
     },
     compareToggleActive: { backgroundColor: c.surfaceAlt, borderColor: c.primary },
-    compareToggleText: { color: c.textSecondary, fontSize: 13, fontWeight: "800" },
+    compareToggleText: { color: c.textSecondary, fontSize: 13, fontWeight: "600" },
     compareToggleTextActive: { color: c.primary },
-    resultValue: { color: c.emerald, fontSize: 24, fontWeight: "900", marginTop: 6 },
+    resultValue: { color: c.emerald, fontSize: 24, fontWeight: "600", marginTop: 6 },
     resultRow: { flexDirection: "row", justifyContent: "space-between", marginTop: 10 },
     resultMetaLabel: { color: c.textSecondary, fontSize: 13 },
-    resultMetaValue: { color: c.textPrimary, fontSize: 13, fontWeight: "800" },
+    resultMetaValue: { color: c.textPrimary, fontSize: 13, fontWeight: "600" },
     bullet: { color: c.textSecondary, fontSize: 13, lineHeight: 20, marginTop: 4 },
-    statusText: { color: c.emerald, fontSize: 13, fontWeight: "800", lineHeight: 19, marginBottom: 8 },
+    estimateStamp: { color: c.textSecondary, fontSize: 12, fontWeight: "600", lineHeight: 18, marginBottom: 10, marginTop: 6 },
+    statusText: { color: c.emerald, fontSize: 13, fontWeight: "600", lineHeight: 19, marginBottom: 8 },
     disclaimer: { color: c.textTertiary, fontSize: 12, lineHeight: 18, marginTop: 8 },
     compareGrid: { marginTop: 10 },
     compareRow: {
@@ -1201,6 +1603,6 @@ function makeStyles(t: Theme) {
       paddingVertical: 8
     },
     compareLabel: { color: c.textSecondary, fontSize: 13 },
-    compareValue: { color: c.textPrimary, fontSize: 13, fontWeight: "800", textAlign: "right", flex: 1, marginLeft: 12 }
+    compareValue: { color: c.textPrimary, fontSize: 13, fontWeight: "600", textAlign: "right", flex: 1, marginLeft: 12 }
   });
 }

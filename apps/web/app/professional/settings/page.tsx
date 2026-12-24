@@ -44,7 +44,7 @@ export default function ProfessionalSettingsPage() {
 
   return (
     <div className="max-w-[880px]">
-      <h1 className="text-2xl font-semibold tracking-[-0.02em] text-textPrimary">Portal settings</h1>
+      <h1 className="text-2xl font-semibold text-textPrimary">Portal settings</h1>
       <p className="mt-2 max-w-[600px] text-sm leading-[1.6] text-textSecondary">
         Beta settings focus on safe operations, clear availability, and privacy-preserving communication.
       </p>
@@ -53,7 +53,7 @@ export default function ProfessionalSettingsPage() {
         {TOGGLES.map((t) => {
           const isOn = on[t.key];
           return (
-            <div key={t.key} className="flex items-center gap-4 rounded-2xl border border-border bg-surface p-[18px] shadow-card">
+            <div key={t.key} className="flex items-center gap-4 rounded-lg border border-border bg-surface p-[18px] shadow-card">
               <span className={`flex h-10 w-10 flex-none items-center justify-center rounded-xl ${t.iconBg} ${t.iconColor}`}>{t.icon}</span>
               <div className="min-w-0 flex-1">
                 <p className="text-[15px] font-semibold text-textPrimary">{t.title}</p>
@@ -74,7 +74,7 @@ export default function ProfessionalSettingsPage() {
         })}
       </div>
 
-      <div className="mt-4 flex gap-2.5 rounded-2xl border border-amber/20 bg-amber/[0.08] p-4">
+      <div className="mt-4 flex gap-2.5 rounded-lg border border-amber/20 bg-amber/[0.08] p-4">
         <span className="flex-none text-amber">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
             <path d="M12 9v4M12 17h0" />

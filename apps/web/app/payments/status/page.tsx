@@ -3,8 +3,6 @@ import { ArrowLeft, Clock, LockKeyhole, Smartphone } from "lucide-react";
 import {
   AppleLikeNav,
   AppShell,
-  EditorialImage,
-  HeroCard,
   PageBanner,
   PageShell,
   PremiumCard,
@@ -29,29 +27,20 @@ export default function PaymentStatusPage() {
           PesaRoute
         </Link>
 
-        <HeroCard className="mt-8">
-          <div className="grid gap-6 lg:grid-cols-[1fr_0.82fr] lg:items-end">
-            <div>
+        <div className="mt-8">
               <PageBanner accent="green" badge="Payments" art="rings"
-                eyebrow="Payments"
-                title="M-Pesa payment status foundation"
-                description="PesaRoute payments are only for subscriptions, learning packs, and future professional review fees. They are never for investment execution."
+                eyebrow="Prototype reference"
+                title="Payment status reference"
+                description="A reference for future PesaRoute subscriptions. No checkout or M-Pesa request is available in this demo. These are example states, not the status of a payment."
               >
-                <TrustBadge tone="emerald">Backend confirmation only</TrustBadge>
+                <TrustBadge tone="muted">Future flow, not available</TrustBadge>
               </PageBanner>
-            </div>
-            <EditorialImage
-              alt="A phone on a desk beside Kenyan shillings, representing M-Pesa payment prompts handled outside PesaRoute."
-              imgClassName="aspect-[4/3]"
-              src="/images/route-planning-phone.jpg"
-            />
-          </div>
-        </HeroCard>
+        </div>
 
         <section className="mt-6 grid gap-4 md:grid-cols-3">
           <PremiumCard>
             <Smartphone className="h-5 w-5 text-textTertiary" aria-hidden />
-            <h2 className="mt-4 text-lg font-semibold tracking-[-0.01em]">Mobile checkout</h2>
+            <h2 className="mt-4 text-lg font-semibold">Mobile checkout</h2>
             <p className="mt-2 text-sm leading-6 text-textSecondary">
               Users enter a phone number, receive an M-Pesa prompt, and approve only on their phone if the amount is
               correct.
@@ -59,7 +48,7 @@ export default function PaymentStatusPage() {
           </PremiumCard>
           <PremiumCard>
             <LockKeyhole className="h-5 w-5 text-textTertiary" aria-hidden />
-            <h2 className="mt-4 text-lg font-semibold tracking-[-0.01em]">Server-side credentials</h2>
+            <h2 className="mt-4 text-lg font-semibold">Server-side credentials</h2>
             <p className="mt-2 text-sm leading-6 text-textSecondary">
               Payment credentials stay on the backend, and the mobile app only tracks the payment status returned by
               PesaRoute.
@@ -67,7 +56,7 @@ export default function PaymentStatusPage() {
           </PremiumCard>
           <PremiumCard>
             <Clock className="h-5 w-5 text-textTertiary" aria-hidden />
-            <h2 className="mt-4 text-lg font-semibold tracking-[-0.01em]">Callback-driven</h2>
+            <h2 className="mt-4 text-lg font-semibold">Callback-driven</h2>
             <p className="mt-2 text-sm leading-6 text-textSecondary">
               Entitlements unlock only after the backend receives and handles a successful payment callback.
             </p>

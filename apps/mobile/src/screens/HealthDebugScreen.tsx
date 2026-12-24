@@ -30,9 +30,9 @@ export function HealthDebugScreen({
     setError(null);
     try {
       setHealth(await apiClient.health());
-    } catch (requestError) {
+    } catch {
       setHealth(null);
-      setError(requestError instanceof Error ? requestError.message : "API unavailable");
+      setError("Connection unavailable");
     } finally {
       setLoading(false);
     }
@@ -40,16 +40,16 @@ export function HealthDebugScreen({
 
   return (
     <View>
-      <Text style={styles.title}>API Debug</Text>
+      <Text style={styles.title}>Connection status</Text>
       <Text style={styles.copy}>
-        Use this screen to check backend health and catalog fallback behavior. Account auth now lives in Profile & Privacy.
+        Check whether PesaRoute services are reachable and refresh the catalog.
       </Text>
 
       <View style={styles.card}>
-        <Text style={styles.label}>Base URL</Text>
+        <Text style={styles.label}>PesaRoute service</Text>
         <Text style={styles.value}>{apiClient.baseUrl}</Text>
         <Pressable accessibilityRole="button" onPress={checkHealth} style={styles.primaryButton}>
-          <Text style={styles.primaryText}>{loading ? "Checking..." : "Check health"}</Text>
+          <Text style={styles.primaryText}>{loading ? "Checking..." : "Check connection"}</Text>
         </Pressable>
         {health ? <Text style={styles.success}>{health.status} - {health.service}</Text> : null}
         {error ? <Text style={styles.error}>{error}</Text> : null}
@@ -60,10 +60,7 @@ export function HealthDebugScreen({
         <Text style={styles.value}>
           {catalog.categories.length} categories, {catalog.passports.length} passports
         </Text>
-        <Text style={styles.meta}>
-          Source: {catalog.source}
-          {catalog.lastUpdated ? ` - ${catalog.lastUpdated}` : ""}
-        </Text>
+        <Text style={styles.meta}>{catalog.lastUpdated ? `Last refreshed ${catalog.lastUpdated}` : "Showing saved catalog data."}</Text>
         {catalog.error ? <Text style={styles.error}>{catalog.error}</Text> : null}
         <Pressable accessibilityRole="button" onPress={onRefreshCatalog} style={styles.secondaryButton}>
           <Text style={styles.secondaryText}>{catalog.loading ? "Refreshing..." : "Refresh catalog"}</Text>
@@ -88,7 +85,7 @@ function makeStyles(t: Theme) {
   const c = t.colors;
   const r = t.radius;
   return StyleSheet.create({
-    title: { color: c.textPrimary, fontSize: 30, fontWeight: "700", lineHeight: 36 },
+    title: { color: c.textPrimary, fontSize: 30, fontWeight: "600", lineHeight: 36 },
     copy: { color: c.textSecondary, fontSize: 16, lineHeight: 24, marginTop: 10 },
     card: {
       backgroundColor: c.surface,
@@ -99,10 +96,10 @@ function makeStyles(t: Theme) {
       padding: 16,
       ...t.shadow("card")
     },
-    label: { color: c.textPrimary, fontSize: 15, fontWeight: "700" },
-    value: { color: c.textPrimary, fontSize: 14, fontWeight: "700", lineHeight: 20, marginTop: 6 },
+    label: { color: c.textPrimary, fontSize: 15, fontWeight: "600" },
+    value: { color: c.textPrimary, fontSize: 14, fontWeight: "600", lineHeight: 20, marginTop: 6 },
     meta: { color: c.textSecondary, fontSize: 13, lineHeight: 19, marginTop: 6 },
-    success: { color: c.emerald, fontSize: 13, fontWeight: "700", marginTop: 10 },
+    success: { color: c.emerald, fontSize: 13, fontWeight: "600", marginTop: 10 },
     error: { color: c.amber, fontSize: 13, lineHeight: 19, marginTop: 8 },
     primaryButton: {
       alignItems: "center",
@@ -114,7 +111,7 @@ function makeStyles(t: Theme) {
       minHeight: 46,
       paddingHorizontal: 12
     },
-    primaryText: { color: c.onPrimary, fontSize: 13, fontWeight: "700" },
+    primaryText: { color: c.onPrimary, fontSize: 13, fontWeight: "600" },
     secondaryButton: {
       alignItems: "center",
       backgroundColor: c.surfaceAlt,
@@ -125,6 +122,6 @@ function makeStyles(t: Theme) {
       minHeight: 46,
       paddingHorizontal: 12
     },
-    secondaryText: { color: c.textPrimary, fontSize: 13, fontWeight: "700" }
+    secondaryText: { color: c.textPrimary, fontSize: 13, fontWeight: "600" }
   });
 }

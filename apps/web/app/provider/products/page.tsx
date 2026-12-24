@@ -34,7 +34,7 @@ export default function ProviderProductsPage() {
                       {passport.liquidityLevel} liquidity
                     </TrustBadge>
                   </div>
-                  <h2 className="mt-3 text-xl font-semibold tracking-[-0.01em]">{passport.name}</h2>
+                  <h2 className="mt-3 text-xl font-semibold">{passport.name}</h2>
                   <p className="mt-2 max-w-3xl text-sm leading-6 text-textSecondary">{passport.description}</p>
                 </div>
                 <div className="flex flex-col gap-2 sm:flex-row">

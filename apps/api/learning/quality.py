@@ -69,6 +69,10 @@ def structured_block_count(blocks: list[dict], block_type: str) -> int:
     return sum(1 for block in blocks or [] if block.get("type") == block_type)
 
 
+def any_structured_block(blocks: list[dict], block_types: set[str]) -> bool:
+    return any(block.get("type") in block_types for block in blocks or [])
+
+
 def score_lesson(lesson: LearningLesson) -> QualityResult:
     flags: list[str] = []
     score = 0
@@ -88,7 +92,9 @@ def score_lesson(lesson: LearningLesson) -> QualityResult:
     else:
         flags.append("short_content")
 
-    teaching_sections = max(0, structured_block_count(blocks, "paragraph") - 1)
+    teaching_sections = max(0, structured_block_count(blocks, "paragraph") - 1) + structured_block_count(
+        blocks, "key_concept"
+    )
     if teaching_sections >= 3:
         score += 12
     else:
@@ -99,12 +105,27 @@ def score_lesson(lesson: LearningLesson) -> QualityResult:
     else:
         flags.append("missing_kenyan_scenario")
 
-    if lesson.quiz_questions.exists() or lesson.lesson_type in {
-        LearningLesson.LessonType.QUIZ,
-        LearningLesson.LessonType.SIMULATION,
-        LearningLesson.LessonType.JOURNAL_PROMPT,
-        LearningLesson.LessonType.CHECKLIST,
-    }:
+    if structured_block_count(blocks, "hero_image") > 0:
+        score += 4
+    else:
+        flags.append("missing_learning_image")
+
+    if structured_block_count(blocks, "worked_example") > 0:
+        score += 6
+    else:
+        flags.append("missing_worked_example")
+
+    if (
+        lesson.quiz_questions.exists()
+        or any_structured_block(blocks, {"quiz_prompt", "simulator_cta", "journal_prompt", "professional_review_cta"})
+        or lesson.lesson_type
+        in {
+            LearningLesson.LessonType.QUIZ,
+            LearningLesson.LessonType.SIMULATION,
+            LearningLesson.LessonType.JOURNAL_PROMPT,
+            LearningLesson.LessonType.CHECKLIST,
+        }
+    ):
         score += 10
     else:
         flags.append("missing_quiz_or_practice")

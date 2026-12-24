@@ -244,9 +244,9 @@ class LandCountyMarket(models.Model):
     region = models.CharField(max_length=60)
     tier = models.CharField(max_length=12, choices=Tier.choices, default=Tier.STABLE)
     # KES millions per acre (indicative average).
-    avg_price_per_acre = models.DecimalField(max_digits=8, decimal_places=2)
-    appreciation_pct = models.DecimalField(max_digits=5, decimal_places=2)
-    rental_yield_pct = models.DecimalField(max_digits=5, decimal_places=2)
+    avg_price_per_acre = models.DecimalField(max_digits=8, decimal_places=2, null=True, blank=True)
+    appreciation_pct = models.DecimalField(max_digits=5, decimal_places=2, null=True, blank=True)
+    rental_yield_pct = models.DecimalField(max_digits=5, decimal_places=2, null=True, blank=True)
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
@@ -291,6 +291,14 @@ class LandListing(models.Model):
     listing_url = models.URLField(blank=True)
     is_sponsored = models.BooleanField(default=True)
     is_active = models.BooleanField(default=True)
+    is_example = models.BooleanField(default=True)
+    source = models.ForeignKey("knowledge.DataSource", null=True, blank=True, on_delete=models.PROTECT)
+    source_key = models.SlugField(max_length=180, unique=True, null=True, blank=True)
+    plot_size_acres = models.DecimalField(max_digits=12, decimal_places=5, null=True, blank=True)
+    price_basis = models.CharField(max_length=120, blank=True)
+    observed_at = models.DateTimeField(null=True, blank=True)
+    last_checked_at = models.DateTimeField(null=True, blank=True)
+    data_status = models.CharField(max_length=24, default="unavailable")
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
@@ -299,3 +307,27 @@ class LandListing(models.Model):
 
     def __str__(self) -> str:
         return f"{self.county.name} / {self.name}"
+
+
+class LandPriceObservation(models.Model):
+    """Versioned public asking-price evidence, never private opportunity data."""
+
+    class Status(models.TextChoices):
+        NEEDS_REVIEW = "needs_review", "Needs review"
+        PUBLISHED = "published", "Published"
+        REJECTED = "rejected", "Rejected"
+
+    listing = models.ForeignKey(LandListing, related_name="price_observations", on_delete=models.PROTECT)
+    source = models.ForeignKey("knowledge.DataSource", on_delete=models.PROTECT)
+    ingestion_run = models.ForeignKey("knowledge.DataIngestionRun", on_delete=models.PROTECT)
+    raw_snapshot = models.ForeignKey("knowledge.RawDataSnapshot", on_delete=models.PROTECT)
+    evidence_hash = models.CharField(max_length=64)
+    payload = models.JSONField()
+    status = models.CharField(max_length=24, choices=Status.choices, default=Status.NEEDS_REVIEW)
+    checked_at = models.DateTimeField()
+    reviewed_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL)
+    review_reason = models.TextField(blank=True)
+
+    class Meta:
+        ordering = ["-checked_at", "-id"]
+        indexes = [models.Index(fields=["listing", "checked_at"])]

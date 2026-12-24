@@ -45,9 +45,9 @@ export function ScamCheckerScreen({
       const response = await apiClient.scamCheck(text);
       setApiResult(fromApiResponse(response));
       setSource("api");
-    } catch (requestError) {
+    } catch {
       setSource("local");
-      setError(requestError instanceof Error ? requestError.message : "API unavailable; using local red-flag checker");
+      setError("Connection unavailable; checking on this device");
     } finally {
       setLoading(false);
     }
@@ -84,7 +84,7 @@ export function ScamCheckerScreen({
       <PrimaryButton onPress={runCheck}>{loading ? "Checking..." : "Run check"}</PrimaryButton>
       {hasRun ? (
         <Text style={[styles.source, source === "api" && styles.sourceApi]}>
-          Result from {source === "api" ? "backend API" : "local fallback"}.
+          {source === "api" ? "Checked with PesaRoute safety rules." : "Checked on this device."}
         </Text>
       ) : null}
       {error ? <Text style={styles.error}>{error}</Text> : null}
@@ -137,7 +137,7 @@ function makeStyles(t: Theme) {
   const r = t.radius;
   return StyleSheet.create({
     screen: { gap: 14 },
-    lockTitle: { color: c.amber, fontSize: 14, fontWeight: "900" },
+    lockTitle: { color: c.amber, fontSize: 14, fontWeight: "600" },
     lockCopy: { color: c.amber, fontSize: 13, lineHeight: 19, marginTop: 5 },
     cardAction: { marginTop: 12 },
     textArea: {
@@ -150,21 +150,21 @@ function makeStyles(t: Theme) {
       minHeight: 140,
       padding: 14
     },
-    source: { color: c.textSecondary, fontSize: 12, fontWeight: "900", textTransform: "uppercase" },
+    source: { color: c.textSecondary, fontSize: 12, fontWeight: "600", textTransform: "uppercase" },
     sourceApi: { color: c.primary },
     error: { color: c.danger, fontSize: 13, lineHeight: 19 },
-    score: { color: c.textSecondary, fontSize: 13, fontWeight: "900", marginTop: 8 },
-    resultAdvice: { color: c.textPrimary, fontSize: 14, fontWeight: "900", lineHeight: 21, marginTop: 10 },
+    score: { color: c.textSecondary, fontSize: 13, fontWeight: "600", marginTop: 8 },
+    resultAdvice: { color: c.textPrimary, fontSize: 14, fontWeight: "600", lineHeight: 21, marginTop: 10 },
     flags: { gap: 10, marginTop: 14 },
     flag: {
       backgroundColor: c.amberSoft,
       borderRadius: r.md,
       padding: 12
     },
-    flagPhrase: { color: c.amber, fontSize: 13, fontWeight: "900" },
+    flagPhrase: { color: c.amber, fontSize: 13, fontWeight: "600" },
     flagReason: { color: c.amber, fontSize: 13, lineHeight: 19, marginTop: 4 },
     empty: { color: c.textSecondary, fontSize: 14, lineHeight: 21, marginTop: 12 },
-    questionsTitle: { color: c.primary, fontSize: 14, fontWeight: "900" },
+    questionsTitle: { color: c.primary, fontSize: 14, fontWeight: "600" },
     question: { color: c.textSecondary, fontSize: 13, lineHeight: 20, marginTop: 6 }
   });
 }
